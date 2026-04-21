@@ -1,0 +1,21 @@
+{
+  "name": "Brouwer Werkorders",
+  "short_name": "Brouwer WPI",
+  "description": "Intern werkorder-systeem Brouwer Woning/Projectinrichting",
+  "lang": "nl",
+  "start_url": "./brouwer-home.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f2f7",
+  "theme_color": "#1a2744",
+  "icons": [
+    {
+      "src": "IMG_0035_2.JPG",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["business", "productivity"]
+}

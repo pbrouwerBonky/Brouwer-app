@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="IMG_0035_2.JPG">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+
+  header { background: white; display: flex; align-items: center; justify-content: center; padding: 18px 24px; border-bottom: 3px solid #1a2744; box-shadow: 0 2px 12px rgba(26,39,68,0.08); }
+  header img { height: 70px; object-fit: contain; }
+
+  main { flex: 1; padding: 24px 20px; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .greeting { font-size: 13px; color: #7a8fb5; font-weight: 300; padding: 0 4px 4px; }
+
+  .btn { display: flex; align-items: center; gap: 16px; background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 20px; cursor: pointer; transition: box-shadow 0.2s, transform 0.15s, border-color 0.2s; text-decoration: none; color: inherit; width: 100%; }
+  .btn:hover { box-shadow: 0 4px 20px rgba(26,39,68,0.1); border-color: #1a2744; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); box-shadow: none; }
+
+  .btn-icon { width: 46px; height: 46px; border-radius: 12px; background: #1a2744; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .btn-icon svg { width: 22px; height: 22px; stroke: white; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .btn-text { flex: 1; text-align: left; }
+  .btn-title { font-size: 15px; font-weight: 600; color: #1a2744; line-height: 1.3; }
+  .btn-sub { font-size: 12px; color: #94a3b8; font-weight: 300; margin-top: 2px; }
+  .btn-arrow { color: #cbd5e1; font-size: 22px; flex-shrink: 0; }
+
+  .btn-bug .btn-icon { background: #fef2f2; }
+  .btn-bug .btn-icon svg { stroke: #ef4444; }
+  .btn-bug .btn-title { color: #ef4444; }
+  .btn-bug { border-color: #fee2e2; }
+  .btn-bug:hover { border-color: #ef4444; box-shadow: 0 4px 20px rgba(239,68,68,0.08); }
+
+  .badge { background: #1a2744; color: white; font-size: 9px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; border-radius: 20px; padding: 2px 8px; flex-shrink: 0; }
+
+  footer { text-align: center; padding: 16px; font-size: 11px; color: #cbd5e1; font-weight: 300; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 28px 24px 36px; width: 100%; max-width: 560px; animation: slideUp 0.25s ease; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 18px; font-weight: 600; color: #1a2744; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
+  .modal textarea { width: 100%; height: 120px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; font-family: 'Outfit', sans-serif; font-size: 14px; color: #1a2744; resize: none; outline: none; line-height: 1.6; }
+  .modal textarea:focus { border-color: #1a2744; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-send { background: #1a2744; color: white; }
+  .btn-cancel { background: #f1f5f9; color: #64748b; }
+
+  #toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="IMG_0035_2.JPG" alt="Brouwer WPI">
+</header>
+
+<main>
+  <div class="greeting" id="greeting"></div>
+
+  <a class="btn" href="werkorder.html">
+    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></div>
+    <div class="btn-text"><div class="btn-title">Werkorder aanmaken</div><div class="btn-sub">Nieuwe opdracht starten</div></div>
+    <div class="btn-arrow">›</div>
+  </a>
+
+  <button class="btn" onclick="go('meetbon')">
+    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <div class="btn-text"><div class="btn-title">Snelle meetbon</div><div class="btn-sub">Direct opmeten, later koppelen</div></div>
+    <div class="btn-arrow">›</div>
+  </button>
+
+  <button class="btn" onclick="go('catalogus')">
+    <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+    <div class="btn-text"><div class="btn-title">Catalogus</div><div class="btn-sub">Assortiment & leveranciers</div></div>
+    <div class="badge">API</div>
+    <div class="btn-arrow">›</div>
+  </button>
+
+  <button class="btn" onclick="go('bonnetjes')">
+    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
+    <div class="btn-text"><div class="btn-title">Bonnetjes</div><div class="btn-sub">Scannen & koppelen aan werkorder</div></div>
+    <div class="btn-arrow">›</div>
+  </button>
+
+  <button class="btn btn-bug" onclick="openBug()">
+    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 014 4v1H8V6a4 4 0 014-4z"/><path d="M8 7v2H4m16-2v2h-4M8 15H4m16 0h-4M12 7v14M9 21h6"/></svg></div>
+    <div class="btn-text"><div class="btn-title">Meld een bug of fout</div><div class="btn-sub">Rechtstreeks naar de beheerder</div></div>
+    <div class="btn-arrow">›</div>
+  </button>
+</main>
+
+<footer>Brouwer Woning/Projectinrichting · intern systeem</footer>
+
+<div class="modal-bg" id="bugModal" onclick="closeBugOutside(event)">
+  <div class="modal">
+    <h2>Bug melden</h2>
+    <p>Beschrijf het probleem zo duidelijk mogelijk.</p>
+    <textarea id="bugText" placeholder="Wat ging er mis? Op welke pagina?"></textarea>
+    <div class="modal-btns">
+      <button class="btn-send" onclick="sendBug()">Versturen</button>
+      <button class="btn-cancel" onclick="closeBug()">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const h = new Date().getHours();
+  const gr = h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
+  const d = new Date();
+  const days = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+  const months = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  document.getElementById('greeting').textContent = `${gr} · ${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+
+  function go(m) { showToast(`"${m}" — nog in ontwikkeling`); }
+  function openBug() { document.getElementById('bugModal').classList.add('open'); }
+  function closeBug() { document.getElementById('bugModal').classList.remove('open'); document.getElementById('bugText').value = ''; }
+  function closeBugOutside(e) { if (e.target === e.currentTarget) closeBug(); }
+  function sendBug() {
+    const t = document.getElementById('bugText').value.trim();
+    if (!t) { showToast('Vul eerst een omschrijving in'); return; }
+    closeBug();
+    showToast('✓ Melding verstuurd');
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2500);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .then((reg) => console.log('[SW] registered:', reg.scope))
+        .catch((err) => console.warn('[SW] registration failed:', err));
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Werkorder · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="IMG_0035_2.JPG">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+
+  header { background: white; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 3px solid #1a2744; box-shadow: 0 2px 12px rgba(26,39,68,0.08); position: sticky; top: 0; z-index: 50; }
+  .back { width: 40px; height: 40px; border-radius: 10px; background: #f1f5f9; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1a2744; font-size: 22px; text-decoration: none; line-height: 1; flex-shrink: 0; }
+  .back:hover { background: #e2e8f0; }
+  .header-title { flex: 1; text-align: center; font-size: 15px; font-weight: 600; }
+  .header-title small { display: block; font-size: 11px; font-weight: 300; color: #94a3b8; margin-top: 2px; }
+  .header-spacer { width: 40px; flex-shrink: 0; }
+
+  main { flex: 1; padding: 20px 16px 120px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 18px 20px; }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .card-num { width: 28px; height: 28px; border-radius: 8px; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .card-head h2 { font-size: 15px; font-weight: 600; }
+  .card-head .sub { font-size: 11px; color: #94a3b8; font-weight: 300; }
+
+  label { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-bottom: 6px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .row { display: flex; gap: 10px; }
+  .row > .field { flex: 1; }
+
+  input[type="text"], input[type="tel"], input[type="email"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;
+    font-family: 'Outfit', sans-serif; font-size: 14px; color: #1a2744; background: white;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #1a2744; }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  input::placeholder, textarea::placeholder { color: #cbd5e1; font-weight: 300; }
+
+  .client-search { position: relative; }
+  .client-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 6px 20px rgba(26,39,68,0.08); max-height: 220px; overflow-y: auto; z-index: 10; display: none; }
+  .client-list.open { display: block; }
+  .client-item { padding: 12px 14px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+  .client-item:last-child { border-bottom: none; }
+  .client-item:hover { background: #f8fafc; }
+  .client-item .name { font-weight: 500; color: #1a2744; }
+  .client-item .addr { font-size: 11px; color: #94a3b8; font-weight: 300; margin-top: 2px; }
+
+  .toggle-new { background: none; border: none; color: #1a2744; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; padding: 6px 0 0; display: flex; align-items: center; gap: 4px; }
+  .toggle-new:hover { text-decoration: underline; }
+
+  .new-client { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #e2e8f0; }
+  .new-client.open { display: block; }
+
+  .selected-client { display: none; background: #f0f5ff; border: 1px solid #c7d7f5; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .selected-client.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .selected-client .name { font-weight: 600; font-size: 14px; }
+  .selected-client .meta { font-size: 11px; color: #64748b; font-weight: 300; margin-top: 2px; }
+  .selected-client button { background: none; border: none; color: #64748b; cursor: pointer; font-size: 18px; padding: 4px 8px; }
+
+  .pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pill { padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; font-family: inherit; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 8px; justify-content: center; }
+  .pill:hover { border-color: #1a2744; }
+  .pill.active { background: #1a2744; color: white; border-color: #1a2744; }
+  .pill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .rooms-empty { text-align: center; padding: 20px 10px; color: #94a3b8; font-size: 13px; font-weight: 300; }
+  .room { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+  .room-icon { width: 40px; height: 40px; border-radius: 10px; background: #f0f5ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #1a2744; font-weight: 600; font-size: 14px; }
+  .room-body { flex: 1; min-width: 0; }
+  .room-name { font-size: 14px; font-weight: 600; }
+  .room-dims { font-size: 12px; color: #64748b; font-weight: 300; margin-top: 2px; }
+  .room-m2 { font-size: 14px; font-weight: 600; color: #1a2744; white-space: nowrap; }
+  .room-del { background: none; border: none; color: #cbd5e1; cursor: pointer; font-size: 18px; padding: 4px 6px; }
+  .room-del:hover { color: #ef4444; }
+
+  .add-room { width: 100%; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: white; font-family: inherit; font-size: 14px; font-weight: 500; color: #1a2744; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; }
+  .add-room:hover { border-color: #1a2744; background: #f8fafc; }
+
+  .total { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 13px; }
+  .total .label { color: #64748b; }
+  .total .value { font-size: 16px; font-weight: 600; color: #1a2744; }
+
+  .save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); z-index: 40; }
+  .save-bar-inner { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+  .btn-save { flex: 1; padding: 16px; background: #1a2744; color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-save:hover { background: #0f1a30; }
+  .btn-save:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 560px; animation: slideUp 0.25s ease; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .modal .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; font-weight: 300; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-primary { background: #1a2744; color: white; }
+  .btn-secondary { background: #f1f5f9; color: #64748b; }
+
+  .calc-preview { background: #f8fafc; border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .calc-preview .label { font-size: 12px; color: #64748b; }
+  .calc-preview .value { font-size: 18px; font-weight: 600; color: #1a2744; }
+
+  #toast { display: none; position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 4px 20px rgba(26,39,68,0.2); }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="brouwer-home.html" class="back" aria-label="Terug">‹</a>
+  <div class="header-title">
+    Nieuwe werkorder
+    <small id="hdrDate"></small>
+  </div>
+  <div class="header-spacer"></div>
+</header>
+
+<main>
+
+  <!-- 1. Klant -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">1</div>
+      <div>
+        <h2>Klant</h2>
+        <div class="sub">Kies bestaande klant of voeg nieuw toe</div>
+      </div>
+    </div>
+
+    <div class="selected-client" id="selectedClient">
+      <div>
+        <div class="name" id="scName"></div>
+        <div class="meta" id="scMeta"></div>
+      </div>
+      <button type="button" onclick="clearClient()" aria-label="Verwijderen">✕</button>
+    </div>
+
+    <div id="clientSearchWrap">
+      <div class="field client-search">
+        <label for="clientSearch">Zoeken</label>
+        <input type="text" id="clientSearch" placeholder="Typ naam of adres…" autocomplete="off" oninput="searchClients()" onfocus="searchClients()">
+        <div class="client-list" id="clientList"></div>
+      </div>
+
+      <button type="button" class="toggle-new" onclick="toggleNewClient()">+ Nieuwe klant toevoegen</button>
+
+      <div class="new-client" id="newClient">
+        <div class="field">
+          <label for="ncName">Naam</label>
+          <input type="text" id="ncName" placeholder="Voor- en achternaam">
+        </div>
+        <div class="field">
+          <label for="ncAddr">Adres</label>
+          <input type="text" id="ncAddr" placeholder="Straat, huisnummer, plaats">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="ncTel">Telefoon</label>
+            <input type="tel" id="ncTel" placeholder="06…">
+          </div>
+          <div class="field">
+            <label for="ncMail">E-mail</label>
+            <input type="email" id="ncMail" placeholder="naam@voorbeeld.nl">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Werkorder details -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">2</div>
+      <div>
+        <h2>Werkorder</h2>
+        <div class="sub">Datum, type werk en omschrijving</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="woDate">Datum</label>
+        <input type="date" id="woDate">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Type werk</label>
+      <div class="pills" id="typePills">
+        <button type="button" class="pill" data-type="vloer">
+          <svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="1"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
+          Vloer
+        </button>
+        <button type="button" class="pill" data-type="trap">
+          <svg viewBox="0 0 24 24"><polyline points="3 20 8 20 8 15 13 15 13 10 18 10 18 5 21 5"/></svg>
+          Trap
+        </button>
+        <button type="button" class="pill" data-type="raamdecoratie">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+          Raamdecoratie
+        </button>
+        <button type="button" class="pill" data-type="zonwering">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/><line x1="3" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="7" y2="7"/><line x1="17" y1="17" x2="18.4" y2="18.4"/><line x1="5.6" y1="18.4" x2="7" y2="17"/><line x1="17" y1="7" x2="18.4" y2="5.6"/></svg>
+          Zonwering
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="woDesc">Omschrijving</label>
+      <textarea id="woDesc" placeholder="Korte omschrijving van de opdracht…"></textarea>
+    </div>
+  </section>
+
+  <!-- 3. Meetbonnen / ruimtes -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">3</div>
+      <div>
+        <h2>Meetbonnen</h2>
+        <div class="sub">Per ruimte: breedte × hoogte</div>
+      </div>
+    </div>
+
+    <div id="roomsList"></div>
+    <div class="rooms-empty" id="roomsEmpty">Nog geen ruimtes toegevoegd</div>
+
+    <button type="button" class="add-room" onclick="openRoomModal()">
+      + Ruimte toevoegen
+    </button>
+
+    <div class="total" id="totalWrap" style="display:none;">
+      <span class="label">Totaal oppervlakte</span>
+      <span class="value" id="totalM2">0,00 m²</span>
+    </div>
+  </section>
+
+</main>
+
+<div class="save-bar">
+  <div class="save-bar-inner">
+    <button class="btn-save" id="saveBtn" onclick="saveWerkorder()">Werkorder opslaan</button>
+  </div>
+</div>
+
+<!-- Add room modal -->
+<div class="modal-bg" id="roomModal" onclick="closeRoomOutside(event)">
+  <div class="modal">
+    <h2 id="roomModalTitle">Ruimte toevoegen</h2>
+    <div class="modal-sub">Afmetingen in centimeters</div>
+
+    <div class="field">
+      <label for="rmName">Ruimte</label>
+      <input type="text" id="rmName" placeholder="bv. Woonkamer, Slaapkamer 1…">
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="rmW">Breedte (cm)</label>
+        <input type="number" id="rmW" inputmode="numeric" placeholder="0" oninput="calcPreview()">
+      </div>
+      <div class="field">
+        <label for="rmH">Hoogte / lengte (cm)</label>
+        <input type="number" id="rmH" inputmode="numeric" placeholder="0" oninput="calcPreview()">
+      </div>
+    </div>
+
+    <div class="calc-preview">
+      <span class="label">Oppervlakte</span>
+      <span class="value" id="rmPreview">0,00 m²</span>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-primary" onclick="saveRoom()">Toevoegen</button>
+      <button class="btn-secondary" onclick="closeRoomModal()">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ---------- Header date ----------
+  (function(){
+    const d = new Date();
+    const days = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+    const months = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+    document.getElementById('hdrDate').textContent = `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+    document.getElementById('woDate').valueAsDate = d;
+  })();
+
+  // ---------- State ----------
+  const state = {
+    client: null,          // { id, name, address, phone, email }
+    type: null,            // 'vloer' | 'trap' | 'raamdecoratie' | 'zonwering'
+    rooms: []              // [{ name, w, h, m2 }]
+  };
+
+  // ---------- Clients (localStorage) ----------
+  function loadClients() {
+    try { return JSON.parse(localStorage.getItem('klanten') || '[]'); }
+    catch { return []; }
+  }
+  function saveClients(list) {
+    localStorage.setItem('klanten', JSON.stringify(list));
+  }
+
+  function searchClients() {
+    const q = document.getElementById('clientSearch').value.trim().toLowerCase();
+    const list = document.getElementById('clientList');
+    const clients = loadClients();
+    const filtered = q
+      ? clients.filter(c => (c.name + ' ' + (c.address||'')).toLowerCase().includes(q))
+      : clients.slice(0, 6);
+
+    if (filtered.length === 0) { list.classList.remove('open'); list.innerHTML = ''; return; }
+
+    list.innerHTML = filtered.map(c => `
+      <div class="client-item" onclick='pickClient(${JSON.stringify(c).replace(/'/g, "&apos;")})'>
+        <div class="name">${escapeHtml(c.name)}</div>
+        ${c.address ? `<div class="addr">${escapeHtml(c.address)}</div>` : ''}
+      </div>
+    `).join('');
+    list.classList.add('open');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.client-search')) {
+      document.getElementById('clientList').classList.remove('open');
+    }
+  });
+
+  function pickClient(c) {
+    state.client = c;
+    document.getElementById('scName').textContent = c.name;
+    document.getElementById('scMeta').textContent = [c.address, c.phone, c.email].filter(Boolean).join(' · ');
+    document.getElementById('selectedClient').classList.add('show');
+    document.getElementById('clientSearchWrap').style.display = 'none';
+    document.getElementById('clientList').classList.remove('open');
+  }
+
+  function clearClient() {
+    state.client = null;
+    document.getElementById('selectedClient').classList.remove('show');
+    document.getElementById('clientSearchWrap').style.display = '';
+    document.getElementById('clientSearch').value = '';
+    document.getElementById('newClient').classList.remove('open');
+    ['ncName','ncAddr','ncTel','ncMail'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function toggleNewClient() {
+    document.getElementById('newClient').classList.toggle('open');
+  }
+
+  // ---------- Type pills ----------
+  document.querySelectorAll('#typePills .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#typePills .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      state.type = p.dataset.type;
+    });
+  });
+
+  // ---------- Rooms ----------
+  function openRoomModal() {
+    document.getElementById('rmName').value = '';
+    document.getElementById('rmW').value = '';
+    document.getElementById('rmH').value = '';
+    document.getElementById('rmPreview').textContent = '0,00 m²';
+    document.getElementById('roomModal').classList.add('open');
+    setTimeout(() => document.getElementById('rmName').focus(), 50);
+  }
+  function closeRoomModal() { document.getElementById('roomModal').classList.remove('open'); }
+  function closeRoomOutside(e) { if (e.target === e.currentTarget) closeRoomModal(); }
+
+  function calcPreview() {
+    const w = parseFloat(document.getElementById('rmW').value) || 0;
+    const h = parseFloat(document.getElementById('rmH').value) || 0;
+    const m2 = (w * h) / 10000;
+    document.getElementById('rmPreview').textContent = formatM2(m2);
+  }
+
+  function saveRoom() {
+    const name = document.getElementById('rmName').value.trim();
+    const w = parseFloat(document.getElementById('rmW').value) || 0;
+    const h = parseFloat(document.getElementById('rmH').value) || 0;
+    if (!name) { showToast('Vul een naam voor de ruimte in'); return; }
+    if (w <= 0 || h <= 0) { showToast('Vul geldige afmetingen in'); return; }
+    const m2 = (w * h) / 10000;
+    state.rooms.push({ name, w, h, m2 });
+    renderRooms();
+    closeRoomModal();
+  }
+
+  function deleteRoom(i) {
+    state.rooms.splice(i, 1);
+    renderRooms();
+  }
+
+  function renderRooms() {
+    const list = document.getElementById('roomsList');
+    const empty = document.getElementById('roomsEmpty');
+    const totalWrap = document.getElementById('totalWrap');
+
+    if (state.rooms.length === 0) {
+      list.innerHTML = '';
+      empty.style.display = '';
+      totalWrap.style.display = 'none';
+      return;
+    }
+    empty.style.display = 'none';
+    totalWrap.style.display = '';
+
+    list.innerHTML = state.rooms.map((r, i) => `
+      <div class="room">
+        <div class="room-icon">${i + 1}</div>
+        <div class="room-body">
+          <div class="room-name">${escapeHtml(r.name)}</div>
+          <div class="room-dims">${r.w} × ${r.h} cm</div>
+        </div>
+        <div class="room-m2">${formatM2(r.m2)}</div>
+        <button class="room-del" onclick="deleteRoom(${i})" aria-label="Verwijderen">✕</button>
+      </div>
+    `).join('');
+
+    const total = state.rooms.reduce((s, r) => s + r.m2, 0);
+    document.getElementById('totalM2').textContent = formatM2(total);
+  }
+
+  // ---------- Save werkorder ----------
+  function saveWerkorder() {
+    // 1) Client: use selected or fall back to new-client fields
+    let client = state.client;
+    if (!client) {
+      const name = document.getElementById('ncName').value.trim();
+      const address = document.getElementById('ncAddr').value.trim();
+      const phone = document.getElementById('ncTel').value.trim();
+      const email = document.getElementById('ncMail').value.trim();
+      if (!name) { showToast('Selecteer of voeg een klant toe'); return; }
+      client = { id: 'k_' + Date.now(), name, address, phone, email };
+      const clients = loadClients();
+      clients.push(client);
+      saveClients(clients);
+    }
+
+    if (!state.type) { showToast('Kies een type werk'); return; }
+
+    const date = document.getElementById('woDate').value;
+    const description = document.getElementById('woDesc').value.trim();
+
+    const werkorder = {
+      id: 'wo_' + Date.now(),
+      createdAt: new Date().toISOString(),
+      client,
+      date,
+      type: state.type,
+      description,
+      rooms: state.rooms,
+      totalM2: state.rooms.reduce((s, r) => s + r.m2, 0)
+    };
+
+    try {
+      const all = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      all.push(werkorder);
+      localStorage.setItem('werkorders', JSON.stringify(all));
+    } catch (e) {
+      showToast('Fout bij opslaan'); return;
+    }
+
+    document.getElementById('saveBtn').disabled = true;
+    showToast('✓ Werkorder opgeslagen');
+    setTimeout(() => { window.location.href = 'brouwer-home.html'; }, 1200);
+  }
+
+  // ---------- Utils ----------
+  function formatM2(v) {
+    return v.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2500);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .then((reg) => console.log('[SW] registered:', reg.scope))
+        .catch((err) => console.warn('[SW] registration failed:', err));
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>HEMA · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+
+  header { background: white; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 3px solid #1a2744; box-shadow: 0 2px 12px rgba(26,39,68,0.08); position: sticky; top: 0; z-index: 50; }
+  .back { width: 40px; height: 40px; border-radius: 10px; background: #f1f5f9; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1a2744; font-size: 22px; text-decoration: none; line-height: 1; flex-shrink: 0; }
+  .back:hover { background: #e2e8f0; }
+  .header-title { flex: 1; text-align: center; font-size: 15px; font-weight: 600; }
+  .header-title small { display: block; font-size: 11px; font-weight: 300; color: #94a3b8; margin-top: 2px; }
+  .header-spacer { width: 40px; flex-shrink: 0; }
+
+  main { flex: 1; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 18px 20px; }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .card-num { width: 28px; height: 28px; border-radius: 8px; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .card-head h2 { font-size: 15px; font-weight: 600; }
+  .card-head .sub { font-size: 11px; color: #94a3b8; font-weight: 300; }
+
+  .hema-label { display: inline-flex; align-items: center; gap: 6px; color: #E1251B; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .hema-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #E1251B; box-shadow: 0 0 0 4px rgba(225,37,27,0.1); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 10px; min-width: 0; }
+  .stat .value { font-size: 22px; font-weight: 600; color: #1a2744; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .label { font-size: 10px; color: #64748b; font-weight: 400; line-height: 1.25; margin-top: 6px; }
+
+  .new-order { width: 100%; padding: 16px; background: #1a2744; color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s, box-shadow 0.2s; box-shadow: 0 4px 14px rgba(26,39,68,0.18); }
+  .new-order:hover { background: #0f1a30; box-shadow: 0 6px 20px rgba(26,39,68,0.22); }
+  .new-order:active { transform: scale(0.99); }
+
+  label { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-bottom: 6px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  input[type="text"], input[type="date"], input[type="number"], textarea {
+    width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;
+    font-family: 'Outfit', sans-serif; font-size: 14px; color: #1a2744; background: white;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus { border-color: #1a2744; }
+  textarea { resize: vertical; min-height: 86px; line-height: 1.5; }
+  input::placeholder, textarea::placeholder { color: #cbd5e1; font-weight: 300; }
+
+  .pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pill { padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; font-family: inherit; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+  .pill:hover { border-color: #1a2744; }
+  .pill.active { background: #1a2744; color: white; border-color: #1a2744; }
+  .pill small { display: block; font-size: 10px; font-weight: 300; opacity: 0.75; margin-top: 2px; }
+  .pill-col { flex-direction: column; line-height: 1.2; }
+
+  .price-preview { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 14px; margin-top: 4px; }
+  .price-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #64748b; padding: 3px 0; }
+  .price-row strong { color: #1a2744; font-size: 13px; font-weight: 600; }
+  .price-row.total { border-top: 1px solid #e2e8f0; margin-top: 8px; padding-top: 10px; color: #1a2744; }
+  .price-row.total strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .price-missing { display: none; color: #E1251B; font-size: 11px; font-weight: 500; margin-top: 8px; }
+  .price-missing.show { display: block; }
+
+  .orders { display: flex; flex-direction: column; gap: 10px; }
+  .order-card { display: block; text-decoration: none; color: inherit; background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; transition: box-shadow 0.2s, transform 0.15s, border-color 0.2s; }
+  .order-card:hover { box-shadow: 0 4px 20px rgba(26,39,68,0.08); border-color: #1a2744; transform: translateY(-1px); }
+  .order-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .order-title { font-size: 15px; font-weight: 600; line-height: 1.25; }
+  .order-date { font-size: 11px; color: #94a3b8; font-weight: 300; margin-top: 3px; }
+  .order-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .badge { display: inline-flex; align-items: center; border-radius: 20px; padding: 4px 9px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+  .badge-type { background: #f1f5f9; color: #1a2744; }
+  .badge-hema { background: #fff5f5; color: #E1251B; }
+  .badge-status { background: #edf4ff; color: #2a4b87; }
+  .badge-status.done { background: #ecfdf5; color: #047857; }
+  .badge-status.draft { background: #f8fafc; color: #64748b; }
+  .area { margin-left: auto; color: #1a2744; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .product-link { width: 100%; margin-top: 10px; padding: 10px; border: 1.5px dashed #cbd5e1; border-radius: 10px; background: white; color: #1a2744; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .product-link:hover { border-color: #1a2744; background: #f8fafc; }
+
+  .empty { text-align: center; padding: 34px 16px 22px; color: #94a3b8; font-size: 13px; font-weight: 300; }
+  .empty-illu { width: 86px; height: 86px; border-radius: 26px; margin: 0 auto 14px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; color: #1a2744; }
+  .empty-illu svg { width: 42px; height: 42px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .empty strong { display: block; font-size: 14px; color: #1a2744; font-weight: 600; margin-bottom: 4px; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 560px; animation: slideUp 0.25s ease; max-height: 88vh; overflow-y: auto; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .modal .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; font-weight: 300; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-primary { background: #1a2744; color: white; }
+  .btn-secondary { background: #f1f5f9; color: #64748b; }
+
+  #toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 4px 20px rgba(26,39,68,0.2); }
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s ease; box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today.active { background: #2a3a5e; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; filter: none; background: transparent; border: none; box-shadow: none; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  .page-subtitle { display: none; }
+
+
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile"><div class="menu-avatar">PB</div><div><div class="menu-name">Patrick Brouwer</div><div class="menu-role">Beheerder</div></div></div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom"><button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button><button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button></div>
+</nav>
+<header class="app-header"><button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button><div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">HEMA</span></div><button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button></header>
+
+<main>
+  <section class="card">
+    <div class="hema-label">HEMA projectdashboard</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="value" id="statTotal">0</div>
+        <div class="label">Totaal orders</div>
+      </div>
+      <div class="stat">
+        <div class="value" id="statActive">0</div>
+        <div class="label">In uitvoering</div>
+      </div>
+      <div class="stat">
+        <div class="value" id="statInvoice">0</div>
+        <div class="label">Klaar voor factuur</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">2</div>
+      <div>
+        <h2>Nieuwe HEMA order</h2>
+        <div class="sub">Maak snel een vloerproject aan</div>
+      </div>
+    </div>
+    <button type="button" class="new-order" onclick="openOrderModal()">+ Nieuwe HEMA order</button>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">3</div>
+      <div>
+        <h2>Orders lijst</h2>
+        <div class="sub" id="ordersSub">Alle HEMA vloerprojecten</div>
+      </div>
+    </div>
+    <div class="orders" id="ordersList"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="orderModal" onclick="closeOrderOutside(event)">
+  <div class="modal">
+    <h2>Nieuwe HEMA order</h2>
+    <div class="modal-sub">Vul de projectgegevens van het filiaal in</div>
+
+    <div class="field">
+      <label for="branchName">Filiaal naam</label>
+      <input type="text" id="branchName" placeholder="HEMA Uden">
+    </div>
+
+    <div class="field">
+      <label for="orderDate">Datum</label>
+      <input type="date" id="orderDate">
+    </div>
+
+    <div class="field">
+      <label>Vloertype</label>
+      <div class="pills" id="floorPills">
+        <button type="button" class="pill" data-floor="PVC">PVC</button>
+        <button type="button" class="pill" data-floor="Laminaat">Laminaat</button>
+        <button type="button" class="pill" data-floor="Tapijt">Tapijt</button>
+        <button type="button" class="pill" data-floor="Linoleum">Linoleum</button>
+        <button type="button" class="pill" data-floor="HEMA100">HEMA100</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Egalisatie</label>
+      <div class="pills" id="egalisatiePills">
+        <button type="button" class="pill pill-col active" data-egalisatie="geen" data-factor="0">Geen egalisatie</button>
+        <button type="button" class="pill pill-col" data-egalisatie="egaliseren" data-factor="0.20">Egaliseren<small>+20%</small></button>
+        <button type="button" class="pill pill-col" data-egalisatie="dik" data-factor="0.35">Dik egaliseren +20mm<small>+35%</small></button>
+        <button type="button" class="pill pill-col" data-egalisatie="extra_dik" data-factor="0.50">Extra dik / gieten<small>+50%</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Aansmeren</label>
+      <div class="pills" id="aansmerenPills">
+        <button type="button" class="pill active" data-aansmeren="nee" data-factor="0">Niet aansmeren</button>
+        <button type="button" class="pill pill-col" data-aansmeren="ja" data-factor="0.15">Aansmeren<small>+15%</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="areaM2">Oppervlakte (m²)</label>
+      <input type="number" id="areaM2" inputmode="decimal" min="0" step="0.01" placeholder="0,00" oninput="updatePricePreview()">
+    </div>
+
+    <div class="field">
+      <label>Prijsberekening</label>
+      <div class="price-preview">
+        <div class="price-row"><span>Basisprijs</span><strong id="basePriceText">Kies vloertype</strong></div>
+        <div class="price-row"><span>Egalisatie</span><strong id="egalisatieText">+0%</strong></div>
+        <div class="price-row"><span>Aansmeren</span><strong id="aansmerenText">+0%</strong></div>
+        <div class="price-row total"><span>Totaal</span><strong id="totalPriceText">€0,00</strong></div>
+        <div class="price-missing" id="priceMissing">Basisprijs ontbreekt nog voor dit vloertype.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="notes">Opmerkingen</label>
+      <textarea id="notes" placeholder="Bijv. entree, winkelvloer, planning of bijzonderheden…"></textarea>
+    </div>
+
+    <div class="modal-btns">
+      <button type="button" class="btn-secondary" onclick="closeOrderModal()">Annuleren</button>
+      <button type="button" class="btn-primary" onclick="saveHemaOrder()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  const STATUS_CONCEPT = 'Concept';
+  const STATUS_ACTIVE = 'In uitvoering';
+  const STATUS_INVOICE = 'Klaar voor factuur';
+  const FLOOR_PRICES = {
+    PVC: 32.50,
+    Laminaat: 28.00,
+    Tapijt: 24.00,
+    Linoleum: null,
+    HEMA100: null
+  };
+  let selectedFloor = '';
+  let selectedEgalisatie = { code: 'geen', label: 'Geen egalisatie', factor: 0 };
+  let selectedAansmeren = { code: 'nee', label: 'Niet aansmeren', factor: 0 };
+
+  function todayISO() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+
+  function loadWerkorders() {
+    try {
+      const list = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function isHemaOrder(order) {
+    const fields = [
+      order.klant,
+      order.klantNaam,
+      order.customer,
+      order.client && order.client.name,
+      order.client && order.client.naam
+    ].filter(Boolean).join(' ').toLowerCase();
+    return fields.includes('hema');
+  }
+
+  function getHemaOrders() {
+    return loadWerkorders()
+      .filter(isHemaOrder)
+      .sort((a, b) => new Date(b.date || b.datum || b.createdAt || 0) - new Date(a.date || a.datum || a.createdAt || 0));
+  }
+
+  function formatDate(value) {
+    if (!value) return 'Geen datum';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function formatM2(value) {
+    const n = parseFloat(value) || 0;
+    return `${n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²`;
+  }
+
+  function formatEuro(value) {
+    const n = Number(value) || 0;
+    return '€' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function statusClass(status) {
+    if (status === STATUS_INVOICE) return 'done';
+    if (status === STATUS_CONCEPT) return 'draft';
+    return '';
+  }
+
+  function render() {
+    const orders = getHemaOrders();
+    const active = orders.filter(o => (o.status || STATUS_CONCEPT) === STATUS_ACTIVE).length;
+    const invoice = orders.filter(o => (o.status || STATUS_CONCEPT) === STATUS_INVOICE).length;
+    document.getElementById('statTotal').textContent = orders.length;
+    document.getElementById('statActive').textContent = active;
+    document.getElementById('statInvoice').textContent = invoice;
+    document.getElementById('ordersSub').textContent = orders.length === 1 ? '1 HEMA vloerproject' : `${orders.length} HEMA vloerprojecten`;
+
+    const list = document.getElementById('ordersList');
+    if (!orders.length) {
+      list.innerHTML = `
+        <div class="empty">
+          <div class="empty-illu">
+            <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+          </div>
+          <strong>Nog geen HEMA orders</strong>
+          Maak de eerste vloerorder aan voor een filiaal.
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = orders.map(order => {
+      const status = order.status || STATUS_CONCEPT;
+      const branch = order.filiaal || order.branch || order.branchName || order.description || 'HEMA filiaal';
+      const date = order.date || order.datum || order.createdAt;
+      const floor = order.vloertype || order.floorType || order.type || 'Vloer';
+      const area = order.oppervlakteM2 ?? order.totalM2 ?? order.m2 ?? 0;
+      const total = order.prijsTotaal;
+      return `
+        <a href="#" class="order-card" data-id="${order.id || ''}">
+          <div class="order-top">
+            <div>
+              <div class="order-title">${branch}</div>
+              <div class="order-date">${formatDate(date)}</div>
+            </div>
+            <span class="badge badge-hema">HEMA</span>
+          </div>
+          <div class="order-meta">
+            <span class="badge badge-type">${floor}</span>
+            <span class="badge badge-status ${statusClass(status)}">${status}</span>
+            <span class="area">${total ? formatEuro(total) + ' · ' : ''}${formatM2(area)}</span>
+          </div>
+          <button type="button" class="product-link" onclick="openCatalogForOrder(event, '${order.id || ''}')">📦 Product koppelen</button>
+        </a>`;
+    }).join('');
+  }
+
+  function openCatalogForOrder(event, id) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (id) localStorage.setItem('active_werkorder', JSON.stringify({ id }));
+    window.location.href = 'catalogus.html';
+  }
+
+  function openOrderModal() {
+    document.getElementById('orderDate').value = todayISO();
+    document.getElementById('orderModal').classList.add('open');
+    setTimeout(() => document.getElementById('branchName').focus(), 50);
+  }
+
+  function closeOrderModal() {
+    document.getElementById('orderModal').classList.remove('open');
+    document.getElementById('branchName').value = '';
+    document.getElementById('areaM2').value = '';
+    document.getElementById('notes').value = '';
+    selectedFloor = '';
+    selectedEgalisatie = { code: 'geen', label: 'Geen egalisatie', factor: 0 };
+    selectedAansmeren = { code: 'nee', label: 'Niet aansmeren', factor: 0 };
+    document.querySelectorAll('#floorPills .pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('#egalisatiePills .pill').forEach(p => p.classList.toggle('active', p.dataset.egalisatie === 'geen'));
+    document.querySelectorAll('#aansmerenPills .pill').forEach(p => p.classList.toggle('active', p.dataset.aansmeren === 'nee'));
+    updatePricePreview();
+  }
+
+  function closeOrderOutside(e) {
+    if (e.target === e.currentTarget) closeOrderModal();
+  }
+
+  document.querySelectorAll('#floorPills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedFloor = btn.dataset.floor;
+      document.querySelectorAll('#floorPills .pill').forEach(p => p.classList.toggle('active', p === btn));
+      updatePricePreview();
+    });
+  });
+
+  document.querySelectorAll('#egalisatiePills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedEgalisatie = { code: btn.dataset.egalisatie, label: btn.textContent.trim(), factor: parseFloat(btn.dataset.factor) || 0 };
+      document.querySelectorAll('#egalisatiePills .pill').forEach(p => p.classList.toggle('active', p === btn));
+      updatePricePreview();
+    });
+  });
+
+  document.querySelectorAll('#aansmerenPills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedAansmeren = { code: btn.dataset.aansmeren, label: btn.textContent.trim(), factor: parseFloat(btn.dataset.factor) || 0 };
+      document.querySelectorAll('#aansmerenPills .pill').forEach(p => p.classList.toggle('active', p === btn));
+      updatePricePreview();
+    });
+  });
+
+  function calculatePrice() {
+    const areaRaw = document.getElementById('areaM2').value.replace(',', '.');
+    const area = parseFloat(areaRaw) || 0;
+    const basePrice = FLOOR_PRICES[selectedFloor];
+    const modifier = 1 + selectedEgalisatie.factor + selectedAansmeren.factor;
+    if (!selectedFloor || basePrice === null || basePrice === undefined) {
+      return { area, basePrice, modifier, pricePerM2: null, total: null };
+    }
+    const pricePerM2 = +(basePrice * modifier).toFixed(2);
+    const total = +(area * pricePerM2).toFixed(2);
+    return { area, basePrice, modifier, pricePerM2, total };
+  }
+
+  function updatePricePreview() {
+    const calc = calculatePrice();
+    const missing = selectedFloor && (calc.basePrice === null || calc.basePrice === undefined);
+    document.getElementById('basePriceText').textContent = !selectedFloor
+      ? 'Kies vloertype'
+      : missing ? 'Nog niet ingevuld' : `${formatEuro(calc.basePrice)}/m²`;
+    document.getElementById('egalisatieText').textContent = `+${Math.round(selectedEgalisatie.factor * 100)}%`;
+    document.getElementById('aansmerenText').textContent = `+${Math.round(selectedAansmeren.factor * 100)}%`;
+    document.getElementById('totalPriceText').textContent = calc.total === null
+      ? 'Nog niet beschikbaar'
+      : `${formatEuro(calc.total)} (${formatEuro(calc.pricePerM2)}/m²)`;
+    document.getElementById('priceMissing').classList.toggle('show', !!missing);
+  }
+
+  function saveHemaOrder() {
+    const branch = document.getElementById('branchName').value.trim();
+    const date = document.getElementById('orderDate').value || todayISO();
+    const areaRaw = document.getElementById('areaM2').value.replace(',', '.');
+    const area = parseFloat(areaRaw) || 0;
+    const notes = document.getElementById('notes').value.trim();
+    const calc = calculatePrice();
+
+    if (!branch) { showToast('Vul een filiaalnaam in'); return; }
+    if (!selectedFloor) { showToast('Kies een vloertype'); return; }
+
+    const order = {
+      id: 'hema_' + Date.now(),
+      createdAt: new Date().toISOString(),
+      klant: 'HEMA',
+      client: { id: 'hema', name: 'HEMA' },
+      filiaal: branch,
+      date,
+      type: 'vloer',
+      vloertype: selectedFloor,
+      basisPrijsM2: calc.basePrice,
+      egalisatie: selectedEgalisatie,
+      aansmeren: selectedAansmeren,
+      oppervlakteM2: area,
+      prijsPerM2: calc.pricePerM2,
+      prijsTotaal: calc.total,
+      status: STATUS_CONCEPT,
+      description: notes,
+      rooms: [],
+      totalM2: area
+    };
+
+    try {
+      const all = loadWerkorders();
+      all.push(order);
+      localStorage.setItem('werkorders', JSON.stringify(all));
+    } catch (e) {
+      showToast('Fout bij opslaan');
+      return;
+    }
+
+    showToast('✓ HEMA order opgeslagen');
+    setTimeout(() => { window.location.href = 'hema.html'; }, 700);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  render();
+  updatePricePreview();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

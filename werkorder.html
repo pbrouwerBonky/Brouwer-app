@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Werkorder · Brouwer WPI</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a2744">
@@ -59,6 +62,28 @@
 
   .new-client { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #e2e8f0; }
   .new-client.open { display: block; }
+  .new-client .pc-field { flex: 0 0 40%; }
+  .new-client input[type="text"]#ncPostcode { text-transform: uppercase; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
+
+  .duplicate-alert { background: #f0f5ff; border: 1px solid #c7d7f5; border-radius: 12px; padding: 13px 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; animation: dupSlide 0.22s ease-out; }
+  @keyframes dupSlide { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .duplicate-alert .dup-body { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #1a2744; line-height: 1.4; }
+  .duplicate-alert .dup-icon { width: 28px; height: 28px; border-radius: 50%; background: #1a2744; color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .duplicate-alert .dup-text { min-width: 0; flex: 1; }
+  .duplicate-alert .dup-text strong { display: block; font-size: 13px; font-weight: 700; color: #1a2744; margin-bottom: 2px; }
+  .duplicate-alert .dup-name { font-size: 12px; color: #2a4b87; font-weight: 500; line-height: 1.45; word-break: break-word; }
+  .duplicate-alert .dup-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .duplicate-alert .dup-fill-btn { flex: 1; min-width: 180px; padding: 11px 14px; background: #1a2744; color: white; border: none; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s; }
+  .duplicate-alert .dup-fill-btn:hover { background: #0f1a30; }
+  .duplicate-alert .dup-fill-btn:active { transform: scale(0.98); }
+  .duplicate-alert .dup-ignore-btn { background: none; border: none; color: #64748b; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; padding: 8px 10px; }
+  .duplicate-alert .dup-ignore-btn:hover { color: #1a2744; text-decoration: underline; }
+
+  .btn-next { width: 100%; margin-top: 16px; padding: 14px; background: #1a2744; color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-next:hover:not(:disabled) { background: #0f1a30; }
+  .btn-next:active:not(:disabled) { transform: scale(0.98); }
+  .btn-next:disabled { background: #cbd5e1; cursor: not-allowed; opacity: 0.85; }
+  .btn-next .arrow { font-size: 16px; line-height: 1; }
 
   .selected-client { display: none; background: #f0f5ff; border: 1px solid #c7d7f5; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .selected-client.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -66,11 +91,41 @@
   .selected-client .meta { font-size: 11px; color: #64748b; font-weight: 300; margin-top: 2px; }
   .selected-client button { background: none; border: none; color: #64748b; cursor: pointer; font-size: 18px; padding: 4px 8px; }
 
+  .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+  .choice-card-big { background: white; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 16px 8px; min-height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-family: inherit; color: #1a2744; cursor: pointer; transition: all 0.22s cubic-bezier(.2,.8,.2,1); text-align: center; }
+  .choice-card-big svg { width: 32px; height: 32px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.22s ease; }
+  .choice-card-big span { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .choice-card-big:hover { border-color: #1a2744; background: #f8fafc; transform: translateY(-1px); box-shadow: 0 4px 16px -8px rgba(26,39,68,0.18); }
+  .choice-card-big:hover svg { transform: scale(1.06); }
+  .choice-card-big.active { background: #1a2744; color: white; border-color: #1a2744; box-shadow: 0 10px 26px -8px rgba(26,39,68,0.45); transform: translateY(-2px); }
+  .choice-card-big.active svg { transform: scale(1.1); }
+  .choice-card-big:active { transform: translateY(0) scale(0.98); }
+  .choice-grid.has-selection .choice-card-big:not(.active) { opacity: 0.34; filter: grayscale(0.45); transform: scale(0.96); }
+  .choice-grid.has-selection .choice-card-big:not(.active):hover { opacity: 0.7; transform: scale(0.98); }
+  @media (max-width: 480px) {
+    .choice-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .choice-card-big { min-height: 102px; padding: 14px 6px; }
+    .choice-card-big svg { width: 28px; height: 28px; }
+  }
+
   .pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .pill { padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; font-family: inherit; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 8px; justify-content: center; }
   .pill:hover { border-color: #1a2744; }
   .pill.active { background: #1a2744; color: white; border-color: #1a2744; }
   .pill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .catalog-meta { display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; font-size: 12px; color: #64748b; line-height: 1.5; margin-top: 8px; }
+  .catalog-meta.show { display: block; }
+  .catalog-meta strong { color: #1a2744; }
+  .card-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choice-card { border: 1px solid #e2e8f0; background: white; border-radius: 12px; padding: 12px 8px; min-height: 94px; font-family: inherit; color: #64748b; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 600; transition: all .15s; }
+  .choice-card svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .choice-card.active { background: #1a2744; color: white; border-color: #1a2744; }
+  .price-preview { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 13px 14px; font-size: 13px; color: #64748b; }
+  .price-preview strong { color: #1a2744; font-size: 16px; }
+  .inline-action { width: 100%; padding: 13px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: white; font-family: inherit; font-size: 13px; font-weight: 600; color: #1a2744; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; margin-bottom: 10px; }
+  .rail-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .rail-row { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+  .rail-row button { border: none; background: transparent; color: #cbd5e1; font-size: 18px; cursor: pointer; }
 
   .rooms-empty { text-align: center; padding: 20px 10px; color: #94a3b8; font-size: 13px; font-weight: 300; }
   .room { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
@@ -88,6 +143,70 @@
   .total { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 13px; }
   .total .label { color: #64748b; }
   .total .value { font-size: 16px; font-weight: 600; color: #1a2744; }
+  .draft-products { display: none; background: #f0f5ff; border: 1px solid #c7d7f5; border-radius: 14px; padding: 14px; gap: 10px; flex-direction: column; }
+  .draft-products.show { display: flex; }
+  .draft-products .msg { font-size: 13px; font-weight: 600; color: #1a2744; }
+  .edit-banner { display: none; background: #1a2744; color: white; border-radius: 14px; padding: 13px 14px; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(26,39,68,0.18); }
+  .edit-banner.show { display: block; }
+  .draft-actions { display: flex; gap: 8px; }
+  .draft-actions button { flex: 1; border: none; border-radius: 10px; padding: 11px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tasks-card { display: none; }
+  .tasks-card.show { display: block; }
+  .tasks-progress { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 12px; }
+  .tasks-progress.complete { background: #ecfdf5; border-color: #a7f3d0; }
+  .tasks-progress .bar { flex: 1; height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+  .tasks-progress .bar > span { display: block; height: 100%; background: linear-gradient(90deg,#1a2744,#3b5bdb); border-radius: 99px; transition: width 0.25s ease; }
+  .tasks-progress.complete .bar > span { background: linear-gradient(90deg,#10b981,#34d399); }
+  .tasks-progress .meta { font-size: 12px; font-weight: 600; color: #1a2744; white-space: nowrap; min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+  .tasks-progress.complete .meta { color: #047857; }
+  .task-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .task-row:last-child { margin-bottom: 0; }
+  .task-row .task-body { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .task-row .task-num { width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #1a2744; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .task-row .task-label { font-size: 14px; font-weight: 500; color: #1a2744; line-height: 1.3; }
+  .task-row.done .task-label { text-decoration: line-through; color: #94a3b8; }
+  .task-row.done .task-num { background: #ecfdf5; color: #047857; }
+  .task-status { border: none; border-radius: 99px; padding: 6px 12px; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; letter-spacing: .3px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; transition: filter .15s, transform .1s; }
+  .task-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .task-status:hover { filter: brightness(1.04); }
+  .task-status:active { transform: scale(0.95); }
+  .task-status.gepland { background: #f1f5f9; color: #64748b; }
+  .task-status.in_uitvoering { background: #fff4e0; color: #d97706; }
+  .task-status.gereed { background: #d1fae5; color: #047857; }
+  .tasks-empty { text-align: center; padding: 18px 8px; color: #94a3b8; font-size: 13px; font-weight: 300; }
+  .tasks-empty strong { display: block; color: #1a2744; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .tasks-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .tasks-reset { background: none; border: none; color: #64748b; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; padding: 6px 4px; }
+  .tasks-reset:hover { color: #1a2744; text-decoration: underline; }
+
+  .product-line { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .product-line .name { font-size: 13px; font-weight: 600; color: #1a2744; }
+  .product-line .sku { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .product-line .price { font-size: 13px; font-weight: 700; color: #1a2744; white-space: nowrap; }
+  .product-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .product-controls input { width: 72px; padding: 9px 10px; border-radius: 10px; text-align: right; }
+  .product-unit { font-size: 11px; color: #64748b; min-width: 36px; }
+  .product-remove { border: none; background: transparent; color: #cbd5e1; font-size: 20px; cursor: pointer; padding: 4px; }
+  .product-total { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; margin-top: 10px; font-size: 14px; font-weight: 700; color: #1a2744; }
+  .catalogus-link { width: 100%; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: white; font-family: inherit; font-size: 14px; font-weight: 600; color: #1a2744; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: all 0.15s; }
+  .catalogus-link:hover { border-color: #1a2744; background: #f8fafc; }
+  .incoming-products { display: none; }
+  .incoming-products.show { display: block; }
+  .incoming-product { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  .incoming-thumb { width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg,#eef2f7,#dbe3ef); flex-shrink: 0; }
+  .incoming-product .body { flex: 1; min-width: 0; }
+  .incoming-product .name { font-size: 13px; font-weight: 600; color: #1a2744; }
+  .incoming-product .meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .photo-add { width: 100%; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: white; font-family: inherit; font-size: 14px; font-weight: 600; color: #1a2744; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .photo-row { display: flex; gap: 10px; overflow-x: auto; padding-top: 12px; }
+  .photo-thumb { position: relative; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; flex-shrink: 0; background: #f8fafc; }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+  .photo-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(15,26,48,0.72); color: white; cursor: pointer; font-size: 14px; line-height: 1; }
+  .gallery-modal { background: #0f1a30; padding: 18px; border-radius: 20px 20px 0 0; }
+  .gallery-modal img { width: 100%; max-height: 72vh; object-fit: contain; display: block; border-radius: 12px; background: #0f1a30; }
+  .gallery-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .gallery-actions button { flex: 1; padding: 13px; border-radius: 12px; border: none; font-family: inherit; font-weight: 700; cursor: pointer; }
+  .print-header, .print-footer { display: none; }
 
   .save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); z-index: 40; }
   .save-bar-inner { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
@@ -109,22 +228,133 @@
   .calc-preview { background: #f8fafc; border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .calc-preview .label { font-size: 12px; color: #64748b; }
   .calc-preview .value { font-size: 18px; font-weight: 600; color: #1a2744; }
+  .file-btn { width: 100%; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: white; font-family: inherit; font-size: 14px; font-weight: 500; color: #1a2744; cursor: pointer; }
+  .file-preview { display: none; margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }
+  .file-preview.show { display: block; }
+  .file-preview img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
+  .mini-label { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 28px; border-radius: 8px; background: #1a2744; color: white; font-size: 12px; font-weight: 700; }
 
   #toast { display: none; position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 4px 20px rgba(26,39,68,0.2); }
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s ease; box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today.active { background: #2a3a5e; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; filter: none; background: transparent; border: none; box-shadow: none; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  .page-subtitle { display: none; }
+  @media print {
+    @page { margin: 18mm 14mm 20mm; }
+    body { background: white; color: #000; filter: grayscale(1); }
+    header, nav, .menu-overlay, .side-menu, .save-bar, button, .modal-bg, #toast, .catalogus-link, .photo-add { display: none !important; }
+    .print-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin: 0 0 22px; border-bottom: 1px solid #000; padding-bottom: 12px; filter: none; }
+    .print-header img { width: 170px; max-height: 60px; object-fit: contain; mix-blend-mode: multiply; filter: none; }
+    .print-company { text-align: right; font-size: 11px; line-height: 1.45; color: #000; }
+    .print-footer { display: block; position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #000; padding-top: 6px; font-size: 10px; color: #000; text-align: center; }
+    .print-footer::after { content: "Pagina " counter(page) " · " attr(data-date); }
+    main { max-width: none; padding: 0; gap: 10px; }
+    .card, .product-line, .room { box-shadow: none; border: 1px solid #000; color: #000; background: white; break-inside: avoid; }
+    .card-head .card-num { background: #000; color: white; }
+    .pills, .photo-row, .draft-products, .incoming-products { display: none !important; }
+    #productLines, #roomsList { display: block; }
+    #productLines::before { content: "Producten / materialen"; display: block; font-weight: 700; margin-bottom: 8px; }
+    .product-line { display: grid; grid-template-columns: 1fr auto; margin-bottom: 0; border-bottom: none; border-radius: 0; }
+    .product-line:last-child { border-bottom: 1px solid #000; }
+  }
+
+
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
 </style>
 </head>
 <body>
 
-<header>
-  <a href="brouwer-home.html" class="back" aria-label="Terug">‹</a>
-  <div class="header-title">
-    Nieuwe werkorder
-    <small id="hdrDate"></small>
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile">
+    <div class="menu-avatar">PB</div>
+    <div><div class="menu-name">Patrick Brouwer</div><div class="menu-role">Beheerder</div></div>
   </div>
-  <div class="header-spacer"></div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom">
+    <button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button>
+    <button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button>
+  </div>
+</nav>
+
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">WERKORDERS</span></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
 </header>
 
+<div class="print-header">
+  <img src="brouwer-logo.png" alt="Brouwer WPI">
+  <div class="print-company">
+    <strong>Brouwer WPI BV</strong><br>
+    Hessenweg 188, 3791 PN Achterveld<br>
+    Tel: 0342 452468<br>
+    KVK: 72002271
+  </div>
+</div>
+<div class="print-footer" id="printFooter"></div>
+
 <main>
+
+  <div class="edit-banner" id="editBanner">Werkorder bewerken</div>
+
+  <div class="draft-products" id="draftProductsBanner">
+    <div class="msg" id="draftProductsMsg">Je hebt producten uit de catalogus geselecteerd</div>
+    <div class="draft-actions">
+      <button type="button" class="btn-primary" onclick="addDraftProductsToWerkorder()">Toevoegen aan werkorder</button>
+      <button type="button" class="btn-secondary" onclick="clearDraftProducts()">Wissen</button>
+    </div>
+  </div>
 
   <!-- 1. Klant -->
   <section class="card">
@@ -154,26 +384,75 @@
       <button type="button" class="toggle-new" onclick="toggleNewClient()">+ Nieuwe klant toevoegen</button>
 
       <div class="new-client" id="newClient">
-        <div class="field">
-          <label for="ncName">Naam</label>
-          <input type="text" id="ncName" placeholder="Voor- en achternaam">
+        <div class="row">
+          <div class="field">
+            <label for="ncFirstName">Voornaam</label>
+            <input type="text" id="ncFirstName" placeholder="Voornaam" autocomplete="given-name" oninput="onClientFieldChange()">
+          </div>
+          <div class="field">
+            <label for="ncLastName">Achternaam</label>
+            <input type="text" id="ncLastName" placeholder="Achternaam" autocomplete="family-name" oninput="onClientFieldChange()">
+          </div>
         </div>
         <div class="field">
-          <label for="ncAddr">Adres</label>
-          <input type="text" id="ncAddr" placeholder="Straat, huisnummer, plaats">
+          <label for="ncStreet">Straat + huisnummer</label>
+          <input type="text" id="ncStreet" placeholder="Bijv. Kerkstraat 12" autocomplete="street-address" oninput="onClientFieldChange()">
+        </div>
+        <div class="row">
+          <div class="field pc-field">
+            <label for="ncPostcode">Postcode</label>
+            <input type="text" id="ncPostcode" placeholder="1234 AB" autocomplete="postal-code" maxlength="7" oninput="onClientFieldChange()" onblur="formatPostcode()">
+          </div>
+          <div class="field">
+            <label for="ncCity">Woonplaats</label>
+            <input type="text" id="ncCity" placeholder="Plaatsnaam" autocomplete="address-level2" oninput="onClientFieldChange()">
+          </div>
         </div>
         <div class="row">
           <div class="field">
-            <label for="ncTel">Telefoon</label>
-            <input type="tel" id="ncTel" placeholder="06…">
+            <label for="ncTel">Telefoonnummer</label>
+            <input type="tel" id="ncTel" placeholder="06…" autocomplete="tel" oninput="onClientFieldChange()">
           </div>
           <div class="field">
-            <label for="ncMail">E-mail</label>
-            <input type="email" id="ncMail" placeholder="naam@voorbeeld.nl">
+            <label for="ncMail">E-mailadres</label>
+            <input type="email" id="ncMail" placeholder="naam@voorbeeld.nl" autocomplete="email" oninput="onClientFieldChange()">
           </div>
         </div>
+
+        <div class="duplicate-alert" id="duplicateAlert" style="display:none;">
+          <div class="dup-body">
+            <span class="dup-icon">!</span>
+            <div class="dup-text">
+              <strong>Bestaande klant gevonden</strong>
+              <span class="dup-name" id="duplicateName"></span>
+            </div>
+          </div>
+          <div class="dup-actions">
+            <button type="button" class="dup-fill-btn" onclick="autoFillFromDuplicate()">Gegevens automatisch invullen</button>
+            <button type="button" class="dup-ignore-btn" onclick="dismissDuplicate()">Negeer</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-next" id="ncNextBtn" onclick="confirmNewClient()" disabled>
+          Volgende <span class="arrow">→</span>
+        </button>
       </div>
     </div>
+  </section>
+
+  <section class="card incoming-products" id="incomingProductsCard">
+    <div class="card-head">
+      <div class="card-num">P</div>
+      <div>
+        <h2>Geselecteerde producten uit catalogus</h2>
+        <div class="sub">Worden toegevoegd zodra het type werk bekend is</div>
+      </div>
+    </div>
+    <div id="incomingProductsList"></div>
+  </section>
+
+  <section class="card">
+    <a class="catalogus-link" id="topCatalogusLink" href="catalogus.html">📦 Producten uit catalogus toevoegen</a>
   </section>
 
   <!-- 2. Werkorder details -->
@@ -181,43 +460,334 @@
     <div class="card-head">
       <div class="card-num">2</div>
       <div>
-        <h2>Werkorder</h2>
-        <div class="sub">Datum, type werk en omschrijving</div>
+        <h2>Type werk</h2>
+        <div class="sub">Datum, type werk en opmerkingen</div>
       </div>
     </div>
 
-    <div class="row">
-      <div class="field">
-        <label for="woDate">Datum</label>
-        <input type="date" id="woDate">
-      </div>
+    <div class="field">
+      <label for="woDate">Geplande uitvoeringsdatum</label>
+      <input type="date" id="woDate" autocomplete="off" onchange="updateStep2NextButton()">
     </div>
 
     <div class="field">
       <label>Type werk</label>
-      <div class="pills" id="typePills">
-        <button type="button" class="pill" data-type="vloer">
+      <div class="choice-grid" id="typeChoiceGrid">
+        <button type="button" class="choice-card-big" data-choice="vloer" onclick="selectTypeChoice('vloer')">
           <svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="1"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
-          Vloer
+          <span>Vloer</span>
         </button>
-        <button type="button" class="pill" data-type="trap">
+        <button type="button" class="choice-card-big" data-choice="trap" onclick="selectTypeChoice('trap')">
           <svg viewBox="0 0 24 24"><polyline points="3 20 8 20 8 15 13 15 13 10 18 10 18 5 21 5"/></svg>
-          Trap
+          <span>Trap</span>
         </button>
-        <button type="button" class="pill" data-type="raamdecoratie">
-          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
-          Raamdecoratie
+        <button type="button" class="choice-card-big" data-choice="jaloezie" onclick="selectTypeChoice('jaloezie')">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="16" x2="20" y2="16"/></svg>
+          <span>Jaloezie</span>
         </button>
-        <button type="button" class="pill" data-type="zonwering">
+        <button type="button" class="choice-card-big" data-choice="rolgordijn" onclick="selectTypeChoice('rolgordijn')">
+          <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="3" rx="1"/><line x1="12" y1="6" x2="12" y2="20"/><polyline points="8 17 12 21 16 17"/></svg>
+          <span>Rolgordijn</span>
+        </button>
+        <button type="button" class="choice-card-big" data-choice="duette" onclick="selectTypeChoice('duette')">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M5 8 L19 9 L5 11 L19 12 L5 14 L19 15 L5 17"/></svg>
+          <span>Duette</span>
+        </button>
+        <button type="button" class="choice-card-big" data-choice="gordijnen" onclick="selectTypeChoice('gordijnen')">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="4" x2="20" y2="4"/><path d="M7 4v16M12 4v16M17 4v16"/><path d="M7 20c2-2 3-2 5 0 2-2 3-2 5 0"/></svg>
+          <span>Gordijnen</span>
+        </button>
+        <button type="button" class="choice-card-big" data-choice="horren" onclick="selectTypeChoice('horren')">
+          <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          <span>Horren</span>
+        </button>
+        <button type="button" class="choice-card-big" data-choice="zonwering" onclick="selectTypeChoice('zonwering')">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/><line x1="3" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="7" y2="7"/><line x1="17" y1="17" x2="18.4" y2="18.4"/><line x1="5.6" y1="18.4" x2="7" y2="17"/><line x1="17" y1="7" x2="18.4" y2="5.6"/></svg>
-          Zonwering
+          <span>Zonwering</span>
+        </button>
+        <button type="button" class="choice-card-big" data-choice="trufit" onclick="selectTypeChoice('trufit')">
+          <svg viewBox="0 0 24 24"><path d="M5 5 L8 5 L8 8"/><path d="M19 5 L16 5 L16 8"/><path d="M5 19 L8 19 L8 16"/><path d="M19 19 L16 19 L16 16"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          <span>TruFit montage</span>
         </button>
       </div>
     </div>
 
+    <div class="field" id="subtypeField" style="display:none;">
+      <label>Subtype</label>
+      <div class="pills" id="subtypePills"></div>
+    </div>
+
+    <div class="field" id="montageField" style="display:none;">
+      <label>Montage</label>
+      <div class="pills" id="montagePills"></div>
+    </div>
+
+    <div id="floorOptions" style="display:none;">
+      <div class="field">
+        <label>Vloermateriaal</label>
+        <div class="pills" id="floorMaterialPills">
+          <button type="button" class="pill" data-material="PVC">PVC</button>
+          <button type="button" class="pill" data-material="Laminaat">Laminaat</button>
+          <button type="button" class="pill" data-material="Tapijt">Tapijt</button>
+          <button type="button" class="pill" data-material="Marmoleum">Marmoleum</button>
+        </div>
+        <div class="catalog-meta" id="floorCatalogMeta"></div>
+      </div>
+      <div class="field">
+        <label>Legmethode</label>
+        <div class="pills" id="floorMethodPills">
+          <button type="button" class="pill" data-method="Zwevend">Zwevend</button>
+          <button type="button" class="pill" data-method="Lijmen">Lijmen</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ondervloer</label>
+        <div class="pills" id="subfloorPills">
+          <button type="button" class="pill" data-subfloor="Ja">Ja</button>
+          <button type="button" class="pill active" data-subfloor="Nee">Nee</button>
+        </div>
+      </div>
+      <div class="field" id="subfloorTypeField" style="display:none;">
+        <label for="subfloorType">Type ondervloer</label>
+        <select id="subfloorType">
+          <option>Normaal</option>
+          <option>Geluidsdemper</option>
+          <option>Isolatie</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Afwerking</label>
+        <div class="pills" id="plinthPills">
+          <button type="button" class="pill" data-plinths="Ja">Plinten: Ja</button>
+          <button type="button" class="pill active" data-plinths="Nee">Plinten: Nee</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="pills" id="transitionPills">
+          <button type="button" class="pill" data-transitions="Ja">Overgangsprofielen: Ja</button>
+          <button type="button" class="pill active" data-transitions="Nee">Overgangsprofielen: Nee</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stairOptions" style="display:none;">
+      <div class="field">
+        <label>Trap type</label>
+        <div class="card-pills" id="stairTypeCards">
+          <button type="button" class="choice-card" data-stair-type="Open trap">
+            <svg viewBox="0 0 24 24"><polyline points="3 20 8 20 8 15 13 15 13 10 18 10 18 5 21 5"/><line x1="8" y1="20" x2="8" y2="15"/><line x1="13" y1="15" x2="13" y2="10"/><line x1="18" y1="10" x2="18" y2="5"/></svg>
+            Open trap
+          </button>
+          <button type="button" class="choice-card" data-stair-type="Dichte trap">
+            <svg viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M8 20v-5h5v-5h5V5"/></svg>
+            Dichte trap
+          </button>
+          <button type="button" class="choice-card" data-stair-type="Bloktrap / Podium">
+            <svg viewBox="0 0 24 24"><rect x="3" y="14" width="7" height="6"/><rect x="10" y="9" width="7" height="11"/><rect x="17" y="5" width="4" height="15"/></svg>
+            Bloktrap / Podium
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Bekleding</label>
+        <div class="pills" id="stairCoverPills">
+          <button type="button" class="pill" data-cover="Alleen treden">Alleen treden</button>
+          <button type="button" class="pill" data-cover="Treden + stootborden">Treden + stootborden</button>
+          <button type="button" class="pill" data-cover="Volledig">Volledig</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Zijkanten bekleden</label>
+        <div class="pills" id="stairSidesPills">
+          <button type="button" class="pill" data-sides="Ja">Ja</button>
+          <button type="button" class="pill active" data-sides="Nee">Nee</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ondervloer</label>
+        <div class="pills" id="stairSubfloorPills">
+          <button type="button" class="pill" data-stair-subfloor="Ja">Ja</button>
+          <button type="button" class="pill active" data-stair-subfloor="Nee">Nee</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="stairStepsCount">Aantal treden</label>
+        <input type="number" id="stairStepsCount" inputmode="numeric" placeholder="0" oninput="updateStairPricePreview()">
+      </div>
+      <div class="catalog-meta" id="stairCatalogMeta"></div>
+      <div class="price-preview" id="stairPricePreview">Kies een trapproduct uit de catalogus voor prijsberekening.</div>
+    </div>
+
+    <div id="windowOptions" style="display:none;">
+      <div class="field">
+        <label>Bediening</label>
+        <div class="pills" id="controlPills">
+          <button type="button" class="pill" data-control="Handbediening">Handbediening</button>
+          <button type="button" class="pill" data-control="Motor">Motor</button>
+        </div>
+      </div>
+      <div id="controlDetails" style="display:none;">
+        <div class="field">
+          <label>Zijde</label>
+          <div class="pills" id="controlSidePills">
+            <button type="button" class="pill" data-side="Links">Links</button>
+            <button type="button" class="pill" data-side="Rechts">Rechts</button>
+          </div>
+        </div>
+        <div class="field" id="manualLengthField" style="display:none;">
+          <label for="controlLength">Bedieningslengte (cm)</label>
+          <input type="number" id="controlLength" inputmode="numeric" placeholder="bijv. 150 cm">
+        </div>
+        <div class="field" id="motorTypeField" style="display:none;">
+          <label>Type motor</label>
+          <div class="pills" id="motorTypePills">
+            <button type="button" class="pill" data-motor="Snoerloos">Snoerloos</button>
+            <button type="button" class="pill" data-motor="WiFi">WiFi</button>
+            <button type="button" class="pill" data-motor="Afstandsbediening">Afstandsbediening</button>
+          </div>
+        </div>
+      </div>
+      <div class="field" id="windowMountField" style="display:none;">
+        <label>Montage</label>
+        <div class="pills" id="windowMountPills">
+          <button type="button" class="pill" data-window-mount="IDD">IDD</button>
+          <button type="button" class="pill" data-window-mount="ODD">ODD</button>
+          <button type="button" class="pill" data-window-mount="TruFit">TruFit</button>
+        </div>
+      </div>
+      <div class="catalog-meta" id="windowCatalogMeta"></div>
+    </div>
+
+    <div id="curtainOptions" style="display:none;">
+      <div class="field">
+        <label>Ophangmethode</label>
+        <div class="pills" id="curtainHangPills">
+          <button type="button" class="pill" data-hang="Rail">Rail</button>
+          <button type="button" class="pill" data-hang="Roede">Roede</button>
+          <button type="button" class="pill" data-hang="Spanwire">Spanwire</button>
+        </div>
+      </div>
+
+      <div id="railsOptions" style="display:none;">
+        <a class="inline-action" href="catalogus.html?search=rails">📦 Rails uit catalogus</a>
+        <div class="catalog-meta" id="railCatalogMeta"></div>
+        <div class="field">
+          <label for="railLengthCm">Lengte rail (cm)</label>
+          <input type="number" id="railLengthCm" inputmode="numeric" placeholder="bijv. 250" oninput="updateRailPreview()">
+        </div>
+        <div class="price-preview" id="railPricePreview">Kies een rail uit de catalogus voor prijsberekening.</div>
+        <button type="button" class="inline-action" onclick="addRailLine()">+ Rail toevoegen</button>
+        <div class="rail-list" id="railLines"></div>
+      </div>
+
+      <div id="fabricOptions" style="display:none;">
+        <a class="inline-action" href="catalogus.html?search=gordijnen">📦 Stof uit catalogus</a>
+        <div class="catalog-meta" id="fabricCatalogMeta"></div>
+        <div class="row">
+          <div class="field">
+            <label for="fabricWidthCm">Breedte (cm)</label>
+            <input type="number" id="fabricWidthCm" inputmode="numeric" placeholder="0" oninput="updateFabricPreview()">
+          </div>
+          <div class="field">
+            <label for="fabricHeightCm">Hoogte (cm)</label>
+            <input type="number" id="fabricHeightCm" inputmode="numeric" placeholder="0" oninput="updateFabricPreview()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Plooi factor</label>
+          <div class="pills" id="pleatPills">
+            <button type="button" class="pill" data-pleat="1.5" data-label="Enkele plooi">Enkele plooi (1.5×)</button>
+            <button type="button" class="pill" data-pleat="2" data-label="Dubbele plooi">Dubbele plooi (2×)</button>
+            <button type="button" class="pill" data-pleat="2.2" data-label="Waves">Waves (2.2×)</button>
+          </div>
+        </div>
+        <div class="price-preview" id="fabricPricePreview">Kies stof uit de catalogus voor prijsberekening.</div>
+      </div>
+    </div>
+
+    <div id="screenOptions" style="display:none;">
+      <div class="catalog-meta" id="screenCatalogMeta"></div>
+      <div class="field">
+        <label>RAL kleur</label>
+        <div class="pills" id="screenRalPills">
+          <button type="button" class="pill active" data-ral-mode="Standaard">Standaard</button>
+          <button type="button" class="pill" data-ral-mode="RAL kleur">RAL kleur</button>
+        </div>
+      </div>
+      <div class="field" id="screenRalField" style="display:none;">
+        <label for="screenRalCode">RAL kleurcode</label>
+        <input type="number" id="screenRalCode" inputmode="numeric" placeholder="RAL ____" maxlength="4">
+      </div>
+      <div class="field">
+        <label>Type gaas</label>
+        <div class="pills" id="screenMeshPills">
+          <button type="button" class="pill" data-mesh="Zwart">Zwart</button>
+          <button type="button" class="pill" data-mesh="Grijs">Grijs</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Montage zijde <span style="font-weight:300;color:#94a3b8;">(optioneel)</span></label>
+        <div class="pills" id="screenSidePills">
+          <button type="button" class="pill" data-screen-side="Links">Links</button>
+          <button type="button" class="pill" data-screen-side="Rechts">Rechts</button>
+          <button type="button" class="pill" data-screen-side="Midden">Midden</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="screenWidthCm">Breedte (cm)</label>
+          <input type="number" id="screenWidthCm" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="screenHeightCm">Hoogte (cm)</label>
+          <input type="number" id="screenHeightCm" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+    </div>
+
     <div class="field">
-      <label for="woDesc">Omschrijving</label>
-      <textarea id="woDesc" placeholder="Korte omschrijving van de opdracht…"></textarea>
+      <label for="woDesc">Extra opmerkingen</label>
+      <textarea id="woDesc" placeholder="Bijzonderheden, voorkeuren of instructies…"></textarea>
+    </div>
+
+    <button type="button" class="btn-next" id="step2NextBtn" onclick="confirmStep2()" disabled>
+      Volgende <span class="arrow">→</span>
+    </button>
+  </section>
+
+  <section class="card" id="productsCard" style="display:none;">
+    <div class="card-head">
+      <div class="card-num">P</div>
+      <div>
+        <h2>Geselecteerde producten</h2>
+        <div class="sub">Producten uit de catalogus</div>
+      </div>
+    </div>
+    <div id="productLines"></div>
+    <div class="product-total">
+      <span>Totaal producten</span>
+      <span id="productsTotal">€0,00</span>
+    </div>
+    <a class="catalogus-link" id="moreCatalogusLink" href="catalogus.html">＋ Nog een product toevoegen</a>
+  </section>
+
+  <!-- T. Taken -->
+  <section class="card tasks-card" id="tasksCard">
+    <div class="card-head">
+      <div class="card-num">T</div>
+      <div>
+        <h2>Taken</h2>
+        <div class="sub" id="tasksSub">Klik op een status om hem te wijzigen</div>
+      </div>
+    </div>
+    <div class="tasks-progress" id="tasksProgress" style="display:none;">
+      <div class="bar"><span id="tasksProgressBar" style="width:0%"></span></div>
+      <span class="meta" id="tasksProgressMeta">0/0 gereed</span>
+    </div>
+    <div id="tasksList"></div>
+    <div class="tasks-empty" id="tasksEmpty"><strong>Geen taken</strong>Kies eerst een type werk hierboven om een takenlijst te genereren.</div>
+    <div class="tasks-actions" id="tasksActions" style="display:none;">
+      <button type="button" class="tasks-reset" onclick="regenerateTasks()">↻ Taken opnieuw genereren</button>
     </div>
   </section>
 
@@ -227,14 +797,14 @@
       <div class="card-num">3</div>
       <div>
         <h2>Meetbonnen</h2>
-        <div class="sub">Per ruimte: breedte × hoogte</div>
+        <div class="sub" id="meetbonSub">Per ruimte: breedte × hoogte</div>
       </div>
     </div>
 
     <div id="roomsList"></div>
     <div class="rooms-empty" id="roomsEmpty">Nog geen ruimtes toegevoegd</div>
 
-    <button type="button" class="add-room" onclick="openRoomModal()">
+    <button type="button" class="add-room" id="measureAddBtn" onclick="openRoomModal()">
       + Ruimte toevoegen
     </button>
 
@@ -244,11 +814,25 @@
     </div>
   </section>
 
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">4</div>
+      <div>
+        <h2>Foto's</h2>
+        <div class="sub">Maximaal 5 foto's gekoppeld aan deze werkorder</div>
+      </div>
+    </div>
+    <input type="file" id="workorderPhotoInput" accept="image/*" capture="environment" multiple style="display:none;" onchange="handleWorkorderPhotos(event)">
+    <button type="button" class="photo-add" onclick="document.getElementById('workorderPhotoInput').click()">📷 Foto toevoegen</button>
+    <div class="photo-row" id="workorderPhotoRow"></div>
+  </section>
+
 </main>
 
 <div class="save-bar">
   <div class="save-bar-inner">
     <button class="btn-save" id="saveBtn" onclick="saveWerkorder()">Werkorder opslaan</button>
+    <button class="btn-save" type="button" onclick="window.print()">🖨️ Afdrukken</button>
   </div>
 </div>
 
@@ -256,26 +840,11 @@
 <div class="modal-bg" id="roomModal" onclick="closeRoomOutside(event)">
   <div class="modal">
     <h2 id="roomModalTitle">Ruimte toevoegen</h2>
-    <div class="modal-sub">Afmetingen in centimeters</div>
-
-    <div class="field">
-      <label for="rmName">Ruimte</label>
-      <input type="text" id="rmName" placeholder="bv. Woonkamer, Slaapkamer 1…">
-    </div>
-
-    <div class="row">
-      <div class="field">
-        <label for="rmW">Breedte (cm)</label>
-        <input type="number" id="rmW" inputmode="numeric" placeholder="0" oninput="calcPreview()">
-      </div>
-      <div class="field">
-        <label for="rmH">Hoogte / lengte (cm)</label>
-        <input type="number" id="rmH" inputmode="numeric" placeholder="0" oninput="calcPreview()">
-      </div>
-    </div>
+    <div class="modal-sub" id="roomModalSub">Afmetingen in centimeters</div>
+    <div id="measureFields"></div>
 
     <div class="calc-preview">
-      <span class="label">Oppervlakte</span>
+      <span class="label" id="rmPreviewLabel">Oppervlakte</span>
       <span class="value" id="rmPreview">0,00 m²</span>
     </div>
 
@@ -286,15 +855,28 @@
   </div>
 </div>
 
+<div class="modal-bg" id="galleryModal" onclick="closeGalleryOutside(event)">
+  <div class="modal gallery-modal">
+    <img id="galleryImage" alt="Werkorder foto">
+    <div class="gallery-actions">
+      <button class="btn-secondary" onclick="closeGallery()">Sluiten</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
   // ---------- Header date ----------
   (function(){
     const d = new Date();
     const days = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
     const months = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
-    document.getElementById('hdrDate').textContent = `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+    const hdrDate = document.getElementById('hdrDate');
+    if (hdrDate) hdrDate.textContent = `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
     document.getElementById('woDate').valueAsDate = d;
   })();
 
@@ -302,12 +884,85 @@
   const state = {
     client: null,          // { id, name, address, phone, email }
     type: null,            // 'vloer' | 'trap' | 'raamdecoratie' | 'zonwering'
-    rooms: []              // [{ name, w, h, m2 }]
+    subtype: null,
+    montage: null,
+    floor: {
+      materiaal: null,
+      legmethode: null,
+      ondervloer: 'Nee',
+      ondervloerType: null,
+      plinten: 'Nee',
+      overgangsprofielen: 'Nee',
+      catalogusMeta: null
+    },
+    stair: {
+      trapType: null,
+      bekleding: null,
+      zijkanten: 'Nee',
+      ondervloer: 'Nee',
+      aantalTreden: null,
+      product: null
+    },
+    windowTreatment: {
+      bediening: null,
+      zijde: null,
+      bedieningslengte: null,
+      motorType: null,
+      montage: null,
+      product: null
+    },
+    curtains: {
+      ophangmethode: null,
+      railProduct: null,
+      railLengthCm: null,
+      rails: [],
+      fabricProduct: null,
+      fabricWidthCm: null,
+      fabricHeightCm: null,
+      pleatFactor: null,
+      pleatLabel: null
+    },
+    screens: {
+      product: null,
+      ralMode: 'Standaard',
+      ralCode: null,
+      gaas: null,
+      montageZijde: null,
+      breedteCm: null,
+      hoogteCm: null
+    },
+    rooms: [],             // [{ name, w, h, m2 }]
+    products: [],
+    photos: [],
+    tasks: [],             // [{ id, label, status: 'gepland'|'in_uitvoering'|'gereed', addedAt }]
+    typeChoiceKey: null    // 'vloer'|'trap'|'jaloezie'|'rolgordijn'|'duette'|'gordijnen'|'horren'|'zonwering'|'trufit'
   };
+
+  const TASK_TEMPLATES = {
+    vloer: ['Ondervloer leggen', 'Vloer leggen', 'Plint plaatsen', 'Profielen afwerken'],
+    trap: ['Trap opmeten', 'Trap leggen', 'Trap afwerken'],
+    raamdecoratie: ['Meten', 'Bestellen', 'Monteren'],
+    gordijnen: ['Meten', 'Stof bestellen', 'Rails monteren', 'Gordijnen ophangen'],
+    horren: ['Meten', 'Hor bestellen', 'Monteren'],
+    zonwering: ['Meten', 'Bestellen', 'Monteren']
+  };
+  const TASK_STATUS_ORDER = ['gepland', 'in_uitvoering', 'gereed'];
+  const TASK_LABELS = { gepland: 'Gepland', in_uitvoering: 'In uitvoering', gereed: 'Gereed' };
+  let editingWerkorderId = null;
+  let originalWerkorder = null;
+
+  loadCatalogusSelectie();
+  renderDraftProductsBanner();
+  renderProductLines();
+  renderWorkorderPhotos();
+  renderTasks();
 
   // ---------- Clients (localStorage) ----------
   function loadClients() {
-    try { return JSON.parse(localStorage.getItem('klanten') || '[]'); }
+    try {
+      const list = JSON.parse(localStorage.getItem('klanten') || '[]');
+      return Array.isArray(list) ? list.map(normalizeClientRecord) : [];
+    }
     catch { return []; }
   }
   function saveClients(list) {
@@ -340,9 +995,10 @@
   });
 
   function pickClient(c) {
-    state.client = c;
-    document.getElementById('scName').textContent = c.name;
-    document.getElementById('scMeta').textContent = [c.address, c.phone, c.email].filter(Boolean).join(' · ');
+    const normalized = normalizeClientRecord(c);
+    state.client = normalized;
+    document.getElementById('scName').textContent = normalized.name;
+    document.getElementById('scMeta').textContent = [normalized.address, normalized.phone, normalized.email].filter(Boolean).join(' · ');
     document.getElementById('selectedClient').classList.add('show');
     document.getElementById('clientSearchWrap').style.display = 'none';
     document.getElementById('clientList').classList.remove('open');
@@ -354,51 +1010,1000 @@
     document.getElementById('clientSearchWrap').style.display = '';
     document.getElementById('clientSearch').value = '';
     document.getElementById('newClient').classList.remove('open');
-    ['ncName','ncAddr','ncTel','ncMail'].forEach(id => document.getElementById(id).value = '');
+    ['ncFirstName','ncLastName','ncStreet','ncPostcode','ncCity','ncTel','ncMail'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    dismissedDuplicateId = null;
+    const alertEl = document.getElementById('duplicateAlert');
+    if (alertEl) { alertEl.style.display = 'none'; alertEl.dataset.matchId = ''; }
+    updateNextButtonState();
   }
 
   function toggleNewClient() {
     document.getElementById('newClient').classList.toggle('open');
+    updateNextButtonState();
   }
 
-  // ---------- Type pills ----------
-  document.querySelectorAll('#typePills .pill').forEach(p => {
-    p.addEventListener('click', () => {
-      document.querySelectorAll('#typePills .pill').forEach(x => x.classList.remove('active'));
-      p.classList.add('active');
-      state.type = p.dataset.type;
-    });
-  });
+  // ---------- New client form: validation, duplicate detection, autofill ----------
+  let dismissedDuplicateId = null;
 
-  // ---------- Rooms ----------
+  function getClientFormValues() {
+    const get = (id) => (document.getElementById(id)?.value || '').trim();
+    return {
+      voornaam: get('ncFirstName'),
+      achternaam: get('ncLastName'),
+      straatHuisnr: get('ncStreet'),
+      postcode: get('ncPostcode'),
+      woonplaats: get('ncCity'),
+      telefoon: get('ncTel'),
+      email: get('ncMail')
+    };
+  }
+
+  function normalizePostcode(value) {
+    return String(value || '').replace(/\s+/g, '').toUpperCase();
+  }
+
+  function isValidPostcode(value) {
+    return /^\d{4}\s?[A-Za-z]{2}$/.test(String(value || '').trim());
+  }
+
+  function formatPostcode() {
+    const el = document.getElementById('ncPostcode');
+    if (!el) return;
+    const norm = normalizePostcode(el.value);
+    if (/^\d{4}[A-Z]{2}$/.test(norm)) {
+      el.value = `${norm.slice(0, 4)} ${norm.slice(4)}`;
+    }
+    onClientFieldChange();
+  }
+
+  function parseStreetNumber(value) {
+    const v = String(value || '').trim();
+    if (!v) return { straat: '', huisnummer: '' };
+    const m = v.match(/^(.+?)\s+(\d+\S*)$/);
+    if (m) return { straat: m[1].trim().replace(/[, ]+$/, ''), huisnummer: m[2].trim() };
+    return { straat: v, huisnummer: '' };
+  }
+
+  function extractPostcodeHuisnr(client) {
+    let postcode = normalizePostcode(client.postcode || '');
+    let huisnr = String(client.huisnummer || '').trim().toLowerCase();
+    if (postcode && huisnr) return { postcode, huisnr };
+    const addr = client.address || client.adres || '';
+    const pcMatch = addr.match(/\b(\d{4})\s?([A-Z]{2})\b/i);
+    if (pcMatch) {
+      postcode = postcode || (pcMatch[1] + pcMatch[2]).toUpperCase();
+      if (!huisnr) {
+        const before = addr.slice(0, pcMatch.index || 0);
+        const numMatch = before.match(/(\d+[a-zA-Z]?(?:[-\s]?\w+)?)\s*[,\s]*$/);
+        if (numMatch) huisnr = numMatch[1].trim().toLowerCase();
+      }
+    }
+    if (!huisnr) {
+      const parsed = parseStreetNumber(client.straat ? `${client.straat} ${client.huisnummer || ''}`.trim() : addr);
+      huisnr = (parsed.huisnummer || '').toLowerCase();
+    }
+    return { postcode: normalizePostcode(postcode), huisnr };
+  }
+
+  function findClientByPostcodeHuisnr(postcode, huisnr) {
+    if (!postcode || !huisnr) return null;
+    const key = `${normalizePostcode(postcode)}|${String(huisnr).toLowerCase()}`;
+    return loadClients().find(c => {
+      const ext = extractPostcodeHuisnr(c);
+      if (!ext.postcode || !ext.huisnr) return false;
+      return `${ext.postcode}|${ext.huisnr}` === key;
+    }) || null;
+  }
+
+  function clientDisplayName(client) {
+    if (!client) return '';
+    if (client.voornaam || client.achternaam) {
+      return [client.voornaam, client.achternaam].filter(Boolean).join(' ').trim();
+    }
+    return client.name || client.naam || '';
+  }
+
+  function clientDisplayAddress(client) {
+    if (!client) return '';
+    if (client.straat || client.huisnummer || client.postcode || client.woonplaats) {
+      const line1 = [client.straat, client.huisnummer].filter(Boolean).join(' ').trim();
+      const line2 = [normalizePostcode(client.postcode || '').replace(/^(\d{4})([A-Z]{2})$/, '$1 $2'), client.woonplaats].filter(Boolean).join(' ').trim();
+      return [line1, line2].filter(Boolean).join(', ');
+    }
+    return client.address || client.adres || '';
+  }
+
+  function updateNextButtonState() {
+    const btn = document.getElementById('ncNextBtn');
+    if (!btn) return;
+    const v = getClientFormValues();
+    const { huisnummer } = parseStreetNumber(v.straatHuisnr);
+    const nameOk = v.voornaam.length > 0 && v.achternaam.length > 0;
+    const streetOk = v.straatHuisnr.length > 0 && huisnummer.length > 0;
+    const postcodeOk = isValidPostcode(v.postcode);
+    const cityOk = v.woonplaats.length > 0;
+    btn.disabled = !(nameOk && streetOk && postcodeOk && cityOk);
+  }
+
+  function checkDuplicateClient() {
+    const v = getClientFormValues();
+    const { huisnummer } = parseStreetNumber(v.straatHuisnr);
+    const alertEl = document.getElementById('duplicateAlert');
+    if (!alertEl) return;
+    if (!isValidPostcode(v.postcode) || !huisnummer) {
+      alertEl.style.display = 'none';
+      alertEl.dataset.matchId = '';
+      return;
+    }
+    const match = findClientByPostcodeHuisnr(v.postcode, huisnummer);
+    if (!match || match.id === dismissedDuplicateId) {
+      alertEl.style.display = 'none';
+      alertEl.dataset.matchId = '';
+      return;
+    }
+    const name = clientDisplayName(match) || 'Onbekende klant';
+    const addr = clientDisplayAddress(match);
+    document.getElementById('duplicateName').textContent = addr ? `${name} · ${addr}` : name;
+    alertEl.dataset.matchId = match.id || '';
+    alertEl.style.display = '';
+  }
+
+  function onClientFieldChange() {
+    updateNextButtonState();
+    checkDuplicateClient();
+  }
+
+  function autoFillFromDuplicate() {
+    const matchId = document.getElementById('duplicateAlert').dataset.matchId;
+    if (!matchId) return;
+    const match = loadClients().find(c => String(c.id) === String(matchId));
+    if (!match) return;
+
+    let voornaam = match.voornaam || '';
+    let achternaam = match.achternaam || '';
+    if (!voornaam && !achternaam) {
+      const parts = String(match.name || match.naam || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 1) achternaam = parts[0];
+      else if (parts.length > 1) { achternaam = parts.pop(); voornaam = parts.join(' '); }
+    }
+
+    const ext = extractPostcodeHuisnr(match);
+    let straat = match.straat || '';
+    let huisnummer = match.huisnummer || ext.huisnr || '';
+    if (!straat) {
+      const parsed = parseStreetNumber(match.address || match.adres || '');
+      straat = parsed.straat || '';
+      if (!huisnummer) huisnummer = parsed.huisnummer || '';
+    }
+    const postcode = ext.postcode
+      ? `${ext.postcode.slice(0, 4)} ${ext.postcode.slice(4)}`
+      : (match.postcode || '');
+    let woonplaats = match.woonplaats || '';
+    if (!woonplaats) {
+      const addr = match.address || match.adres || '';
+      const pcMatch = addr.match(/\b(\d{4})\s?([A-Z]{2})\b\s*(.+)$/i);
+      if (pcMatch) woonplaats = pcMatch[3].trim().replace(/[,\s]+$/, '');
+    }
+
+    document.getElementById('ncFirstName').value = voornaam;
+    document.getElementById('ncLastName').value = achternaam;
+    document.getElementById('ncStreet').value = [straat, huisnummer].filter(Boolean).join(' ').trim();
+    document.getElementById('ncPostcode').value = postcode;
+    document.getElementById('ncCity').value = woonplaats;
+    document.getElementById('ncTel').value = match.telefoon || match.phone || '';
+    document.getElementById('ncMail').value = match.email || '';
+
+    document.getElementById('duplicateAlert').style.display = 'none';
+    showToast('✓ Gegevens overgenomen van bestaande klant');
+    pickClient(match);
+  }
+
+  function dismissDuplicate() {
+    const matchId = document.getElementById('duplicateAlert').dataset.matchId;
+    if (matchId) dismissedDuplicateId = matchId;
+    document.getElementById('duplicateAlert').style.display = 'none';
+  }
+
+  function buildClientFromForm() {
+    const v = getClientFormValues();
+    const { straat, huisnummer } = parseStreetNumber(v.straatHuisnr);
+    const name = [v.voornaam, v.achternaam].filter(Boolean).join(' ').trim();
+    const postcodeNorm = normalizePostcode(v.postcode);
+    const postcodeFormatted = /^\d{4}[A-Z]{2}$/.test(postcodeNorm)
+      ? `${postcodeNorm.slice(0, 4)} ${postcodeNorm.slice(4)}`
+      : v.postcode;
+    const line1 = [straat, huisnummer].filter(Boolean).join(' ').trim();
+    const line2 = [postcodeFormatted, v.woonplaats].filter(Boolean).join(' ').trim();
+    const address = [line1, line2].filter(Boolean).join(', ');
+    return {
+      name,
+      voornaam: v.voornaam,
+      achternaam: v.achternaam,
+      straat,
+      huisnummer,
+      postcode: postcodeFormatted,
+      woonplaats: v.woonplaats,
+      telefoon: v.telefoon,
+      email: v.email,
+      phone: v.telefoon,
+      address
+    };
+  }
+
+  function persistClientFromForm() {
+    const v = getClientFormValues();
+    const { huisnummer } = parseStreetNumber(v.straatHuisnr);
+    const formClient = buildClientFromForm();
+    if (!formClient.name) return null;
+
+    const existing = findClientByPostcodeHuisnr(v.postcode, huisnummer);
+    const all = loadClients();
+    if (existing) {
+      const idx = all.findIndex(c => String(c.id) === String(existing.id));
+      const merged = {
+        ...existing,
+        ...Object.fromEntries(Object.entries(formClient).filter(([, val]) => val && String(val).trim().length)),
+        updatedAt: new Date().toISOString()
+      };
+      if (idx >= 0) all[idx] = merged; else all.push(merged);
+      saveClients(all);
+      return merged;
+    }
+    const created = {
+      id: 'klant_' + Date.now(),
+      ...formClient,
+      createdAt: new Date().toISOString()
+    };
+    all.push(created);
+    saveClients(all);
+    return created;
+  }
+
+  function confirmNewClient() {
+    const btn = document.getElementById('ncNextBtn');
+    if (btn?.disabled) return;
+    const client = persistClientFromForm();
+    if (!client) { showToast('Vul minimaal naam, adres, postcode en woonplaats in'); return; }
+    pickClient(client);
+    showToast('✓ Klantgegevens opgeslagen');
+    setTimeout(() => {
+      const next = document.getElementById('typeChoiceGrid');
+      if (next) next.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  // ---------- Type, subtype and montage pills ----------
+  const SUBTYPES = {
+    raamdecoratie: ['Jaloezie', 'Rolgordijn', 'Duette'],
+    gordijnen: ['Rails', 'Gordijnen'],
+    horren: ['Hordeur', 'Rolhor', 'Inzethor'],
+    zonwering: ['Zonnescherm', 'Screen', 'Rolluik', 'Markies']
+  };
+
+  const MONTAGE_OPTIONS = {
+    raamdecoratie: [
+      { value: 'IDD', label: 'IDD (in de dag)' },
+      { value: 'ODD', label: 'ODD (op de dag)' },
+      { value: 'TruFit', label: 'TruFit' }
+    ],
+    default: [
+      { value: 'IDD', label: 'IDD (in de dag)' },
+      { value: 'ODD', label: 'ODD (op de dag)' }
+    ]
+  };
+
+  const TYPE_CHOICES = [
+    { key: 'vloer',      type: 'vloer',         label: 'Vloer' },
+    { key: 'trap',       type: 'trap',          label: 'Trap' },
+    { key: 'jaloezie',   type: 'raamdecoratie', subtype: 'Jaloezie',   label: 'Jaloezie' },
+    { key: 'rolgordijn', type: 'raamdecoratie', subtype: 'Rolgordijn', label: 'Rolgordijn' },
+    { key: 'duette',     type: 'raamdecoratie', subtype: 'Duette',     label: 'Duette' },
+    { key: 'gordijnen',  type: 'gordijnen',     label: 'Gordijnen' },
+    { key: 'horren',     type: 'horren',        label: 'Horren' },
+    { key: 'zonwering',  type: 'zonwering',     label: 'Zonwering' },
+    { key: 'trufit',     type: 'raamdecoratie', montage: 'TruFit',     label: 'TruFit montage' }
+  ];
+
+  function markTypeChoiceVisual(key) {
+    const grid = document.getElementById('typeChoiceGrid');
+    if (!grid) return;
+    grid.querySelectorAll('.choice-card-big').forEach(c => {
+      c.classList.toggle('active', c.dataset.choice === key);
+    });
+    grid.classList.toggle('has-selection', !!key);
+  }
+
+  function selectTypeChoice(key) {
+    const choice = TYPE_CHOICES.find(c => c.key === key);
+    if (!choice) return;
+    markTypeChoiceVisual(key);
+    selectType(choice.type);
+    if (choice.subtype) {
+      selectSubtype(choice.subtype);
+      const subField = document.getElementById('subtypeField');
+      if (subField) subField.style.display = 'none';
+    }
+    if (choice.montage) {
+      selectMontage(choice.montage);
+      if (state.windowTreatment) state.windowTreatment.montage = choice.montage;
+      if (typeof renderWindowOptions === 'function') renderWindowOptions();
+    }
+    state.typeChoiceKey = key;
+    updateStep2NextButton();
+  }
+
+  function deriveTypeChoiceKey() {
+    if (!state.type) return null;
+    if (state.type === 'raamdecoratie') {
+      if (state.windowTreatment?.montage === 'TruFit' && !state.subtype) return 'trufit';
+      if (state.subtype === 'Jaloezie') return 'jaloezie';
+      if (state.subtype === 'Rolgordijn') return 'rolgordijn';
+      if (state.subtype === 'Duette') return 'duette';
+      if (state.windowTreatment?.montage === 'TruFit') return 'trufit';
+      return null;
+    }
+    return ['vloer','trap','gordijnen','horren','zonwering'].includes(state.type) ? state.type : null;
+  }
+
+  function updateStep2NextButton() {
+    const btn = document.getElementById('step2NextBtn');
+    if (!btn) return;
+    const dateOk = !!document.getElementById('woDate').value;
+    const typeOk = !!state.type;
+    btn.disabled = !(dateOk && typeOk);
+  }
+
+  function confirmStep2() {
+    const btn = document.getElementById('step2NextBtn');
+    if (btn?.disabled) return;
+    showToast('✓ Stap 2 ingevuld');
+    setTimeout(() => {
+      const meetbonCard = document.getElementById('roomsList')?.closest('.card')
+        || document.getElementById('totalWrap')?.closest('.card');
+      (meetbonCard || document.querySelector('main .card:nth-of-type(3)'))
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  function renderSubtypeOptions() {
+    const field = document.getElementById('subtypeField');
+    const wrap = document.getElementById('subtypePills');
+    const options = SUBTYPES[state.type] || [];
+    if (!options.length) {
+      field.style.display = 'none';
+      wrap.innerHTML = '';
+      return;
+    }
+    field.style.display = '';
+    wrap.innerHTML = options.map(option => `<button type="button" class="pill" data-subtype="${option}">${option}</button>`).join('');
+    wrap.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wrap.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        state.subtype = btn.dataset.subtype;
+        renderCurtainOptions();
+        updateMeetbonLabels();
+      });
+    });
+  }
+
+  function renderMontageOptions() {
+    const field = document.getElementById('montageField');
+    const wrap = document.getElementById('montagePills');
+    if (!state.type) {
+      field.style.display = 'none';
+      wrap.innerHTML = '';
+      return;
+    }
+    const options = MONTAGE_OPTIONS[state.type] || MONTAGE_OPTIONS.default;
+    field.style.display = '';
+    wrap.innerHTML = options.map(option => `<button type="button" class="pill" data-montage="${option.value}">${option.label}</button>`).join('');
+    wrap.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wrap.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        state.montage = btn.dataset.montage;
+      });
+    });
+  }
+
+  function updateMeetbonLabels() {
+    const btn = document.getElementById('measureAddBtn');
+    const sub = document.getElementById('meetbonSub');
+    const labels = {
+      vloer: ['+ Ruimte toevoegen', 'Vloer: ruimte, breedte en lengte'],
+      trap: ['+ Trap meetbon toevoegen', 'Trap: tredes, breedtes en stootborden'],
+      raamdecoratie: ['+ Raam toevoegen', 'Raamdecoratie: per raam of positie'],
+      gordijnen: ['+ Raam toevoegen', 'Gordijnen/rails: per raam of positie'],
+      horren: ['+ Raam toevoegen', 'Horren: per raam of deur'],
+      zonwering: ['+ Positie toevoegen', 'Zonwering: per positie met uitval/diepte']
+    };
+    const current = labels[state.type] || ['+ Meetbon toevoegen', 'Kies eerst een type werk'];
+    btn.textContent = current[0];
+    sub.textContent = current[1];
+  }
+
+  function setActivePill(groupId, attr, value) {
+    document.querySelectorAll(`#${groupId} .pill`).forEach(btn => {
+      btn.classList.toggle('active', btn.dataset[attr] === value);
+    });
+  }
+
+  function initFloorOptionEvents() {
+    document.querySelectorAll('#floorMaterialPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.floor.materiaal = btn.dataset.material;
+        setActivePill('floorMaterialPills', 'material', state.floor.materiaal);
+      });
+    });
+    document.querySelectorAll('#floorMethodPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.floor.legmethode = btn.dataset.method;
+        setActivePill('floorMethodPills', 'method', state.floor.legmethode);
+      });
+    });
+    document.querySelectorAll('#subfloorPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.floor.ondervloer = btn.dataset.subfloor;
+        setActivePill('subfloorPills', 'subfloor', state.floor.ondervloer);
+        renderFloorOptions();
+      });
+    });
+    document.querySelectorAll('#plinthPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.floor.plinten = btn.dataset.plinths;
+        setActivePill('plinthPills', 'plinths', state.floor.plinten);
+      });
+    });
+    document.querySelectorAll('#transitionPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.floor.overgangsprofielen = btn.dataset.transitions;
+        setActivePill('transitionPills', 'transitions', state.floor.overgangsprofielen);
+      });
+    });
+  }
+
+  function renderFloorOptions() {
+    const wrap = document.getElementById('floorOptions');
+    wrap.style.display = state.type === 'vloer' ? '' : 'none';
+    if (state.type !== 'vloer') return;
+    setActivePill('floorMaterialPills', 'material', state.floor.materiaal);
+    setActivePill('floorMethodPills', 'method', state.floor.legmethode);
+    setActivePill('subfloorPills', 'subfloor', state.floor.ondervloer);
+    setActivePill('plinthPills', 'plinths', state.floor.plinten);
+    setActivePill('transitionPills', 'transitions', state.floor.overgangsprofielen);
+    document.getElementById('subfloorTypeField').style.display = state.floor.ondervloer === 'Ja' ? '' : 'none';
+    const meta = document.getElementById('floorCatalogMeta');
+    if (state.floor.catalogusMeta) {
+      const m = state.floor.catalogusMeta;
+      meta.innerHTML = [
+        m.merk ? `<strong>Merk:</strong> ${escapeHtml(m.merk)}` : '',
+        m.lijn ? `<strong>Lijn:</strong> ${escapeHtml(m.lijn)}` : '',
+        m.kleurcode ? `<strong>Kleurcode:</strong> ${escapeHtml(m.kleurcode)}` : '',
+        m.patroon ? `<strong>Patroon:</strong> ${escapeHtml(m.patroon)}` : ''
+      ].filter(Boolean).join('<br>');
+      meta.classList.add('show');
+    } else {
+      meta.classList.remove('show');
+      meta.innerHTML = '';
+    }
+  }
+
+  initFloorOptionEvents();
+
+  function initStairOptionEvents() {
+    document.querySelectorAll('#stairTypeCards .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.stair.trapType = btn.dataset.stairType;
+        document.querySelectorAll('#stairTypeCards .choice-card').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    document.querySelectorAll('#stairCoverPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.stair.bekleding = btn.dataset.cover;
+        setActivePill('stairCoverPills', 'cover', state.stair.bekleding);
+      });
+    });
+    document.querySelectorAll('#stairSidesPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.stair.zijkanten = btn.dataset.sides;
+        setActivePill('stairSidesPills', 'sides', state.stair.zijkanten);
+      });
+    });
+    document.querySelectorAll('#stairSubfloorPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.stair.ondervloer = btn.dataset.stairSubfloor;
+        setActivePill('stairSubfloorPills', 'stairSubfloor', state.stair.ondervloer);
+      });
+    });
+  }
+
+  function renderStairOptions() {
+    document.getElementById('stairOptions').style.display = state.type === 'trap' ? '' : 'none';
+    if (state.type !== 'trap') return;
+    document.querySelectorAll('#stairTypeCards .choice-card').forEach(btn => btn.classList.toggle('active', btn.dataset.stairType === state.stair.trapType));
+    setActivePill('stairCoverPills', 'cover', state.stair.bekleding);
+    setActivePill('stairSidesPills', 'sides', state.stair.zijkanten);
+    setActivePill('stairSubfloorPills', 'stairSubfloor', state.stair.ondervloer);
+    document.getElementById('stairStepsCount').value = state.stair.aantalTreden || '';
+    renderStairCatalogMeta();
+    updateStairPricePreview();
+  }
+
+  function renderStairCatalogMeta() {
+    const meta = document.getElementById('stairCatalogMeta');
+    if (!state.stair.product) {
+      meta.classList.remove('show');
+      meta.innerHTML = '';
+      return;
+    }
+    const p = state.stair.product;
+    meta.innerHTML = [
+      p.merk ? `<strong>Merk:</strong> ${escapeHtml(p.merk)}` : '',
+      p.lijn ? `<strong>Lijn:</strong> ${escapeHtml(p.lijn)}` : '',
+      p.kleurcode ? `<strong>Kleurcode:</strong> ${escapeHtml(p.kleurcode)}` : ''
+    ].filter(Boolean).join('<br>');
+    meta.classList.add('show');
+  }
+
+  function updateStairPricePreview() {
+    const steps = parseFloat(document.getElementById('stairStepsCount')?.value) || 0;
+    state.stair.aantalTreden = steps || null;
+    const price = Number(state.stair.product?.prijs || 0);
+    const preview = document.getElementById('stairPricePreview');
+    if (!price) {
+      preview.textContent = 'Kies een trapproduct uit de catalogus voor prijsberekening.';
+      return;
+    }
+    preview.innerHTML = `<strong>${steps || 0} treden × ${euro(price)} = ${euro((steps || 0) * price)}</strong>`;
+  }
+
+  initStairOptionEvents();
+
+  function initWindowOptionEvents() {
+    document.querySelectorAll('#controlPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.windowTreatment.bediening = btn.dataset.control;
+        state.windowTreatment.bedieningslengte = null;
+        state.windowTreatment.motorType = null;
+        setActivePill('controlPills', 'control', state.windowTreatment.bediening);
+        renderWindowOptions();
+      });
+    });
+    document.querySelectorAll('#controlSidePills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.windowTreatment.zijde = btn.dataset.side;
+        setActivePill('controlSidePills', 'side', state.windowTreatment.zijde);
+      });
+    });
+    document.querySelectorAll('#motorTypePills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.windowTreatment.motorType = btn.dataset.motor;
+        setActivePill('motorTypePills', 'motor', state.windowTreatment.motorType);
+      });
+    });
+    document.querySelectorAll('#windowMountPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.windowTreatment.montage = btn.dataset.windowMount;
+        state.montage = state.windowTreatment.montage;
+        setActivePill('windowMountPills', 'windowMount', state.windowTreatment.montage);
+      });
+    });
+  }
+
+  function isWindowOptionsType() {
+    return state.type === 'raamdecoratie' || state.type === 'zonwering';
+  }
+
+  function renderWindowOptions() {
+    const show = isWindowOptionsType();
+    document.getElementById('windowOptions').style.display = show ? '' : 'none';
+    if (!show) return;
+    setActivePill('controlPills', 'control', state.windowTreatment.bediening);
+    setActivePill('controlSidePills', 'side', state.windowTreatment.zijde);
+    setActivePill('motorTypePills', 'motor', state.windowTreatment.motorType);
+    setActivePill('windowMountPills', 'windowMount', state.windowTreatment.montage || state.montage);
+    document.getElementById('controlDetails').style.display = state.windowTreatment.bediening ? '' : 'none';
+    document.getElementById('manualLengthField').style.display = state.windowTreatment.bediening === 'Handbediening' ? '' : 'none';
+    document.getElementById('motorTypeField').style.display = state.windowTreatment.bediening === 'Motor' ? '' : 'none';
+    document.getElementById('windowMountField').style.display = state.type === 'raamdecoratie' ? '' : 'none';
+    if (state.windowTreatment.bedieningslengte) document.getElementById('controlLength').value = state.windowTreatment.bedieningslengte;
+    renderWindowCatalogMeta();
+  }
+
+  function renderWindowCatalogMeta() {
+    const meta = document.getElementById('windowCatalogMeta');
+    if (!state.windowTreatment.product) {
+      meta.classList.remove('show');
+      meta.innerHTML = '';
+      return;
+    }
+    const p = state.windowTreatment.product;
+    meta.innerHTML = [
+      p.merk ? `<strong>Merk:</strong> ${escapeHtml(p.merk)}` : '',
+      p.type ? `<strong>Type:</strong> ${escapeHtml(p.type)}` : '',
+      p.kleurcode ? `<strong>Kleurcode:</strong> ${escapeHtml(p.kleurcode)}` : ''
+    ].filter(Boolean).join('<br>');
+    meta.classList.add('show');
+  }
+
+  initWindowOptionEvents();
+
+  function initCurtainOptionEvents() {
+    document.querySelectorAll('#curtainHangPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.curtains.ophangmethode = btn.dataset.hang;
+        setActivePill('curtainHangPills', 'hang', state.curtains.ophangmethode);
+      });
+    });
+    document.querySelectorAll('#pleatPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.curtains.pleatFactor = parseFloat(btn.dataset.pleat);
+        state.curtains.pleatLabel = btn.dataset.label;
+        setActivePill('pleatPills', 'pleat', String(state.curtains.pleatFactor));
+        updateFabricPreview();
+      });
+    });
+  }
+
+  function renderCurtainOptions() {
+    const show = state.type === 'gordijnen' && !!state.subtype;
+    document.getElementById('curtainOptions').style.display = show ? '' : 'none';
+    if (!show) return;
+    document.getElementById('railsOptions').style.display = state.subtype === 'Rails' ? '' : 'none';
+    document.getElementById('fabricOptions').style.display = state.subtype === 'Gordijnen' ? '' : 'none';
+    setActivePill('curtainHangPills', 'hang', state.curtains.ophangmethode);
+    setActivePill('pleatPills', 'pleat', String(state.curtains.pleatFactor));
+    if (state.curtains.railLengthCm) document.getElementById('railLengthCm').value = state.curtains.railLengthCm;
+    if (state.curtains.fabricWidthCm) document.getElementById('fabricWidthCm').value = state.curtains.fabricWidthCm;
+    if (state.curtains.fabricHeightCm) document.getElementById('fabricHeightCm').value = state.curtains.fabricHeightCm;
+    renderCurtainCatalogMeta();
+    renderRailLines();
+    updateRailPreview();
+    updateFabricPreview();
+  }
+
+  function renderCurtainCatalogMeta() {
+    const railMeta = document.getElementById('railCatalogMeta');
+    const fabricMeta = document.getElementById('fabricCatalogMeta');
+    if (state.curtains.railProduct) {
+      const p = state.curtains.railProduct;
+      railMeta.innerHTML = `<strong>Merk:</strong> ${escapeHtml(p.merk || '')}<br><strong>Lijn:</strong> ${escapeHtml(p.lijn || '')}<br><strong>Meterprijs:</strong> ${euro(p.meterprijs || 0)}`;
+      railMeta.classList.add('show');
+    } else {
+      railMeta.classList.remove('show');
+      railMeta.innerHTML = '';
+    }
+    if (state.curtains.fabricProduct) {
+      const p = state.curtains.fabricProduct;
+      fabricMeta.innerHTML = `<strong>Merk:</strong> ${escapeHtml(p.merk || '')}<br><strong>Lijn:</strong> ${escapeHtml(p.lijn || '')}<br><strong>m²-prijs:</strong> ${euro(p.m2prijs || 0)}`;
+      fabricMeta.classList.add('show');
+    } else {
+      fabricMeta.classList.remove('show');
+      fabricMeta.innerHTML = '';
+    }
+  }
+
+  function updateRailPreview() {
+    const cm = parseFloat(document.getElementById('railLengthCm')?.value) || 0;
+    state.curtains.railLengthCm = cm || null;
+    const price = Number(state.curtains.railProduct?.meterprijs || 0);
+    document.getElementById('railPricePreview').innerHTML = price
+      ? `<strong>${cm || 0} cm ÷ 100 × ${euro(price)} = ${euro((cm / 100) * price)}</strong>`
+      : 'Kies een rail uit de catalogus voor prijsberekening.';
+  }
+
+  function addRailLine() {
+    const cm = parseFloat(document.getElementById('railLengthCm').value) || 0;
+    const product = state.curtains.railProduct;
+    if (!product) { showToast('Kies eerst rails uit de catalogus'); return; }
+    if (cm <= 0) { showToast('Vul een geldige lengte in'); return; }
+    state.curtains.rails.push({
+      product,
+      lengteCm: cm,
+      totaal: (cm / 100) * Number(product.meterprijs || 0)
+    });
+    document.getElementById('railLengthCm').value = '';
+    state.curtains.railLengthCm = null;
+    renderRailLines();
+    updateRailPreview();
+  }
+
+  function removeRailLine(index) {
+    state.curtains.rails.splice(index, 1);
+    renderRailLines();
+  }
+
+  function renderRailLines() {
+    const el = document.getElementById('railLines');
+    if (!el) return;
+    el.innerHTML = state.curtains.rails.map((r, i) => `
+      <div class="rail-row">
+        <span>${r.lengteCm} cm · ${escapeHtml(r.product?.lijn || 'Rail')}</span>
+        <strong>${euro(r.totaal)}</strong>
+        <button type="button" onclick="removeRailLine(${i})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function updateFabricPreview() {
+    const w = parseFloat(document.getElementById('fabricWidthCm')?.value) || 0;
+    const h = parseFloat(document.getElementById('fabricHeightCm')?.value) || 0;
+    state.curtains.fabricWidthCm = w || null;
+    state.curtains.fabricHeightCm = h || null;
+    const factor = Number(state.curtains.pleatFactor || 0);
+    const price = Number(state.curtains.fabricProduct?.m2prijs || 0);
+    const effectiveWidth = w * (factor || 1);
+    const m2 = (effectiveWidth * h) / 10000;
+    document.getElementById('fabricPricePreview').innerHTML = price
+      ? `<strong>(${w || 0} × ${factor || 1} × ${h || 0} ÷ 10000) × ${euro(price)} = ${euro(m2 * price)}</strong>`
+      : 'Kies stof uit de catalogus voor prijsberekening.';
+  }
+
+  initCurtainOptionEvents();
+
+  function initScreenOptionEvents() {
+    document.querySelectorAll('#screenRalPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.screens.ralMode = btn.dataset.ralMode;
+        setActivePill('screenRalPills', 'ralMode', state.screens.ralMode);
+        renderScreenOptions();
+      });
+    });
+    document.querySelectorAll('#screenMeshPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.screens.gaas = btn.dataset.mesh;
+        setActivePill('screenMeshPills', 'mesh', state.screens.gaas);
+      });
+    });
+    document.querySelectorAll('#screenSidePills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.screens.montageZijde = state.screens.montageZijde === btn.dataset.screenSide ? null : btn.dataset.screenSide;
+        setActivePill('screenSidePills', 'screenSide', state.screens.montageZijde);
+      });
+    });
+  }
+
+  function renderScreenOptions() {
+    document.getElementById('screenOptions').style.display = state.type === 'horren' ? '' : 'none';
+    if (state.type !== 'horren') return;
+    setActivePill('screenRalPills', 'ralMode', state.screens.ralMode);
+    setActivePill('screenMeshPills', 'mesh', state.screens.gaas);
+    setActivePill('screenSidePills', 'screenSide', state.screens.montageZijde);
+    document.getElementById('screenRalField').style.display = state.screens.ralMode === 'RAL kleur' ? '' : 'none';
+    if (state.screens.ralCode) document.getElementById('screenRalCode').value = state.screens.ralCode;
+    if (state.screens.breedteCm) document.getElementById('screenWidthCm').value = state.screens.breedteCm;
+    if (state.screens.hoogteCm) document.getElementById('screenHeightCm').value = state.screens.hoogteCm;
+    renderScreenCatalogMeta();
+  }
+
+  function renderScreenCatalogMeta() {
+    const meta = document.getElementById('screenCatalogMeta');
+    if (!state.screens.product) {
+      meta.classList.remove('show');
+      meta.innerHTML = '';
+      return;
+    }
+    const p = state.screens.product;
+    meta.innerHTML = [
+      p.merk ? `<strong>Merk:</strong> ${escapeHtml(p.merk)}` : '',
+      p.type ? `<strong>Type:</strong> ${escapeHtml(p.type)}` : '',
+      p.afmetingen ? `<strong>Afmetingen:</strong> ${escapeHtml(p.afmetingen)}` : ''
+    ].filter(Boolean).join('<br>');
+    meta.classList.add('show');
+  }
+
+  initScreenOptionEvents();
+
+  // ---------- Meetbonnen ----------
+  const ROOM_OPTIONS = [
+    ['Woonkamer', 'WK'], ['Slaapkamer', 'SK'], ['Keuken', 'KK'], ['Badkamer', 'BK'], ['Hal', 'HL'],
+    ['Gang', 'GG'], ['Kantoor', 'KT'], ['Eetkamer', 'EK'], ['Bijkeuken', 'BJ'], ['Overig', 'OV']
+  ];
+  let currentMeasurePhoto = null;
+
+  function roomSelect(id = 'rmRoom') {
+    return `<select id="${id}">${ROOM_OPTIONS.map(([name, code]) => `<option value="${name}" data-code="${code}">${name} (${code})</option>`).join('')}</select>`;
+  }
+
   function openRoomModal() {
-    document.getElementById('rmName').value = '';
-    document.getElementById('rmW').value = '';
-    document.getElementById('rmH').value = '';
-    document.getElementById('rmPreview').textContent = '0,00 m²';
+    if (!state.type) { showToast('Kies eerst een type werk'); return; }
+    if ((SUBTYPES[state.type] || []).length && !state.subtype) { showToast('Kies eerst een subtype'); return; }
+    currentMeasurePhoto = null;
+    renderMeasureFields();
+    calcPreview();
     document.getElementById('roomModal').classList.add('open');
-    setTimeout(() => document.getElementById('rmName').focus(), 50);
+    const first = document.querySelector('#measureFields input, #measureFields select, #measureFields textarea');
+    if (first) setTimeout(() => first.focus(), 50);
   }
   function closeRoomModal() { document.getElementById('roomModal').classList.remove('open'); }
   function closeRoomOutside(e) { if (e.target === e.currentTarget) closeRoomModal(); }
 
+  function renderMeasureFields() {
+    const title = document.getElementById('roomModalTitle');
+    const sub = document.getElementById('roomModalSub');
+    const fields = document.getElementById('measureFields');
+    const isWindow = ['raamdecoratie', 'gordijnen', 'horren', 'zonwering'].includes(state.type);
+
+    if (state.type === 'vloer') {
+      title.textContent = 'Vloer meetbon';
+      sub.textContent = 'Ruimte, afmetingen en plattegrond';
+      fields.innerHTML = `
+        <div class="row">
+          <div class="field"><label for="rmRoomName">Ruimte naam</label><input type="text" id="rmRoomName" placeholder="Bijv. Woonkamer"></div>
+          <div class="field"><label for="rmRoom">Ruimte type</label>${roomSelect()}</div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="rmW">Breedte (cm)</label><input type="number" id="rmW" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+          <div class="field"><label for="rmH">Lengte (cm)</label><input type="number" id="rmH" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+        </div>
+        <div class="field">
+          <label>Foto/scan plattegrond</label>
+          <input type="file" id="rmPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onMeasurePhoto(event)">
+          <button type="button" class="file-btn" onclick="document.getElementById('rmPhotoInput').click()">Foto/scan toevoegen</button>
+          <div class="file-preview" id="rmPhotoPreview"><img id="rmPhotoImg" alt="Plattegrond"></div>
+        </div>`;
+    } else if (state.type === 'trap') {
+      title.textContent = 'Trap meetbon';
+      sub.textContent = 'Tredes, breedtes en stootbord';
+      fields.innerHTML = `
+        <div class="row">
+          <div class="field"><label for="stSteps">Aantal tredes</label><input type="number" id="stSteps" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+          <div class="field"><label for="stType">Type trap</label><select id="stType"><option>Recht</option><option>Kwartslag</option><option>Halve slag</option><option>Wenteltrap</option></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="stMaxW">Breedte grootste trede (cm)</label><input type="number" id="stMaxW" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+          <div class="field"><label for="stMinW">Breedte kleinste trede (cm)</label><input type="number" id="stMinW" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="stDepth">Diepte trede (cm)</label><input type="number" id="stDepth" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+          <div class="field"><label for="stRiser">Stootbord hoogte (cm)</label><input type="number" id="stRiser" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+        </div>
+        <div class="field"><label for="stNote">Opmerking</label><textarea id="stNote" placeholder="Bijzonderheden trap…"></textarea></div>`;
+    } else if (isWindow) {
+      const subtitle = state.type === 'zonwering' ? 'Positie en uitval' : 'Raam/positie en afmetingen';
+      title.textContent = state.type === 'zonwering' ? 'Zonwering meetbon' : 'Raam meetbon';
+      sub.textContent = subtitle;
+      if (state.type === 'zonwering') {
+        fields.innerHTML = `
+          <div class="field"><label for="zwLocation">Locatie</label><input type="text" id="zwLocation" placeholder="Bijv. Terras achter"></div>
+          <div class="row">
+            <div class="field"><label for="zwW">Breedte (cm)</label><input type="number" id="zwW" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+            <div class="field"><label for="zwDepth">Uitval/diepte (cm)</label><input type="number" id="zwDepth" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+          </div>
+          <div class="field"><label for="zwMount">Montagetype</label><select id="zwMount"><option>Muur</option><option>Plafond</option><option>Inbouw</option></select></div>`;
+      } else {
+        const railsOnly = state.type === 'gordijnen' && state.subtype === 'Rails';
+        const montage = state.type === 'raamdecoratie'
+          ? `<div class="field"><label>Montage</label><div class="pills" id="rmMountPills"><button type="button" class="pill active" data-mount="IDD">IDD</button><button type="button" class="pill" data-mount="ODD">ODD</button><button type="button" class="pill" data-mount="TruFit">TruFit</button></div></div>`
+          : '';
+        fields.innerHTML = `
+          <div class="row">
+            <div class="field"><label for="rmRoom">Ruimte</label>${roomSelect()}</div>
+            <div class="field"><label for="winName">Positie/naam</label><input type="text" id="winName" placeholder="Raam links"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="winW">Breedte (cm)</label><input type="number" id="winW" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>
+            ${railsOnly ? '' : '<div class="field"><label for="winH">Hoogte (cm)</label><input type="number" id="winH" inputmode="numeric" placeholder="0" oninput="calcPreview()"></div>'}
+          </div>
+          ${montage}`;
+        const mountPills = document.getElementById('rmMountPills');
+        if (mountPills) {
+          mountPills.querySelectorAll('.pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+              mountPills.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+              btn.classList.add('active');
+            });
+          });
+        }
+      }
+    } else {
+      fields.innerHTML = '';
+    }
+  }
+
   function calcPreview() {
-    const w = parseFloat(document.getElementById('rmW').value) || 0;
-    const h = parseFloat(document.getElementById('rmH').value) || 0;
-    const m2 = (w * h) / 10000;
-    document.getElementById('rmPreview').textContent = formatM2(m2);
+    let value = 0;
+    let label = 'Oppervlakte';
+    if (state.type === 'vloer') {
+      value = ((parseFloat(document.getElementById('rmW')?.value) || 0) * (parseFloat(document.getElementById('rmH')?.value) || 0)) / 10000;
+    } else if (state.type === 'trap') {
+      const steps = parseFloat(document.getElementById('stSteps')?.value) || 0;
+      const avgW = ((parseFloat(document.getElementById('stMaxW')?.value) || 0) + (parseFloat(document.getElementById('stMinW')?.value) || 0)) / 2;
+      const depth = parseFloat(document.getElementById('stDepth')?.value) || 0;
+      const riser = parseFloat(document.getElementById('stRiser')?.value) || 0;
+      value = steps * avgW * (depth + riser) / 10000;
+      label = 'Totaal trapbekleding';
+    } else if (['raamdecoratie', 'gordijnen', 'horren'].includes(state.type)) {
+      const w = parseFloat(document.getElementById('winW')?.value) || 0;
+      const h = parseFloat(document.getElementById('winH')?.value) || 0;
+      value = (state.type === 'gordijnen' && state.subtype === 'Rails') ? (w / 100) : (w * h / 10000);
+      label = (state.type === 'gordijnen' && state.subtype === 'Rails') ? 'Lengte rails' : 'Oppervlakte';
+    } else if (state.type === 'zonwering') {
+      value = ((parseFloat(document.getElementById('zwW')?.value) || 0) * (parseFloat(document.getElementById('zwDepth')?.value) || 0)) / 10000;
+    }
+    document.getElementById('rmPreviewLabel').textContent = label;
+    document.getElementById('rmPreview').textContent = label === 'Lengte rails'
+      ? value.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m'
+      : formatM2(value);
+    return value;
+  }
+
+  function onMeasurePhoto(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      currentMeasurePhoto = ev.target.result;
+      document.getElementById('rmPhotoImg').src = currentMeasurePhoto;
+      document.getElementById('rmPhotoPreview').classList.add('show');
+    };
+    reader.readAsDataURL(file);
   }
 
   function saveRoom() {
-    const name = document.getElementById('rmName').value.trim();
-    const w = parseFloat(document.getElementById('rmW').value) || 0;
-    const h = parseFloat(document.getElementById('rmH').value) || 0;
-    if (!name) { showToast('Vul een naam voor de ruimte in'); return; }
-    if (w <= 0 || h <= 0) { showToast('Vul geldige afmetingen in'); return; }
-    const m2 = (w * h) / 10000;
-    state.rooms.push({ name, w, h, m2 });
+    const item = buildMeasureItem();
+    if (!item) return;
+    state.rooms.push(item);
     renderRooms();
     closeRoomModal();
+  }
+
+  function selectedRoomInfo() {
+    const sel = document.getElementById('rmRoom');
+    if (!sel) return { name: '', code: '' };
+    const opt = sel.options[sel.selectedIndex];
+    return { name: sel.value, code: opt?.dataset.code || '' };
+  }
+
+  function buildMeasureItem() {
+    const m2 = calcPreview();
+    if (state.type === 'vloer') {
+      const room = selectedRoomInfo();
+      const name = document.getElementById('rmRoomName').value.trim() || room.name;
+      const w = parseFloat(document.getElementById('rmW').value) || 0;
+      const h = parseFloat(document.getElementById('rmH').value) || 0;
+      if (w <= 0 || h <= 0) { showToast('Vul geldige afmetingen in'); return null; }
+      return { kind: 'vloer', name, room: room.name, code: room.code, w, h, m2, photo: currentMeasurePhoto };
+    }
+    if (state.type === 'trap') {
+      const steps = parseFloat(document.getElementById('stSteps').value) || 0;
+      if (steps <= 0 || m2 <= 0) { showToast('Vul geldige trapmaten in'); return null; }
+      return {
+        kind: 'trap', name: document.getElementById('stType').value, code: 'TR',
+        steps,
+        maxWidth: parseFloat(document.getElementById('stMaxW').value) || 0,
+        minWidth: parseFloat(document.getElementById('stMinW').value) || 0,
+        depth: parseFloat(document.getElementById('stDepth').value) || 0,
+        riser: parseFloat(document.getElementById('stRiser').value) || 0,
+        stairType: document.getElementById('stType').value,
+        note: document.getElementById('stNote').value.trim(),
+        m2
+      };
+    }
+    if (['raamdecoratie', 'gordijnen', 'horren'].includes(state.type)) {
+      const room = selectedRoomInfo();
+      const w = parseFloat(document.getElementById('winW').value) || 0;
+      const h = parseFloat(document.getElementById('winH')?.value) || 0;
+      const railsOnly = state.type === 'gordijnen' && state.subtype === 'Rails';
+      if (w <= 0 || (!railsOnly && h <= 0)) { showToast('Vul geldige raammaten in'); return null; }
+      const mount = document.querySelector('#rmMountPills .pill.active')?.dataset.mount || state.montage || null;
+      const position = document.getElementById('winName').value.trim();
+      return { kind: state.type, name: position || room.name, room: room.name, code: room.code, position, w, h, m2: railsOnly ? 0 : m2, lengthM: railsOnly ? m2 : null, montage: mount, subtype: state.subtype };
+    }
+    if (state.type === 'zonwering') {
+      const location = document.getElementById('zwLocation').value.trim();
+      const w = parseFloat(document.getElementById('zwW').value) || 0;
+      const depth = parseFloat(document.getElementById('zwDepth').value) || 0;
+      if (!location) { showToast('Vul een locatie in'); return null; }
+      if (w <= 0 || depth <= 0) { showToast('Vul geldige zonweringmaten in'); return null; }
+      return { kind: 'zonwering', name: location, code: 'ZW', w, depth, montage: document.getElementById('zwMount').value, m2 };
+    }
+    return null;
   }
 
   function deleteRoom(i) {
@@ -422,12 +2027,12 @@
 
     list.innerHTML = state.rooms.map((r, i) => `
       <div class="room">
-        <div class="room-icon">${i + 1}</div>
+        <div class="room-icon">${escapeHtml(r.code || String(i + 1))}</div>
         <div class="room-body">
           <div class="room-name">${escapeHtml(r.name)}</div>
-          <div class="room-dims">${r.w} × ${r.h} cm</div>
+          <div class="room-dims">${escapeHtml(measureSummary(r))}</div>
         </div>
-        <div class="room-m2">${formatM2(r.m2)}</div>
+        <div class="room-m2">${r.lengthM ? r.lengthM.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m' : formatM2(r.m2 || 0)}</div>
         <button class="room-del" onclick="deleteRoom(${i})" aria-label="Verwijderen">✕</button>
       </div>
     `).join('');
@@ -436,48 +2041,843 @@
     document.getElementById('totalM2').textContent = formatM2(total);
   }
 
+  function euro(value) {
+    const n = Number(value) || 0;
+    return '€' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function typeLabel(type) {
+    const map = {
+      vloer: 'Vloer',
+      trap: 'Trap',
+      raamdecoratie: 'Raamdecoratie',
+      gordijnen: 'Gordijnen',
+      horren: 'Horren',
+      zonwering: 'Zonwering'
+    };
+    return map[type] || type || 'Werkorder';
+  }
+
+  function getDraftProducts() {
+    try {
+      const arr = JSON.parse(localStorage.getItem('catalogus_selectie') || localStorage.getItem('werkorder_draft_products') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function loadCatalogusSelectie() {
+    const products = getDraftProducts();
+    if (!products.length) return;
+    const existingIds = new Set(state.products.map(p => p.id));
+    products.forEach(p => {
+      if (!existingIds.has(p.id)) {
+        state.products.push({
+          id: p.id,
+          name: `${p.merk || ''} ${p.collectie || ''}`.trim(),
+          sku: p.sku,
+          price: Number(p.prijs || p.price || 0),
+          unit: p.eenheid || p.unit || 'stuk',
+          merk: p.merk,
+          collectie: p.collectie,
+          categorie: p.categorie,
+          quantity: Number(p.quantity) > 0 ? Number(p.quantity) : 1,
+          addedAt: Date.now()
+        });
+      }
+    });
+    autoFillFloorFromCatalogus(products);
+    autoFillStairFromCatalogus(products);
+    autoFillWindowFromCatalogus(products);
+    autoFillCurtainsFromCatalogus(products);
+    autoFillScreensFromCatalogus(products);
+    autoDetectTypeFromCatalogus(products);
+    localStorage.removeItem('catalogus_selectie');
+    localStorage.removeItem('werkorder_draft_products');
+  }
+
+  function typeFromProduct(product) {
+    const category = String(product.categorie || '').toLowerCase();
+    const hay = `${product.merk || ''} ${product.collectie || ''} ${product.sku || ''}`.toLowerCase();
+    if (category.includes('vloeren')) return 'vloer';
+    if (category.includes('trappen')) return 'trap';
+    if (hay.includes('gordijn') || hay.includes('rail') || hay.includes('stof')) return 'gordijnen';
+    if (hay.includes('hor') || hay.includes('hordeur') || hay.includes('rolhor') || hay.includes('inzethor')) return 'horren';
+    if (category.includes('raamdecoratie')) return 'raamdecoratie';
+    if (category.includes('zonwering')) return 'zonwering';
+    return null;
+  }
+
+  function autoDetectTypeFromCatalogus(products) {
+    if (state.type || !products.length) return;
+    const detected = typeFromProduct(products[0]);
+    if (!detected) return;
+    selectType(detected);
+    showToast(`✓ Type automatisch ingesteld op ${typeLabel(detected)}`);
+  }
+
+  function inferFloorMaterial(product) {
+    const text = `${product.merk || ''} ${product.collectie || ''} ${product.sku || ''}`.toLowerCase();
+    if (text.includes('moduleo') || text.includes('pvc')) return 'PVC';
+    if (text.includes('quick-step') || text.includes('laminaat')) return 'Laminaat';
+    if (text.includes('tapijt')) return 'Tapijt';
+    if (text.includes('forbo') || text.includes('marmoleum') || text.includes('linoleum')) return 'Marmoleum';
+    return null;
+  }
+
+  function inferPattern(product) {
+    const text = `${product.collectie || ''} ${product.sku || ''}`.toLowerCase();
+    if (text.includes('visgraat')) return 'Visgraat';
+    if (text.includes('hongaarse')) return 'Hongaarse punt';
+    if (text.includes('plank')) return 'Plank';
+    return null;
+  }
+
+  function autoFillFloorFromCatalogus(products) {
+    const floorProduct = products.find(p => ['m²', 'm2'].includes(String(p.eenheid || p.unit || '').toLowerCase())) || products[0];
+    if (!floorProduct) return;
+    const material = inferFloorMaterial(floorProduct);
+    if (material) state.floor.materiaal = material;
+    state.floor.catalogusMeta = {
+      merk: floorProduct.merk,
+      lijn: floorProduct.collectie,
+      kleurcode: floorProduct.sku,
+      patroon: floorProduct.patroon || inferPattern(floorProduct)
+    };
+  }
+
+  function autoFillStairFromCatalogus(products) {
+    const stairProduct = products.find(p => String(p.eenheid || p.unit || '').toLowerCase() === 'trede') ||
+      products.find(p => `${p.collectie || ''} ${p.merk || ''}`.toLowerCase().includes('trap'));
+    if (!stairProduct) return;
+    state.stair.product = {
+      id: stairProduct.id,
+      merk: stairProduct.merk,
+      lijn: stairProduct.collectie,
+      kleurcode: stairProduct.sku,
+      prijs: Number(stairProduct.prijs || stairProduct.price || 0),
+      eenheid: stairProduct.eenheid || stairProduct.unit || 'trede'
+    };
+  }
+
+  function autoFillWindowFromCatalogus(products) {
+    const product = products.find(p => {
+      const text = `${p.categorie || ''} ${p.collectie || ''} ${p.merk || ''}`.toLowerCase();
+      return text.includes('raam') || text.includes('zonwering') || text.includes('jaloezie') || text.includes('rolgordijn') || text.includes('screen');
+    });
+    if (!product) return;
+    state.windowTreatment.product = {
+      id: product.id,
+      merk: product.merk,
+      type: product.collectie,
+      kleurcode: product.sku,
+      prijs: Number(product.prijs || product.price || 0),
+      eenheid: product.eenheid || product.unit
+    };
+  }
+
+  function autoFillCurtainsFromCatalogus(products) {
+    const rails = products.find(p => `${p.categorie || ''} ${p.collectie || ''} ${p.merk || ''}`.toLowerCase().includes('rail'));
+    const fabric = products.find(p => `${p.categorie || ''} ${p.collectie || ''} ${p.merk || ''}`.toLowerCase().includes('gordijn') || `${p.collectie || ''}`.toLowerCase().includes('stof'));
+    if (rails) {
+      state.curtains.railProduct = {
+        id: rails.id,
+        merk: rails.merk,
+        lijn: rails.collectie,
+        meterprijs: Number(rails.prijs || rails.price || 0),
+        sku: rails.sku
+      };
+    }
+    if (fabric) {
+      state.curtains.fabricProduct = {
+        id: fabric.id,
+        merk: fabric.merk,
+        lijn: fabric.collectie,
+        m2prijs: Number(fabric.prijs || fabric.price || 0),
+        sku: fabric.sku
+      };
+    }
+  }
+
+  function autoFillScreensFromCatalogus(products) {
+    const product = products.find(p => {
+      const text = `${p.categorie || ''} ${p.collectie || ''} ${p.merk || ''}`.toLowerCase();
+      return text.includes('hor') || text.includes('hordeur') || text.includes('rolhor') || text.includes('inzethor');
+    });
+    if (!product) return;
+    state.screens.product = {
+      id: product.id,
+      merk: product.merk,
+      type: product.collectie,
+      afmetingen: product.afmetingen || product.sku || '',
+      prijs: Number(product.prijs || product.price || 0),
+      eenheid: product.eenheid || product.unit
+    };
+  }
+
+  function renderDraftProductsBanner() {
+    const products = getDraftProducts();
+    const banner = document.getElementById('draftProductsBanner');
+    if (!banner) return;
+    document.getElementById('draftProductsMsg').textContent =
+      `Je hebt ${products.length} product${products.length === 1 ? '' : 'en'} uit de catalogus geselecteerd`;
+    banner.classList.toggle('show', products.length > 0);
+  }
+
+  function addDraftProductsToWerkorder() {
+    const products = getDraftProducts();
+    if (!products.length) return;
+    state.products.push(...products.map(p => ({
+      id: p.id,
+      name: `${p.merk || ''} ${p.collectie || ''}`.trim(),
+      sku: p.sku,
+      price: Number(p.prijs || 0),
+      unit: p.eenheid,
+      categorie: p.categorie,
+      quantity: Number(p.quantity) > 0 ? Number(p.quantity) : 1,
+      addedAt: Date.now()
+    })));
+    if (state.type === 'vloer') {
+      autoFillFloorFromCatalogus(products);
+      renderFloorOptions();
+    }
+    if (state.type === 'trap') {
+      autoFillStairFromCatalogus(products);
+      renderStairOptions();
+    }
+    if (isWindowOptionsType()) {
+      autoFillWindowFromCatalogus(products);
+      renderWindowOptions();
+    }
+    if (state.type === 'gordijnen') {
+      autoFillCurtainsFromCatalogus(products);
+      renderCurtainOptions();
+    }
+    if (state.type === 'horren') {
+      autoFillScreensFromCatalogus(products);
+      renderScreenOptions();
+    }
+    localStorage.removeItem('werkorder_draft_products');
+    localStorage.removeItem('catalogus_selectie');
+    renderDraftProductsBanner();
+    renderProductLines();
+    showToast('✓ Producten toegevoegd aan werkorder');
+  }
+
+  function clearDraftProducts() {
+    localStorage.removeItem('werkorder_draft_products');
+    localStorage.removeItem('catalogus_selectie');
+    renderDraftProductsBanner();
+    showToast('Conceptproducten gewist');
+  }
+
+  // ---------- Tasks ----------
+  function getAllWerkorderTasks() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('werkorder_tasks') || '{}');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveAllWerkorderTasks(map) {
+    localStorage.setItem('werkorder_tasks', JSON.stringify(map || {}));
+  }
+
+  function getTasksFor(werkorderId) {
+    if (!werkorderId) return [];
+    const map = getAllWerkorderTasks();
+    return Array.isArray(map[werkorderId]) ? map[werkorderId] : [];
+  }
+
+  function setTasksFor(werkorderId, tasks) {
+    if (!werkorderId) return;
+    const map = getAllWerkorderTasks();
+    map[werkorderId] = Array.isArray(tasks) ? tasks : [];
+    saveAllWerkorderTasks(map);
+  }
+
+  function buildTasksForType(type) {
+    const labels = TASK_TEMPLATES[type] || [];
+    return labels.map((label, i) => ({
+      id: `t_${Date.now()}_${i}`,
+      label,
+      status: 'gepland',
+      addedAt: Date.now()
+    }));
+  }
+
+  function ensureTasksForType(type) {
+    if (!type) return;
+    if (!Array.isArray(state.tasks) || state.tasks.length === 0) {
+      state.tasks = buildTasksForType(type);
+    }
+  }
+
+  function regenerateTasks() {
+    if (!state.type) { showToast('Kies eerst een type werk'); return; }
+    const hasProgress = (state.tasks || []).some(t => t.status !== 'gepland');
+    if (hasProgress && !confirm('Weet je zeker dat je de takenlijst opnieuw wilt aanmaken? Voortgang gaat verloren.')) return;
+    state.tasks = buildTasksForType(state.type);
+    if (editingWerkorderId) setTasksFor(editingWerkorderId, state.tasks);
+    renderTasks();
+    showToast('✓ Taken opnieuw gegenereerd');
+  }
+
+  function cycleTaskStatus(index) {
+    const task = (state.tasks || [])[index];
+    if (!task) return;
+    const current = TASK_STATUS_ORDER.indexOf(task.status);
+    const next = TASK_STATUS_ORDER[(current + 1) % TASK_STATUS_ORDER.length];
+    task.status = next;
+    if (editingWerkorderId) setTasksFor(editingWerkorderId, state.tasks);
+    renderTasks();
+  }
+
+  function renderTasks() {
+    const card = document.getElementById('tasksCard');
+    const list = document.getElementById('tasksList');
+    const empty = document.getElementById('tasksEmpty');
+    const progress = document.getElementById('tasksProgress');
+    const actions = document.getElementById('tasksActions');
+    const sub = document.getElementById('tasksSub');
+    if (!card) return;
+
+    if (!state.type) {
+      card.classList.remove('show');
+      return;
+    }
+    card.classList.add('show');
+
+    const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+    if (!tasks.length) {
+      list.innerHTML = '';
+      empty.style.display = '';
+      progress.style.display = 'none';
+      actions.style.display = 'none';
+      sub.textContent = 'Geen taken voor dit type';
+      return;
+    }
+
+    empty.style.display = 'none';
+    actions.style.display = '';
+
+    const done = tasks.filter(t => t.status === 'gereed').length;
+    const total = tasks.length;
+    const allDone = done === total;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    progress.style.display = '';
+    progress.classList.toggle('complete', allDone);
+    document.getElementById('tasksProgressBar').style.width = pct + '%';
+    document.getElementById('tasksProgressMeta').textContent = allDone
+      ? `✓ Compleet (${done}/${total})`
+      : `${done}/${total} gereed · ${pct}%`;
+
+    sub.textContent = allDone
+      ? 'Alle taken zijn afgerond — klaar voor facturatie'
+      : 'Klik op een status om hem te wijzigen';
+
+    list.innerHTML = tasks.map((task, i) => {
+      const status = TASK_STATUS_ORDER.includes(task.status) ? task.status : 'gepland';
+      const isDone = status === 'gereed';
+      return `
+        <div class="task-row${isDone ? ' done' : ''}">
+          <div class="task-body">
+            <div class="task-num">${String(i + 1).padStart(2, '0')}</div>
+            <div class="task-label">${escapeHtml(task.label)}</div>
+          </div>
+          <button type="button" class="task-status ${status}" onclick="cycleTaskStatus(${i})" aria-label="Status wijzigen">
+            ${TASK_LABELS[status]}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderProductLines() {
+    const card = document.getElementById('productsCard');
+    const wrap = document.getElementById('productLines');
+    if (!card || !wrap) return;
+    card.style.display = state.products.length && state.type ? '' : 'none';
+    wrap.innerHTML = state.products.map((p, index) => `
+      <div class="product-line">
+        <div>
+          <div class="name">${escapeHtml(p.name || 'Product')}</div>
+          <div class="sku">${escapeHtml(p.sku || 'Geen SKU')} · ${euro(p.price)}/${escapeHtml(p.unit || 'stuk')}</div>
+        </div>
+        <div class="product-controls">
+          <input type="number" min="0" step="0.01" value="${p.quantity || 1}" oninput="updateProductQuantity(${index}, this.value)">
+          <span class="product-unit">${escapeHtml(p.unit || 'stuk')}</span>
+          <span class="price">${euro((p.quantity || 1) * (p.price || 0))}</span>
+          <button type="button" class="product-remove" onclick="removeProductLine(${index})">×</button>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('productsTotal').textContent = euro(productsTotal());
+    renderIncomingProducts();
+    updateCatalogusLinks();
+  }
+
+  function renderIncomingProducts() {
+    const card = document.getElementById('incomingProductsCard');
+    const wrap = document.getElementById('incomingProductsList');
+    if (!card || !wrap) return;
+    card.classList.toggle('show', state.products.length > 0 && !state.type);
+    wrap.innerHTML = state.products.map((p, index) => `
+      <div class="incoming-product">
+        <div class="incoming-thumb"></div>
+        <div class="body">
+          <div class="name">${escapeHtml(p.name || 'Product')}</div>
+          <div class="meta">${escapeHtml(p.sku || '')} · ${euro(p.price)}/${escapeHtml(p.unit || 'stuk')}</div>
+        </div>
+        <button type="button" class="product-remove" onclick="removeProductLine(${index})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function filterForType(type = state.type) {
+    const map = { vloer: 'vloer', trap: 'trap', raamdecoratie: 'raamdecoratie', gordijnen: 'gordijnen', horren: 'horren', zonwering: 'zonwering' };
+    return map[type] || '';
+  }
+
+  function updateCatalogusLinks() {
+    const filter = filterForType();
+    const href = filter ? `catalogus.html?filter=${encodeURIComponent(filter)}` : 'catalogus.html';
+    const label = filter ? `📦 Producten voor ${typeLabel(state.type)} toevoegen` : '📦 Producten uit catalogus toevoegen';
+    ['topCatalogusLink', 'moreCatalogusLink'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.href = href;
+      if (id === 'topCatalogusLink') el.textContent = label;
+    });
+  }
+
+  function updateProductQuantity(index, value) {
+    if (!state.products[index]) return;
+    state.products[index].quantity = parseFloat(value) || 0;
+    renderProductLines();
+  }
+
+  function removeProductLine(index) {
+    state.products.splice(index, 1);
+    renderProductLines();
+  }
+
+  function productsTotal() {
+    return state.products.reduce((sum, p) => sum + ((Number(p.quantity) || 0) * (Number(p.price) || 0)), 0);
+  }
+
+  function handleWorkorderPhotos(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const remaining = 5 - state.photos.length;
+    if (remaining <= 0) {
+      showToast('Maximaal 5 foto\'s');
+      event.target.value = '';
+      return;
+    }
+    const selected = files.slice(0, remaining);
+    if (files.length > remaining) showToast(`Maximaal 5 foto's, ${remaining} toegevoegd`);
+    Promise.all(selected.map(readFileAsDataUrl))
+      .then((images) => {
+        state.photos.push(...images.map((src) => ({ id: 'foto_' + Date.now() + '_' + Math.random().toString(16).slice(2), src, addedAt: new Date().toISOString() })));
+        renderWorkorderPhotos();
+      })
+      .catch(() => showToast('Foto toevoegen mislukt'))
+      .finally(() => { event.target.value = ''; });
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderWorkorderPhotos() {
+    const row = document.getElementById('workorderPhotoRow');
+    if (!row) return;
+    row.innerHTML = state.photos.map((photo, index) => `
+      <div class="photo-thumb">
+        <img src="${photo.src}" alt="Werkorder foto ${index + 1}" onclick="openGallery(${index})">
+        <button type="button" class="photo-remove" onclick="removeWorkorderPhoto(${index})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function removeWorkorderPhoto(index) {
+    state.photos.splice(index, 1);
+    renderWorkorderPhotos();
+  }
+
+  function openGallery(index) {
+    const photo = state.photos[index];
+    if (!photo) return;
+    document.getElementById('galleryImage').src = photo.src;
+    document.getElementById('galleryModal').classList.add('open');
+  }
+
+  function closeGallery() {
+    document.getElementById('galleryModal').classList.remove('open');
+    document.getElementById('galleryImage').src = '';
+  }
+
+  function closeGalleryOutside(e) {
+    if (e.target === e.currentTarget) closeGallery();
+  }
+
+  function loadWerkorders() {
+    try {
+      const list = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function selectType(type) {
+    if (!type) return;
+    state.type = type;
+    state.subtype = null;
+    state.montage = null;
+    renderSubtypeOptions();
+    renderMontageOptions();
+    renderFloorOptions();
+    renderStairOptions();
+    renderWindowOptions();
+    renderCurtainOptions();
+    renderScreenOptions();
+    updateCatalogusLinks();
+    renderIncomingProducts();
+    updateMeetbonLabels();
+    ensureTasksForType(type);
+    if (editingWerkorderId && Array.isArray(state.tasks) && state.tasks.length) {
+      setTasksFor(editingWerkorderId, state.tasks);
+    }
+    renderTasks();
+    updateStep2NextButton();
+  }
+
+  function selectSubtype(subtype) {
+    if (!subtype) return;
+    state.subtype = subtype;
+    const btn = Array.from(document.querySelectorAll('#subtypePills .pill')).find(el => el.dataset.subtype === subtype);
+    if (btn) {
+      document.querySelectorAll('#subtypePills .pill').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  function selectMontage(montage) {
+    if (!montage) return;
+    state.montage = montage;
+    const btn = Array.from(document.querySelectorAll('#montagePills .pill')).find(el => el.dataset.montage === montage);
+    if (btn) {
+      document.querySelectorAll('#montagePills .pill').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  function initEditMode() {
+    const id = new URLSearchParams(location.search).get('id');
+    if (!id) return;
+    const order = loadWerkorders().find(w => String(w.id) === String(id));
+    if (!order) { showToast('Werkorder niet gevonden'); return; }
+    editingWerkorderId = id;
+    originalWerkorder = order;
+    document.getElementById('editBanner').classList.add('show');
+    document.getElementById('saveBtn').textContent = 'Werkorder bijwerken';
+
+    if (order.client) pickClient(order.client);
+    document.getElementById('woDate').value = order.date || order.datum || '';
+    document.getElementById('woDesc').value = order.description || order.omschrijving || '';
+
+    const preloadedTasks = getTasksFor(id);
+    if (preloadedTasks.length) {
+      state.tasks = preloadedTasks;
+    } else if (Array.isArray(order.tasks) && order.tasks.length) {
+      state.tasks = order.tasks;
+    }
+
+    selectType(order.type);
+    selectSubtype(order.subtype);
+    selectMontage(order.montage);
+    if (order.windowTreatment?.montage) {
+      state.windowTreatment.montage = order.windowTreatment.montage;
+    }
+    const choiceKey = order.typeChoiceKey || deriveTypeChoiceKey();
+    if (choiceKey) {
+      markTypeChoiceVisual(choiceKey);
+      state.typeChoiceKey = choiceKey;
+      const choice = TYPE_CHOICES.find(c => c.key === choiceKey);
+      if (choice?.subtype) {
+        const subField = document.getElementById('subtypeField');
+        if (subField) subField.style.display = 'none';
+      }
+    }
+    updateStep2NextButton();
+    if (order.floor) {
+      state.floor = {
+        ...state.floor,
+        ...order.floor
+      };
+      renderFloorOptions();
+    }
+    if (order.stair) {
+      state.stair = {
+        ...state.stair,
+        ...order.stair
+      };
+      renderStairOptions();
+    }
+    if (order.windowTreatment) {
+      state.windowTreatment = {
+        ...state.windowTreatment,
+        ...order.windowTreatment
+      };
+      renderWindowOptions();
+    }
+    if (order.curtains) {
+      state.curtains = {
+        ...state.curtains,
+        ...order.curtains
+      };
+      renderCurtainOptions();
+    }
+    if (order.screens) {
+      state.screens = {
+        ...state.screens,
+        ...order.screens
+      };
+      renderScreenOptions();
+    }
+    state.rooms = Array.isArray(order.rooms) ? order.rooms : [];
+    // Preserve any catalogus-products that the top-level loadCatalogusSelectie
+    // already merged into state.products before initEditMode ran.
+    const incomingFromCatalogus = state.products.slice();
+    const orderProducts = Array.isArray(order.products) ? order.products.slice() : [];
+    const seenIds = new Set(orderProducts.map(p => p.id).filter(Boolean));
+    incomingFromCatalogus.forEach(p => {
+      if (p && p.id && !seenIds.has(p.id)) orderProducts.push(p);
+    });
+    state.products = orderProducts;
+    state.photos = Array.isArray(order.photos) ? order.photos : [];
+
+    if (Array.isArray(state.tasks) && state.tasks.length && !getTasksFor(id).length) {
+      setTasksFor(id, state.tasks);
+    }
+
+    renderRooms();
+    renderProductLines();
+    renderWorkorderPhotos();
+    renderTasks();
+  }
+
+  function measureSummary(r) {
+    if (r.kind === 'trap') return `${r.steps} tredes · ${r.stairType}`;
+    if (r.kind === 'zonwering') return `${r.w} × ${r.depth} cm · ${r.montage}`;
+    if (r.lengthM) return `${r.room} · ${r.w} cm breed · ${r.subtype}`;
+    return `${[r.room, r.position, r.subtype, r.montage].filter(Boolean).join(' · ')}${r.w && r.h ? ` · ${r.w} × ${r.h} cm` : ''}`;
+  }
+
   // ---------- Save werkorder ----------
+  function getPersonParts(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    const lastName = parts.length ? parts[parts.length - 1] : 'Onbekend';
+    const firstParts = parts.slice(0, -1);
+    const initials = firstParts.length
+      ? firstParts.map(p => p[0].toUpperCase()).join('')
+      : lastName[0].toUpperCase();
+    return { lastName, initials };
+  }
+
+  function customerKey(fullName) {
+    const { lastName, initials } = getPersonParts(fullName);
+    return `${normalizeIdPart(lastName)}_${normalizeIdPart(initials)}`.toLowerCase();
+  }
+
+  function normalizeIdPart(value) {
+    return String(value || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '')
+      || 'Onbekend';
+  }
+
+  function formatDateId(dateValue) {
+    const d = dateValue ? new Date(dateValue + 'T00:00:00') : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  }
+
+  function buildWerkorderId(client, dateValue) {
+    const name = client.name || client.naam || 'Onbekende klant';
+    const { lastName, initials } = getPersonParts(name);
+    const base = `${normalizeIdPart(lastName)}_${normalizeIdPart(initials)}_werkorder_${formatDateId(dateValue)}`;
+    const existing = (() => {
+      try { return JSON.parse(localStorage.getItem('werkorders') || '[]'); }
+      catch { return []; }
+    })();
+    if (!existing.some(w => w.id === base)) return base;
+    let i = 2;
+    while (existing.some(w => w.id === `${base}_${i}`)) i++;
+    return `${base}_${i}`;
+  }
+
+  function normalizeClientRecord(client) {
+    return {
+      ...client,
+      name: client.name || client.naam || '',
+      address: client.address || client.adres || '',
+      phone: client.phone || client.telefoon || '',
+      email: client.email || ''
+    };
+  }
+
+  function resolveNewClient(name, address, phone, email) {
+    const clients = loadClients().map(normalizeClientRecord);
+    const match = clients.find(c => customerKey(c.name) === customerKey(name));
+
+    if (match) {
+      const useExisting = confirm(`We kennen al een klant met deze naam: ${match.name}.\nWil je de werkorder aan deze klant koppelen?`);
+      if (useExisting) return match;
+
+      const { lastName } = getPersonParts(name);
+      const firstName = prompt('Vul de volledige voornaam in om deze klant te onderscheiden:');
+      if (!firstName || !firstName.trim()) {
+        showToast('Vul een volledige voornaam in');
+        return null;
+      }
+      name = `${firstName.trim()} ${lastName}`;
+    }
+
+    const client = {
+      id: 'klant_' + Date.now(),
+      name,
+      address,
+      phone,
+      email,
+      createdAt: new Date().toISOString()
+    };
+    clients.push(client);
+    saveClients(clients);
+    return client;
+  }
+
   function saveWerkorder() {
     // 1) Client: use selected or fall back to new-client fields
     let client = state.client;
     if (!client) {
-      const name = document.getElementById('ncName').value.trim();
-      const address = document.getElementById('ncAddr').value.trim();
-      const phone = document.getElementById('ncTel').value.trim();
-      const email = document.getElementById('ncMail').value.trim();
-      if (!name) { showToast('Selecteer of voeg een klant toe'); return; }
-      client = { id: 'k_' + Date.now(), name, address, phone, email };
-      const clients = loadClients();
-      clients.push(client);
-      saveClients(clients);
+      const v = getClientFormValues();
+      const fullName = [v.voornaam, v.achternaam].filter(Boolean).join(' ').trim();
+      if (!fullName) { showToast('Selecteer of voeg een klant toe'); return; }
+      if (!v.straatHuisnr || !isValidPostcode(v.postcode) || !v.woonplaats) {
+        showToast('Vul minimaal naam, adres, postcode en woonplaats in');
+        return;
+      }
+      client = persistClientFromForm();
+      if (!client) { showToast('Klantgegevens konden niet worden opgeslagen'); return; }
     }
+    client = normalizeClientRecord(client);
 
     if (!state.type) { showToast('Kies een type werk'); return; }
+    if ((SUBTYPES[state.type] || []).length && !state.subtype) { showToast('Kies een subtype'); return; }
+    if (state.type === 'vloer') {
+      state.floor.ondervloerType = state.floor.ondervloer === 'Ja' ? document.getElementById('subfloorType').value : null;
+      if (!state.floor.materiaal) { showToast('Kies een vloermateriaal'); return; }
+      if (!state.floor.legmethode) { showToast('Kies een legmethode'); return; }
+    }
+    if (state.type === 'trap') {
+      state.stair.aantalTreden = parseFloat(document.getElementById('stairStepsCount').value) || null;
+      if (!state.stair.trapType) { showToast('Kies een trap type'); return; }
+      if (!state.stair.bekleding) { showToast('Kies de bekleding'); return; }
+      if (!state.stair.aantalTreden) { showToast('Vul het aantal tredes in'); return; }
+    }
+    if (isWindowOptionsType()) {
+      state.windowTreatment.bedieningslengte = state.windowTreatment.bediening === 'Handbediening'
+        ? (parseFloat(document.getElementById('controlLength').value) || null)
+        : null;
+      if (!state.windowTreatment.bediening) { showToast('Kies de bediening'); return; }
+      if (!state.windowTreatment.zijde) { showToast('Kies de zijde'); return; }
+      if (state.windowTreatment.bediening === 'Handbediening' && !state.windowTreatment.bedieningslengte) { showToast('Vul de bedieningslengte in'); return; }
+      if (state.windowTreatment.bediening === 'Motor' && !state.windowTreatment.motorType) { showToast('Kies het type motor'); return; }
+      if (state.type === 'raamdecoratie' && !state.windowTreatment.montage) { showToast('Kies de montage'); return; }
+    }
+    if (state.type === 'gordijnen') {
+      if (!state.curtains.ophangmethode) { showToast('Kies een ophangmethode'); return; }
+      if (state.subtype === 'Rails' && !state.curtains.rails.length && !state.curtains.railProduct) { showToast('Kies rails uit de catalogus'); return; }
+      if (state.subtype === 'Gordijnen') {
+        state.curtains.fabricWidthCm = parseFloat(document.getElementById('fabricWidthCm')?.value) || null;
+        state.curtains.fabricHeightCm = parseFloat(document.getElementById('fabricHeightCm')?.value) || null;
+        if (!state.curtains.fabricProduct) { showToast('Kies stof uit de catalogus'); return; }
+        if (!state.curtains.fabricWidthCm || !state.curtains.fabricHeightCm) { showToast('Vul breedte en hoogte in'); return; }
+        if (!state.curtains.pleatFactor) { showToast('Kies een plooifactor'); return; }
+      }
+    }
+    if (state.type === 'horren') {
+      state.screens.ralCode = state.screens.ralMode === 'RAL kleur' ? String(document.getElementById('screenRalCode').value || '').trim() : null;
+      state.screens.breedteCm = parseFloat(document.getElementById('screenWidthCm').value) || null;
+      state.screens.hoogteCm = parseFloat(document.getElementById('screenHeightCm').value) || null;
+      if (state.screens.ralMode === 'RAL kleur' && !/^\d{4}$/.test(state.screens.ralCode || '')) { showToast('Vul een RAL code van 4 cijfers in'); return; }
+      if (!state.screens.gaas) { showToast('Kies het type gaas'); return; }
+      if (!state.screens.breedteCm || !state.screens.hoogteCm) { showToast('Vul breedte en hoogte van de hor in'); return; }
+    }
 
     const date = document.getElementById('woDate').value;
     const description = document.getElementById('woDesc').value.trim();
 
+    if (state.type && (!Array.isArray(state.tasks) || state.tasks.length === 0)) {
+      state.tasks = buildTasksForType(state.type);
+    }
+
+    const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+    const tasksDone = tasks.length > 0 && tasks.every(t => t.status === 'gereed');
+
     const werkorder = {
-      id: 'wo_' + Date.now(),
-      createdAt: new Date().toISOString(),
+      ...(originalWerkorder || {}),
+      id: editingWerkorderId || buildWerkorderId(client, date),
+      createdAt: originalWerkorder?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       client,
       date,
       type: state.type,
+      subtype: state.subtype,
+      montage: state.montage,
+      typeChoiceKey: state.typeChoiceKey || deriveTypeChoiceKey(),
+      floor: state.type === 'vloer' ? state.floor : null,
+      stair: state.type === 'trap' ? state.stair : null,
+      windowTreatment: isWindowOptionsType() ? state.windowTreatment : null,
+      curtains: state.type === 'gordijnen' ? state.curtains : null,
+      screens: state.type === 'horren' ? state.screens : null,
       description,
+      products: state.products,
+      photos: state.photos,
       rooms: state.rooms,
+      tasks,
+      tasksComplete: tasksDone,
       totalM2: state.rooms.reduce((s, r) => s + r.m2, 0)
     };
 
     try {
-      const all = JSON.parse(localStorage.getItem('werkorders') || '[]');
-      all.push(werkorder);
+      const all = loadWerkorders();
+      if (editingWerkorderId) {
+        const idx = all.findIndex(w => String(w.id) === String(editingWerkorderId));
+        if (idx >= 0) all[idx] = werkorder;
+        else all.push(werkorder);
+      } else {
+        all.push(werkorder);
+      }
       localStorage.setItem('werkorders', JSON.stringify(all));
+      localStorage.setItem('active_werkorder', JSON.stringify({ id: werkorder.id }));
+      localStorage.removeItem('catalogus_selectie');
+      localStorage.removeItem('werkorder_draft_products');
+      setTasksFor(werkorder.id, tasks);
     } catch (e) {
       showToast('Fout bij opslaan'); return;
     }
 
     document.getElementById('saveBtn').disabled = true;
-    showToast('✓ Werkorder opgeslagen');
+    showToast(editingWerkorderId ? '✓ Werkorder bijgewerkt' : '✓ Werkorder opgeslagen');
     setTimeout(() => { window.location.href = 'brouwer-home.html'; }, 1200);
   }
 
@@ -495,6 +2895,25 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => el.style.display = 'none', 2500);
   }
+
+  document.getElementById('printFooter').setAttribute('data-date', new Date().toLocaleDateString('nl-NL'));
+
+  initEditMode();
+  updateCatalogusLinks();
+
+  function applyFocusFromUrl() {
+    const focus = new URLSearchParams(location.search).get('focus');
+    if (!focus) return;
+    setTimeout(() => {
+      let target = null;
+      if (focus === 'meetbon') target = document.getElementById('roomsList')?.closest('.card');
+      else if (focus === 'klant') target = document.getElementById('clientSearchWrap')?.closest('.card');
+      else if (focus === 'tasks') target = document.getElementById('tasksCard');
+      else if (focus === 'foto') target = document.getElementById('workorderPhotoRow')?.closest('.card');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 220);
+  }
+  applyFocusFromUrl();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Foto · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+
+  main { flex: 1; padding: 20px 16px 130px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 18px 20px; }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .card-num { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #1a2744 0%, #2a4b87 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; box-shadow: 0 2px 8px rgba(42,75,135,0.25); }
+  .card-head h2 { font-size: 15px; font-weight: 600; }
+  .card-head .sub { font-size: 11px; color: #94a3b8; font-weight: 300; }
+  .card-head .photo-count { margin-left: auto; font-size: 12px; font-weight: 700; color: #1a2744; background: #f1f5f9; border-radius: 99px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+  .card-head .photo-count.full { background: #fff4e0; color: #d97706; }
+
+  .context-banner { background: linear-gradient(135deg, #1a2744 0%, #2a4b87 100%); color: white; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .context-banner.warning { background: #fffbf2; color: #92400e; border: 1px solid #fde68a; box-shadow: 0 4px 14px rgba(245,158,11,0.12); }
+  .context-banner .icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.18); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .context-banner.warning .icon { background: rgba(146,64,14,0.12); }
+  .context-banner .text { flex: 1; min-width: 0; line-height: 1.35; }
+  .context-banner .text .title { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; opacity: 0.85; }
+  .context-banner .text .body { font-size: 14px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+  .context-banner .text .meta { font-size: 11px; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+
+  .upload-zone { width: 100%; border: 2.5px dashed #c7d4ea; border-radius: 18px; background: linear-gradient(180deg, #f8fafc 0%, #eef3fb 100%); padding: 36px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; font-family: inherit; transition: all 0.2s cubic-bezier(.2,.8,.2,1); color: #1a2744; }
+  .upload-zone:hover { border-color: #1a2744; background: linear-gradient(180deg, #eef3fb 0%, #dde7f5 100%); transform: translateY(-1px); box-shadow: 0 8px 22px -10px rgba(26,39,68,0.22); }
+  .upload-zone:active { transform: scale(0.99); }
+  .upload-zone:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+  .upload-zone .upload-icon { width: 64px; height: 64px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px -6px rgba(26,39,68,0.4); }
+  .upload-zone .upload-icon svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .upload-zone .upload-title { font-size: 15px; font-weight: 700; color: #1a2744; letter-spacing: -0.2px; }
+  .upload-zone .upload-sub { font-size: 12px; font-weight: 400; color: #64748b; line-height: 1.45; text-align: center; max-width: 280px; }
+  .upload-zone .upload-meta { font-size: 11px; color: #94a3b8; font-weight: 500; margin-top: 4px; }
+  .upload-zone.full { background: #fef2f2; border-color: #fecaca; }
+  .upload-zone.full .upload-icon { background: #ef4444; }
+  .upload-zone.full .upload-title { color: #b91c1c; }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  .photo-card { display: flex; flex-direction: column; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px; transition: border-color 0.15s, box-shadow 0.2s; }
+  .photo-card:hover { border-color: #1a2744; box-shadow: 0 6px 22px -12px rgba(26,39,68,0.22); }
+  .photo-wrap { position: relative; aspect-ratio: 4/3; border-radius: 10px; overflow: hidden; background: #1a2744; }
+  .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+  .photo-remove { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%; border: none; background: #ef4444; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; line-height: 1; box-shadow: 0 4px 12px rgba(239,68,68,0.45); transition: transform 0.12s, background 0.15s; }
+  .photo-remove:hover { background: #dc2626; transform: scale(1.06); }
+  .photo-remove:active { transform: scale(0.94); }
+  .photo-num { position: absolute; bottom: 6px; left: 6px; background: rgba(15,26,48,0.78); color: white; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 99px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); letter-spacing: 0.4px; }
+  .photo-card textarea { width: 100%; min-height: 50px; max-height: 120px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; font-family: 'Outfit', sans-serif; font-size: 12px; color: #1a2744; background: white; outline: none; line-height: 1.4; transition: border-color 0.15s; }
+  .photo-card textarea:focus { border-color: #1a2744; }
+  .photo-card textarea::placeholder { color: #cbd5e1; font-weight: 300; }
+
+  .empty-photos { text-align: center; padding: 14px 16px 4px; color: #94a3b8; font-size: 12px; font-weight: 300; }
+
+  .gallery-modal { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.92); z-index: 99; align-items: center; justify-content: center; padding: 20px; }
+  .gallery-modal.open { display: flex; }
+  .gallery-modal img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 12px; }
+  .gallery-close { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: white; font-size: 22px; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .gallery-close:hover { background: rgba(255,255,255,0.28); }
+
+  .save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 -4px 20px rgba(26,39,68,0.06); }
+  .save-bar-inner { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+  .btn-next { flex: 1; padding: 16px; background: #1a2744; color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s, transform .12s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px -2px rgba(42,75,135,0.3); }
+  .btn-next:hover:not(:disabled) { background: #0f1a30; box-shadow: 0 6px 20px -2px rgba(42,75,135,0.4); }
+  .btn-next:active:not(:disabled) { transform: scale(0.98); }
+  .btn-next:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; opacity: 0.85; }
+  .btn-next .arrow { font-size: 18px; line-height: 1; }
+  .btn-skip { padding: 14px 16px; background: white; color: #64748b; border: 1px solid #e2e8f0; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+  .btn-skip:hover { background: #f1f5f9; color: #1a2744; }
+
+  .auto-saved { font-size: 11px; color: #94a3b8; font-weight: 400; display: inline-flex; align-items: center; gap: 4px; }
+  .auto-saved.show { color: #047857; }
+  .auto-saved::before { content: '●'; font-size: 8px; }
+
+  #toast { display: none; position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #1a2744 0%, #2a4b87 100%); color: white; border-radius: 40px; padding: 11px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 10px 30px -6px rgba(26,39,68,0.35), inset 0 1px 0 rgba(255,255,255,0.12); }
+
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s cubic-bezier(.2,.8,.2,1); box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); will-change: transform; }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes thumbPop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .context-banner { animation: itemSlideUp 220ms ease-out both; }
+  .photo-card { animation: thumbPop 240ms cubic-bezier(.2,.8,.2,1) both; }
+  button, a, .menu-item { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .menu-item:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile">
+    <div class="menu-avatar">PB</div>
+    <div>
+      <div class="menu-name">Patrick Brouwer</div>
+      <div class="menu-role">Beheerder</div>
+    </div>
+  </div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom">
+    <button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button>
+    <button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button>
+  </div>
+</nav>
+
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">FOTO</span></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
+</header>
+
+<main>
+  <div id="contextBanner"></div>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">1</div>
+      <div>
+        <h2>Foto's</h2>
+        <div class="sub">Maximaal 5 foto's bij deze werkorder</div>
+      </div>
+      <span class="photo-count" id="photoCount">0 / 5</span>
+      <span class="auto-saved" id="autoSaveIndicator" style="margin-left:10px;"></span>
+    </div>
+
+    <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none;" onchange="handleUpload(event)">
+    <button type="button" class="upload-zone" id="uploadZone" onclick="triggerUpload()">
+      <span class="upload-icon">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </span>
+      <span class="upload-title" id="uploadTitle">Foto van de situatie toevoegen</span>
+      <span class="upload-sub" id="uploadSub">Tik om de camera te openen of een foto te kiezen uit je bibliotheek</span>
+      <span class="upload-meta">JPG of PNG · max 5 foto's</span>
+    </button>
+
+    <div class="photo-grid" id="photoGrid"></div>
+  </section>
+</main>
+
+<div class="gallery-modal" id="galleryModal" onclick="closeGalleryOutside(event)">
+  <button type="button" class="gallery-close" onclick="closeGallery()" aria-label="Sluiten">✕</button>
+  <img id="galleryImage" alt="Foto vergroot">
+</div>
+
+<div class="save-bar">
+  <div class="save-bar-inner">
+    <button type="button" class="btn-skip" onclick="skipStep()">Overslaan</button>
+    <button type="button" class="btn-next" onclick="goToOverview()">
+      Verder naar overzicht <span class="arrow">→</span>
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const MAX_PHOTOS = 5;
+  const RESIZE_MAX_DIM = 1280;
+  const RESIZE_QUALITY = 0.85;
+
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  const state = {
+    werkorderId: null,
+    werkorder: null,
+    photos: [],
+    saveTimer: null
+  };
+
+  // ---------- Werkorder context ----------
+  function getActiveWerkorderId() {
+    const fromUrl = new URLSearchParams(location.search).get('id');
+    if (fromUrl) return fromUrl;
+    try {
+      const raw = localStorage.getItem('active_werkorder');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === 'string') return parsed;
+      return parsed?.id || null;
+    } catch (e) {
+      return localStorage.getItem('active_werkorder') || null;
+    }
+  }
+
+  function loadWerkorderById(id) {
+    if (!id) return null;
+    try {
+      const all = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(all) ? (all.find(w => String(w.id) === String(id)) || null) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveWerkorder(updated) {
+    try {
+      const all = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      if (!Array.isArray(all)) return;
+      const idx = all.findIndex(w => String(w.id) === String(updated.id));
+      if (idx >= 0) all[idx] = updated;
+      else all.push(updated);
+      localStorage.setItem('werkorders', JSON.stringify(all));
+    } catch (e) { console.warn(e); }
+  }
+
+  function persistPhotos() {
+    if (!state.werkorder) {
+      // No active werkorder: keep in a draft buffer so werkorder.html merges later
+      try {
+        localStorage.setItem('werkorder_draft_photos', JSON.stringify(state.photos));
+      } catch (e) { console.warn(e); }
+      flashAutoSave();
+      return;
+    }
+    state.werkorder.photos = state.photos;
+    state.werkorder.updatedAt = new Date().toISOString();
+    saveWerkorder(state.werkorder);
+    flashAutoSave();
+  }
+
+  function scheduleSave() {
+    clearTimeout(state.saveTimer);
+    state.saveTimer = setTimeout(persistPhotos, 350);
+  }
+
+  function flashAutoSave() {
+    const el = document.getElementById('autoSaveIndicator');
+    el.textContent = 'opgeslagen';
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => {
+      el.classList.remove('show');
+      el.textContent = '';
+    }, 1400);
+  }
+
+  // ---------- Upload + resize ----------
+  function triggerUpload() {
+    if (state.photos.length >= MAX_PHOTOS) {
+      showToast(`Maximum bereikt (${MAX_PHOTOS} foto's)`);
+      return;
+    }
+    document.getElementById('photoInput').click();
+  }
+
+  async function handleUpload(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+
+    const remaining = MAX_PHOTOS - state.photos.length;
+    if (remaining <= 0) {
+      showToast(`Maximum bereikt (${MAX_PHOTOS} foto's)`);
+      return;
+    }
+
+    const toProcess = files.slice(0, remaining);
+    if (files.length > remaining) {
+      showToast(`Slechts ${remaining} foto${remaining === 1 ? '' : "'s"} toegevoegd (max ${MAX_PHOTOS})`);
+    }
+
+    showToast('Foto verwerken…');
+    for (const file of toProcess) {
+      try {
+        const dataUrl = await readAndResize(file);
+        state.photos.push({
+          src: dataUrl,
+          opmerking: '',
+          addedAt: Date.now(),
+          fileName: file.name || null
+        });
+      } catch (err) {
+        console.warn('Upload failed', err);
+        showToast('Een foto kon niet worden geladen');
+      }
+    }
+    persistPhotos();
+    renderPhotos();
+    if (state.photos.length === 1) showToast('✓ Foto toegevoegd');
+    else showToast(`✓ ${toProcess.length} foto${toProcess.length === 1 ? '' : "'s"} toegevoegd`);
+  }
+
+  function readAndResize(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error);
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            const longest = Math.max(width, height);
+            if (longest > RESIZE_MAX_DIM) {
+              const scale = RESIZE_MAX_DIM / longest;
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const out = canvas.toDataURL('image/jpeg', RESIZE_QUALITY);
+            resolve(out);
+          } catch (err) { reject(err); }
+        };
+        img.onerror = () => reject(new Error('Image decode failed'));
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---------- Render ----------
+  function renderContextBanner() {
+    const banner = document.getElementById('contextBanner');
+    if (!state.werkorder) {
+      banner.innerHTML = `
+        <div class="context-banner warning">
+          <span class="icon">!</span>
+          <div class="text">
+            <div class="title">Geen actieve werkorder</div>
+            <div class="body">Foto's worden tijdelijk bewaard</div>
+            <div class="meta">Ze worden gekoppeld zodra je de werkorder opslaat in de werkorder-pagina.</div>
+          </div>
+        </div>`;
+      return;
+    }
+    const wo = state.werkorder;
+    const klantNaam = wo.client?.name || wo.client?.naam || 'Onbekende klant';
+    const adres = wo.client?.address || wo.client?.adres || '';
+    const typeLabel = (wo.type ? (wo.type[0].toUpperCase() + wo.type.slice(1)) : 'Werkorder');
+    banner.innerHTML = `
+      <div class="context-banner">
+        <span class="icon">📷</span>
+        <div class="text">
+          <div class="title">Foto's voor</div>
+          <div class="body">${escapeHtml(klantNaam)} · ${escapeHtml(typeLabel)}</div>
+          <div class="meta">${escapeHtml(wo.id || '')}${adres ? ' · ' + escapeHtml(adres) : ''}</div>
+        </div>
+      </div>`;
+  }
+
+  function renderPhotos() {
+    const grid = document.getElementById('photoGrid');
+    const count = state.photos.length;
+    const countEl = document.getElementById('photoCount');
+    countEl.textContent = `${count} / ${MAX_PHOTOS}`;
+    countEl.classList.toggle('full', count >= MAX_PHOTOS);
+
+    const zone = document.getElementById('uploadZone');
+    const title = document.getElementById('uploadTitle');
+    const sub = document.getElementById('uploadSub');
+    if (count >= MAX_PHOTOS) {
+      zone.classList.add('full');
+      zone.disabled = true;
+      title.textContent = 'Maximum bereikt';
+      sub.textContent = `Verwijder eerst een foto om een nieuwe toe te voegen.`;
+    } else {
+      zone.classList.remove('full');
+      zone.disabled = false;
+      title.textContent = 'Foto van de situatie toevoegen';
+      sub.textContent = count === 0
+        ? 'Tik om de camera te openen of een foto te kiezen uit je bibliotheek'
+        : `Nog ${MAX_PHOTOS - count} foto${MAX_PHOTOS - count === 1 ? '' : "'s"} toe te voegen`;
+    }
+
+    if (!count) {
+      grid.innerHTML = '';
+      return;
+    }
+
+    grid.innerHTML = state.photos.map((p, i) => `
+      <div class="photo-card" data-photo-idx="${i}">
+        <div class="photo-wrap">
+          <img src="${escapeHtml(p.src)}" alt="Foto ${i + 1}" onclick="openGallery(${i})">
+          <button type="button" class="photo-remove" onclick="removePhoto(${i})" aria-label="Foto ${i + 1} verwijderen">✕</button>
+          <span class="photo-num">${i + 1}/${state.photos.length}</span>
+        </div>
+        <textarea data-opmerking-idx="${i}" placeholder="Opmerking bij foto (optioneel)" rows="2">${escapeHtml(p.opmerking || '')}</textarea>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('[data-opmerking-idx]').forEach(ta => {
+      ta.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.opmerkingIdx);
+        if (state.photos[idx]) {
+          state.photos[idx].opmerking = e.target.value;
+          scheduleSave();
+        }
+      });
+    });
+  }
+
+  function removePhoto(idx) {
+    if (!state.photos[idx]) return;
+    state.photos.splice(idx, 1);
+    persistPhotos();
+    renderPhotos();
+    showToast('Foto verwijderd');
+  }
+
+  // ---------- Gallery ----------
+  function openGallery(idx) {
+    const photo = state.photos[idx];
+    if (!photo) return;
+    document.getElementById('galleryImage').src = photo.src;
+    document.getElementById('galleryModal').classList.add('open');
+  }
+  function closeGallery() {
+    document.getElementById('galleryModal').classList.remove('open');
+    document.getElementById('galleryImage').src = '';
+  }
+  function closeGalleryOutside(e) {
+    if (e.target === e.currentTarget) closeGallery();
+  }
+
+  // ---------- Navigation ----------
+  function goToOverview() {
+    persistPhotos();
+    setTimeout(() => {
+      const id = state.werkorderId;
+      const url = id ? `werkorder-overzicht.html?id=${encodeURIComponent(id)}` : 'werkorder-overzicht.html';
+      window.location.href = url;
+    }, 250);
+  }
+
+  function skipStep() {
+    persistPhotos();
+    const id = state.werkorderId;
+    const url = id ? `werkorder-overzicht.html?id=${encodeURIComponent(id)}` : 'werkorder-overzicht.html';
+    window.location.href = url;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  // ---------- Init ----------
+  function init() {
+    state.werkorderId = getActiveWerkorderId();
+    state.werkorder = loadWerkorderById(state.werkorderId);
+
+    if (state.werkorder && Array.isArray(state.werkorder.photos)) {
+      state.photos = state.werkorder.photos.map(p => ({
+        src: p.src || p,
+        opmerking: p.opmerking || '',
+        addedAt: p.addedAt || Date.now(),
+        fileName: p.fileName || null
+      }));
+    } else if (!state.werkorder) {
+      // Pull from draft buffer if no active werkorder
+      try {
+        const raw = localStorage.getItem('werkorder_draft_photos');
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) state.photos = arr;
+      } catch (e) {}
+    }
+
+    renderContextBanner();
+    renderPhotos();
+  }
+
+  init();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

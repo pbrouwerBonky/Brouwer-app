@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Offline · Brouwer WPI</title>
+<meta name="theme-color" content="#1a2744">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #f0f2f7;
+    color: #1a2744;
+    font-family: 'Outfit', sans-serif;
+  }
+  .offline-card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 34px 26px;
+    text-align: center;
+    box-shadow: 0 12px 34px rgba(26,39,68,0.10);
+  }
+  img {
+    max-width: 240px;
+    max-height: 76px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+</style>
+</head>
+<body>
+  <main class="offline-card">
+    <img src="brouwer-logo.png" alt="Brouwer WPI">
+    <h1>Je bent offline</h1>
+    <p>Je bent offline. De app werkt nog steeds met eerder geladen gegevens.</p>
+  </main>
+</body>
+</html>

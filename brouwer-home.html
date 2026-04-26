@@ -3,114 +3,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Brouwer WPI</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a2744">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Brouwer WPI">
-<link rel="apple-touch-icon" href="IMG_0035_2.JPG">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+  :root { --navy:#1a2744; --blue:#2a4b87; --blue-accent:#3d6fd1; --ink:#1a2744; --muted:#7a8fb5; --line:#e2e8f0; --surface:rgba(255,255,255,0.82); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Outfit',sans-serif; min-height:100vh; display:flex; flex-direction:column; color:var(--ink); background:radial-gradient(ellipse 90% 60% at 50% -10%, rgba(61,111,209,0.14), transparent 55%), radial-gradient(ellipse 70% 50% at 90% 40%, rgba(42,75,135,0.08), transparent 55%), linear-gradient(180deg,#eef2f9 0%,#e3e9f3 100%); background-attachment:fixed; }
+  .app-header { background:white; display:flex; align-items:center; justify-content:space-between; width:100%; min-height:72px; padding:8px 12px; position:sticky; top:0; z-index:50; border-bottom:1px solid rgba(26,39,68,0.08); box-shadow:0 2px 12px rgba(26,39,68,0.04); }
+  .logo-wrap { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:inline-flex; align-items:center; justify-content:center; width:min(54vw,240px); pointer-events:none; background:transparent; border:none; box-shadow:none; }
+  .logo-wrap::before { content:none; }
+  .logo-wrap img { width:100%; max-height:52px; object-fit:contain; display:block; mix-blend-mode:multiply; filter:none; background:transparent; border:none; box-shadow:none; }
+  .header-action { width:44px; height:44px; border:none; border-radius:12px; background:rgba(255,255,255,0.72); color:var(--navy); display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:inherit; font-size:24px; font-weight:700; position:relative; z-index:1; box-shadow:0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); transition:transform .15s, box-shadow .2s, background .2s; }
+  .header-action:hover { background:white; box-shadow:0 8px 24px -12px rgba(26,39,68,0.26); transform:translateY(-1px); }
+  .profile-btn { border-radius:50%; background:var(--navy); color:white; font-size:13px; letter-spacing:.6px; box-shadow:0 5px 16px rgba(26,39,68,0.22), inset 0 1px 0 rgba(255,255,255,0.16); }
 
-  header { background: white; display: flex; align-items: center; justify-content: center; padding: 18px 24px; border-bottom: 3px solid #1a2744; box-shadow: 0 2px 12px rgba(26,39,68,0.08); }
-  header img { height: 70px; object-fit: contain; }
+  #sync-balk { background:#1a2744; color:white; width:100%; padding:8px 16px; font-family:'Outfit',sans-serif; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; box-shadow:0 8px 24px rgba(26,39,68,0.12); }
+  .sync-status { display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; letter-spacing:.2px; }
+  .sync-dot { width:10px; height:10px; border-radius:50%; background:#ef4444; box-shadow:0 0 0 3px rgba(255,255,255,0.12); }
+  .sync-dot.online { background:#22c55e; }
+  .sync-user { font-size:12px; font-weight:500; opacity:.94; }
+  .sync-user.offline-user { color:#cbd5e1; }
+  .sync-actions { display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .sync-btn { border:none; border-radius:6px; background:white; color:#1a2744; font-family:'Outfit',sans-serif; font-size:12px; font-weight:700; padding:7px 10px; cursor:pointer; box-shadow:0 1px 0 rgba(255,255,255,0.3) inset; }
+  .sync-btn[hidden] { display:none; }
+  .sync-meta { font-size:11px; font-weight:300; opacity:.76; }
 
-  main { flex: 1; padding: 24px 20px; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; width: 100%; }
+  .menu-overlay { position:fixed; inset:0; background:rgba(15,26,48,0.44); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); z-index:100; opacity:0; pointer-events:none; transition:opacity .22s ease; }
+  .menu-overlay.open { opacity:1; pointer-events:auto; }
+  .side-menu { position:fixed; top:0; bottom:0; left:0; width:min(84vw,330px); background:white; z-index:101; transform:translateX(-105%); transition:transform .24s ease; box-shadow:18px 0 44px rgba(15,26,48,0.18); display:flex; flex-direction:column; padding:22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .side-menu.open { transform:translateX(0); }
+  .menu-profile { display:flex; align-items:center; gap:12px; padding:8px 4px 22px; border-bottom:1px solid #eef2f7; margin-bottom:12px; }
+  .menu-avatar { width:52px; height:52px; border-radius:50%; background:var(--navy); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; letter-spacing:.8px; box-shadow:0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size:15px; font-weight:700; color:var(--navy); }
+  .menu-role { font-size:12px; font-weight:300; color:var(--muted); margin-top:2px; }
+  .menu-list { display:flex; flex-direction:column; gap:6px; }
+  .menu-item { display:flex; align-items:center; gap:12px; padding:13px 12px; border:none; background:none; width:100%; border-radius:13px; text-decoration:none; color:var(--navy); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; transition:background .15s, transform .12s; }
+  .menu-item:hover { background:#f1f5f9; transform:translateX(2px); }
+  .menu-item span { width:22px; text-align:center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today.active { background: #2a3a5e; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
 
-  .greeting { font-size: 13px; color: #7a8fb5; font-weight: 300; padding: 0 4px 4px; }
+  .menu-bottom { margin-top:auto; padding-top:12px; border-top:1px solid #eef2f7; }
+  .backup-panel { margin-top:12px; padding:12px; border:1px solid #e2e8f0; border-radius:16px; background:#f8fafc; }
+  .backup-title { font-size:12px; font-weight:700; color:var(--navy); letter-spacing:.8px; text-transform:uppercase; margin-bottom:4px; }
+  .backup-sub { font-size:11px; color:#64748b; font-weight:300; line-height:1.35; margin-bottom:10px; }
+  .backup-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .backup-actions button { border:none; border-radius:11px; padding:11px 8px; font-family:'Outfit',sans-serif; font-size:12px; font-weight:700; cursor:pointer; }
+  .backup-export { background:var(--navy); color:white; }
+  .backup-import { background:white; color:var(--navy); border:1px solid #cbd5e1 !important; }
+  .settings-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 4px; padding:11px 12px; border:1px solid #e2e8f0; border-radius:14px; background:white; }
+  .settings-row .title { font-size:13px; font-weight:700; color:var(--navy); }
+  .settings-row .sub { font-size:11px; color:#64748b; margin-top:2px; font-weight:300; }
+  .switch { position:relative; width:46px; height:26px; flex-shrink:0; }
+  .switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; inset:0; cursor:pointer; background:#cbd5e1; border-radius:999px; transition:.2s; }
+  .slider::before { content:''; position:absolute; width:20px; height:20px; left:3px; top:3px; background:white; border-radius:50%; transition:.2s; box-shadow:0 2px 6px rgba(26,39,68,.18); }
+  .switch input:checked + .slider { background:var(--navy); }
+  .switch input:checked + .slider::before { transform:translateX(20px); }
 
-  .btn { display: flex; align-items: center; gap: 16px; background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 20px; cursor: pointer; transition: box-shadow 0.2s, transform 0.15s, border-color 0.2s; text-decoration: none; color: inherit; width: 100%; }
-  .btn:hover { box-shadow: 0 4px 20px rgba(26,39,68,0.1); border-color: #1a2744; transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); box-shadow: none; }
+  .global-search-wrap { background:rgba(255,255,255,0.82); border-bottom:1px solid rgba(26,39,68,0.06); padding:12px 16px; position:sticky; top:72px; z-index:45; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .global-search-inner { max-width:560px; margin:0 auto; position:relative; }
+  .global-search { position:relative; }
+  .global-search svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:#94a3b8; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+  .global-search input { width:100%; border:1px solid #e2e8f0; border-radius:16px; padding:13px 16px 13px 44px; font-family:'Outfit',sans-serif; font-size:14px; color:var(--navy); background:white; outline:none; box-shadow:0 2px 12px rgba(26,39,68,0.05); }
+  .global-search input:focus { border-color:var(--navy); }
+  .search-results { display:none; max-width:560px; margin:10px auto 0; background:white; border:1px solid #e2e8f0; border-radius:16px; padding:12px; box-shadow:0 10px 30px rgba(26,39,68,0.10); }
+  .search-results.show { display:block; }
+  .result-group { margin-bottom:12px; }
+  .result-group:last-child { margin-bottom:0; }
+  .result-heading { font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.8px; margin:2px 4px 8px; display:flex; align-items:center; gap:6px; }
+  .result-card { display:block; text-decoration:none; color:inherit; border:1px solid #eef2f7; border-radius:12px; padding:11px 12px; margin-bottom:7px; transition:background .15s, border-color .15s; }
+  .result-card:hover { background:#f8fafc; border-color:var(--navy); }
+  .result-title { font-size:13px; font-weight:700; color:var(--navy); }
+  .result-meta { font-size:11px; color:#64748b; margin-top:3px; line-height:1.35; }
+  .no-results { padding:14px; text-align:center; color:#94a3b8; font-size:13px; }
 
-  .btn-icon { width: 46px; height: 46px; border-radius: 12px; background: #1a2744; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .btn-icon svg { width: 22px; height: 22px; stroke: white; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  main { flex:1; padding:18px 20px 20px; display:flex; flex-direction:column; gap:14px; max-width:560px; margin:0 auto; width:100%; }
+  .date-nav { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; gap:10px; background:rgba(255,255,255,0.9); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.86); border-radius:20px; padding:10px; box-shadow:0 1px 0 rgba(255,255,255,0.95) inset, 0 8px 28px -18px rgba(26,39,68,0.32); }
+  .date-arrow { width:44px; height:44px; border:none; border-radius:14px; background:#f1f5f9; color:var(--navy); font-family:inherit; font-size:28px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .date-arrow:hover { background:#e2e8f0; }
+  .date-display { min-width:0; border:none; background:transparent; color:inherit; font-family:inherit; cursor:pointer; text-align:center; padding:4px 2px; border-radius:14px; }
+  .date-display:hover { background:rgba(241,245,249,0.75); }
+  .date-main { display:block; font-size:18px; font-weight:700; color:var(--navy); line-height:1.15; letter-spacing:-.3px; }
+  .date-sub { display:block; font-size:11px; font-weight:500; color:var(--muted); margin-top:3px; text-transform:lowercase; letter-spacing:.2px; }
 
-  .btn-text { flex: 1; text-align: left; }
-  .btn-title { font-size: 15px; font-weight: 600; color: #1a2744; line-height: 1.3; }
-  .btn-sub { font-size: 12px; color: #94a3b8; font-weight: 300; margin-top: 2px; }
-  .btn-arrow { color: #cbd5e1; font-size: 22px; flex-shrink: 0; }
+  .card { background:var(--surface); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.82); border-radius:16px; padding:18px; box-shadow:0 1px 0 rgba(255,255,255,0.9) inset, 0 2px 10px rgba(26,39,68,0.04); }
+  .section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .section-head h2 { font-size:17px; font-weight:700; letter-spacing:-.2px; }
+  .count-badge { min-width:24px; height:24px; border-radius:14px; background:var(--navy); color:white; display:inline-flex; align-items:center; justify-content:center; padding:0 8px; font-size:12px; font-weight:700; }
+  .orders-list { display:flex; flex-direction:column; gap:10px; }
+  .day-order { width:100%; border:1px solid #e2e8f0; background:white; border-radius:14px; padding:13px 14px 13px 16px; text-align:left; font-family:inherit; cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:10px; position:relative; transition:box-shadow .2s, transform .15s, border-color .2s; }
+  .day-order::before { content:''; position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:0 4px 4px 0; background:var(--navy); }
+  .day-order:hover { box-shadow:0 4px 20px rgba(26,39,68,0.08); border-color:var(--navy); transform:translateY(-1px); }
+  .order-client { font-size:14px; font-weight:700; color:var(--navy); }
+  .order-address { font-size:12px; color:#64748b; font-weight:300; margin-top:2px; line-height:1.35; }
+  .order-type { font-size:11px; font-weight:600; color:#2a4b87; background:#edf4ff; border-radius:20px; padding:4px 8px; justify-self:end; align-self:start; white-space:nowrap; }
+  .order-time { grid-column:1 / -1; font-size:11px; color:var(--muted); margin-top:2px; }
+  .empty-day { text-align:center; padding:30px 16px 26px; color:var(--muted); font-size:13px; font-weight:300; }
+  .empty-day strong { display:block; color:var(--navy); font-size:15px; font-weight:700; margin-bottom:4px; }
+  .quick-actions { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .action-card { min-height:84px; border-radius:16px; padding:14px; text-decoration:none; font-family:inherit; display:flex; flex-direction:column; justify-content:center; gap:4px; transition:transform .15s, box-shadow .2s; }
+  .action-card:hover { transform:translateY(-1px); }
+  .action-primary { background:var(--navy); color:white; box-shadow:0 8px 24px -12px rgba(26,39,68,0.35); }
+  .action-secondary { background:white; border:1px solid var(--navy); color:var(--navy); box-shadow:0 2px 10px rgba(26,39,68,0.04); }
+  .action-title { font-size:14px; font-weight:700; line-height:1.2; }
+  .action-sub { font-size:11px; font-weight:300; opacity:.78; }
+  .open-tasks-list { display:flex; flex-direction:column; gap:9px; }
+  .open-task-row { display:grid; grid-template-columns:1fr auto; gap:6px 14px; align-items:center; padding:13px 14px 13px 18px; background:white; border:1px solid #e2e8f0; border-radius:14px; position:relative; text-decoration:none; color:inherit; font-family:inherit; cursor:pointer; transition:box-shadow .2s, transform .15s, border-color .2s, background .2s; }
+  .open-task-row::before { content:''; position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:0 4px 4px 0; background:#cbd5e1; transition:background .2s; }
+  .open-task-row:hover { box-shadow:0 4px 20px rgba(26,39,68,0.08); border-color:var(--navy); transform:translateY(-1px); }
+  .open-task-row.in_uitvoering::before { background:#f59e0b; }
+  .open-task-row.today { background:linear-gradient(180deg,#f0f5ff 0%, white 65%); border-color:#c7d7f5; }
+  .open-task-row.today::before { background:var(--blue-accent); }
+  .open-task-row.today.in_uitvoering::before { background:#f59e0b; }
+  .open-task-row.overdue { background:linear-gradient(180deg,#fef2f2 0%, white 65%); border-color:#fecaca; }
+  .open-task-row.overdue::before { background:#ef4444; }
+  .task-client-line { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; }
+  .task-client { font-size:14px; font-weight:700; color:var(--navy); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+  .task-id-pill { font-size:10px; color:#64748b; font-weight:600; letter-spacing:.3px; background:#f1f5f9; border-radius:6px; padding:2px 7px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .task-today-tag { display:inline-flex; align-items:center; gap:3px; background:var(--navy); color:white; border-radius:99px; padding:2px 8px; font-size:9px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; }
+  .task-overdue-tag { display:inline-flex; align-items:center; gap:3px; background:#ef4444; color:white; border-radius:99px; padding:2px 8px; font-size:9px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; }
+  .task-name { font-size:12px; color:#64748b; font-weight:400; margin-top:3px; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .task-side { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0; }
+  .task-status-badge { font-size:10px; font-weight:700; padding:4px 9px; border-radius:99px; background:#f1f5f9; color:#64748b; white-space:nowrap; letter-spacing:.3px; }
+  .open-task-row.in_uitvoering .task-status-badge { background:#fff4e0; color:#d97706; }
+  .task-date-label { font-size:11px; font-weight:600; color:#64748b; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .task-date-label.today { color:var(--blue-accent); }
+  .task-date-label.overdue { color:#b91c1c; }
 
-  .btn-bug .btn-icon { background: #fef2f2; }
-  .btn-bug .btn-icon svg { stroke: #ef4444; }
-  .btn-bug .btn-title { color: #ef4444; }
-  .btn-bug { border-color: #fee2e2; }
-  .btn-bug:hover { border-color: #ef4444; box-shadow: 0 4px 20px rgba(239,68,68,0.08); }
+  .meetbon-list { display:flex; flex-direction:column; gap:10px; }
+  .meetbon-card { width:100%; border:1px solid #e2e8f0; background:white; border-radius:14px; padding:13px 14px; text-align:left; font-family:inherit; cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:8px 12px; transition:box-shadow .2s, transform .15s, border-color .2s; }
+  .meetbon-card:hover { box-shadow:0 4px 20px rgba(26,39,68,0.08); border-color:var(--navy); transform:translateY(-1px); }
+  .meetbon-title { font-size:14px; font-weight:700; color:var(--navy); }
+  .meetbon-meta { font-size:12px; color:#64748b; font-weight:300; }
+  .meetbon-date { font-size:11px; color:#94a3b8; white-space:nowrap; }
 
-  .badge { background: #1a2744; color: white; font-size: 9px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; border-radius: 20px; padding: 2px 8px; flex-shrink: 0; }
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(15,26,48,0.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); z-index:99; align-items:flex-end; justify-content:center; }
+  .modal-bg.open { display:flex; }
+  .modal { background:white; border-radius:24px 24px 0 0; padding:28px 24px 36px; width:100%; max-width:560px; animation:slideUp .25s ease; box-shadow:0 -20px 60px -10px rgba(26,39,68,0.2); position:relative; }
+  .modal::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, var(--blue-accent), transparent); border-radius:24px 24px 0 0; }
+  @keyframes slideUp { from { transform:translateY(40px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+  .modal h2 { font-size:18px; font-weight:700; color:var(--navy); margin-bottom:6px; letter-spacing:-.2px; }
+  .detail-line { font-size:13px; color:#64748b; line-height:1.55; margin-top:10px; }
+  .detail-label { display:block; color:var(--muted); font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.5px; margin-bottom:2px; }
+  .link-summary { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px; margin:14px 0; }
+  .link-summary .title { font-size:15px; font-weight:700; color:var(--navy); }
+  .link-summary .meta { font-size:12px; color:#64748b; margin-top:4px; line-height:1.4; }
+  .workorder-search { position:relative; margin:14px 0 10px; }
+  .workorder-search input { width:100%; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-family:inherit; font-size:14px; color:var(--navy); outline:none; }
+  .workorder-search input:focus { border-color:var(--navy); }
+  .workorder-choices { display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; padding-right:2px; }
+  .workorder-choice { width:100%; background:white; border:1px solid #e2e8f0; border-radius:12px; padding:12px; font-family:inherit; text-align:left; cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
+  .workorder-choice.selected { background:#f0f5ff; border-color:var(--navy); }
+  .choice-name { font-size:13px; font-weight:700; color:var(--navy); }
+  .choice-meta { font-size:11px; color:#64748b; margin-top:3px; }
+  .status-badge { border-radius:20px; padding:4px 8px; font-size:10px; font-weight:700; background:#edf4ff; color:#2a4b87; white-space:nowrap; }
+  .choice-check { display:none; color:var(--navy); font-weight:700; margin-left:6px; }
+  .workorder-choice.selected .choice-check { display:inline; }
+  .modal-btns { display:flex; gap:10px; margin-top:20px; }
+  .modal-btns button { flex:1; padding:14px; border-radius:12px; font-family:'Outfit',sans-serif; font-size:14px; font-weight:600; cursor:pointer; border:none; }
+  .btn-send { background:linear-gradient(135deg,var(--navy),var(--blue)); color:white; }
+  .btn-cancel { background:#f1f5f9; color:#64748b; }
+  footer { text-align:center; padding:20px 16px 24px; font-size:11px; color:#94a3b8; font-weight:300; letter-spacing:.3px; }
+  footer::before { content:''; display:block; width:30px; height:2px; margin:0 auto 12px; border-radius:2px; background:linear-gradient(90deg, transparent, var(--blue-accent), transparent); opacity:.5; }
+  #toast { display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,var(--navy),var(--blue)); color:white; border-radius:40px; padding:11px 22px; font-size:13px; font-weight:500; z-index:200; white-space:nowrap; box-shadow:0 10px 30px -6px rgba(26,39,68,0.35), inset 0 1px 0 rgba(255,255,255,0.12); }
 
-  footer { text-align: center; padding: 16px; font-size: 11px; color: #cbd5e1; font-weight: 300; }
 
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
-  .modal-bg.open { display: flex; }
-  .modal { background: white; border-radius: 20px 20px 0 0; padding: 28px 24px 36px; width: 100%; max-width: 560px; animation: slideUp 0.25s ease; }
-  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-  .modal h2 { font-size: 18px; font-weight: 600; color: #1a2744; margin-bottom: 6px; }
-  .modal p { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
-  .modal textarea { width: 100%; height: 120px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; font-family: 'Outfit', sans-serif; font-size: 14px; color: #1a2744; resize: none; outline: none; line-height: 1.6; }
-  .modal textarea:focus { border-color: #1a2744; }
-  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
-  .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
-  .btn-send { background: #1a2744; color: white; }
-  .btn-cancel { background: #f1f5f9; color: #64748b; }
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 
-  #toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; }
 </style>
 </head>
 <body>
 
-<header>
-  <img src="IMG_0035_2.JPG" alt="Brouwer WPI">
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile">
+    <div class="menu-avatar">PB</div>
+    <div><div class="menu-name">Patrick Brouwer</div><div class="menu-role">Beheerder</div></div>
+  </div>
+  <div class="menu-list">
+    <a class="menu-item menu-today active" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom">
+    <div class="backup-panel">
+      <div class="backup-title">Backup & Herstel</div>
+      <div class="backup-sub">Exporteer of herstel alle lokale appgegevens.</div>
+      <div class="backup-actions">
+        <button type="button" class="backup-export" onclick="exportBackup()">Export</button>
+        <button type="button" class="backup-import" onclick="document.getElementById('backupImport').click()">Import</button>
+      </div>
+      <input type="file" id="backupImport" accept="application/json,.json" style="display:none;" onchange="importBackup(event)">
+    </div>
+    <div class="settings-row">
+      <div>
+        <div class="title">Notificaties</div>
+        <div class="sub">Werkorders vandaag en morgen</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="notificationToggle" onchange="toggleNotifications(this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button>
+    <button class="menu-item" type="button" onclick="logout().then(() => showToast('Uitgelogd')).catch(() => showToast('Uitloggen mislukt'))"><span>🚪</span>Uitloggen</button>
+  </div>
+</nav>
+
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
 </header>
 
+<div id="sync-balk" aria-label="Cloud synchronisatie">
+  <div class="sync-status"><span class="sync-dot" id="syncOnlineDot"></span><span id="syncOnlineLabel">Offline</span></div>
+  <div class="sync-user offline-user" id="syncUserLabel">Niet ingelogd</div>
+  <div class="sync-actions">
+    <button type="button" class="sync-btn" id="syncLoginBtn">Inloggen</button>
+    <button type="button" class="sync-btn" id="syncUploadBtn" hidden>Sync</button>
+    <button type="button" class="sync-btn" id="syncRestoreBtn" hidden>Herstel</button>
+    <span class="sync-meta" id="syncLastLabel">Nog niet gesynchroniseerd</span>
+  </div>
+</div>
+
+<section class="global-search-wrap">
+  <div class="global-search-inner">
+    <div class="global-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="search" id="globalSearch" placeholder="Zoek werkorders, klanten of bonnetjes..." autocomplete="off" oninput="renderGlobalSearch()">
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</section>
+
 <main>
-  <div class="greeting" id="greeting"></div>
+  <section class="date-nav" aria-label="Datum navigator">
+    <button type="button" class="date-arrow" onclick="shiftDate(-1)" aria-label="Vorige dag">‹</button>
+    <button type="button" class="date-display" onclick="resetToToday()" ondblclick="resetToToday()" aria-label="Terug naar vandaag">
+      <span class="date-main" id="dateMain"></span>
+      <span class="date-sub" id="dateSub"></span>
+    </button>
+    <button type="button" class="date-arrow" onclick="shiftDate(1)" aria-label="Volgende dag">›</button>
+  </section>
 
-  <a class="btn" href="werkorder.html">
-    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></div>
-    <div class="btn-text"><div class="btn-title">Werkorder aanmaken</div><div class="btn-sub">Nieuwe opdracht starten</div></div>
-    <div class="btn-arrow">›</div>
-  </a>
+  <section class="card">
+    <div class="section-head"><h2>Vandaag</h2><span class="count-badge" id="orderCount">0</span></div>
+    <div class="orders-list" id="dayOrders"></div>
+  </section>
 
-  <button class="btn" onclick="go('meetbon')">
-    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-    <div class="btn-text"><div class="btn-title">Snelle meetbon</div><div class="btn-sub">Direct opmeten, later koppelen</div></div>
-    <div class="btn-arrow">›</div>
-  </button>
+  <section class="quick-actions" aria-label="Snelle acties">
+    <a class="action-card action-primary" href="werkorder.html"><span class="action-title">+ Nieuwe werkorder</span><span class="action-sub">Nieuwe opdracht starten</span></a>
+    <a class="action-card action-secondary" href="meetbon.html"><span class="action-title">📐 Snelle meetbon</span><span class="action-sub">Direct opmeten</span></a>
+  </section>
 
-  <button class="btn" onclick="go('catalogus')">
-    <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-    <div class="btn-text"><div class="btn-title">Catalogus</div><div class="btn-sub">Assortiment & leveranciers</div></div>
-    <div class="badge">API</div>
-    <div class="btn-arrow">›</div>
-  </button>
+  <section class="card">
+    <div class="section-head"><h2>Recente meetbonnen</h2><span class="count-badge" id="meetbonCount">0</span></div>
+    <div class="meetbon-list" id="recentMeetbonnen"></div>
+  </section>
 
-  <button class="btn" onclick="go('bonnetjes')">
-    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
-    <div class="btn-text"><div class="btn-title">Bonnetjes</div><div class="btn-sub">Scannen & koppelen aan werkorder</div></div>
-    <div class="btn-arrow">›</div>
-  </button>
-
-  <button class="btn btn-bug" onclick="openBug()">
-    <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 014 4v1H8V6a4 4 0 014-4z"/><path d="M8 7v2H4m16-2v2h-4M8 15H4m16 0h-4M12 7v14M9 21h6"/></svg></div>
-    <div class="btn-text"><div class="btn-title">Meld een bug of fout</div><div class="btn-sub">Rechtstreeks naar de beheerder</div></div>
-    <div class="btn-arrow">›</div>
-  </button>
+  <section class="card">
+    <div class="section-head"><h2>Openstaande taken</h2><span class="count-badge" id="openTasksCount">0</span></div>
+    <div class="open-tasks-list" id="openTasksList"></div>
+  </section>
 </main>
 
 <footer>Brouwer Woning/Projectinrichting · intern systeem</footer>
 
-<div class="modal-bg" id="bugModal" onclick="closeBugOutside(event)">
+<div class="modal-bg" id="detailModal" onclick="closeDetailOutside(event)">
   <div class="modal">
-    <h2>Bug melden</h2>
-    <p>Beschrijf het probleem zo duidelijk mogelijk.</p>
-    <textarea id="bugText" placeholder="Wat ging er mis? Op welke pagina?"></textarea>
+    <h2 id="detailTitle">Werkorder</h2>
+    <div class="detail-line"><span class="detail-label">Adres</span><span id="detailAddress"></span></div>
+    <div class="detail-line"><span class="detail-label">Werkzaamheden</span><span id="detailType"></span></div>
+    <div class="detail-line"><span class="detail-label">Tijdstip</span><span id="detailTime"></span></div>
+    <div class="detail-line"><span class="detail-label">Beschrijving</span><span id="detailDescription"></span></div>
+    <div class="modal-btns"><button class="btn-send" onclick="closeDetail()">Sluiten</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="meetbonLinkModal" onclick="closeMeetbonLinkOutside(event)">
+  <div class="modal">
+    <h2>Meetbon koppelen</h2>
+    <div class="link-summary">
+      <div class="title" id="linkMeetbonTitle">Meetbon</div>
+      <div class="meta" id="linkMeetbonMeta"></div>
+    </div>
+    <div class="workorder-search">
+      <input type="text" id="workorderSearch" placeholder="Zoek werkorder op naam of datum..." oninput="renderWorkorderChoices()">
+    </div>
+    <div class="workorder-choices" id="workorderChoices"></div>
     <div class="modal-btns">
-      <button class="btn-send" onclick="sendBug()">Versturen</button>
-      <button class="btn-cancel" onclick="closeBug()">Annuleren</button>
+      <button class="btn-send" onclick="koppelMeetbonAanWerkorder()">✓ Koppelen</button>
+      <button class="btn-cancel" onclick="closeMeetbonLink()">Annuleren</button>
     </div>
   </div>
 </div>
@@ -118,22 +338,473 @@
 <div id="toast"></div>
 
 <script>
-  const h = new Date().getHours();
-  const gr = h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
-  const d = new Date();
   const days = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
-  const months = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
-  document.getElementById('greeting').textContent = `${gr} · ${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+  const months = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  let selectedDate = startOfDay(new Date());
+  let selectedMeetbonId = null;
+  let selectedWerkorderId = null;
 
-  function go(m) { showToast(`"${m}" — nog in ontwikkeling`); }
-  function openBug() { document.getElementById('bugModal').classList.add('open'); }
-  function closeBug() { document.getElementById('bugModal').classList.remove('open'); document.getElementById('bugText').value = ''; }
-  function closeBugOutside(e) { if (e.target === e.currentTarget) closeBug(); }
-  function sendBug() {
-    const t = document.getElementById('bugText').value.trim();
-    if (!t) { showToast('Vul eerst een omschrijving in'); return; }
-    closeBug();
-    showToast('✓ Melding verstuurd');
+  renderSelectedDate();
+  renderDayPlanning();
+  renderRecentMeetbonnen();
+  renderOpenTasks();
+  initNotifications();
+
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+  function startOfDay(date) { const d = new Date(date); d.setHours(0,0,0,0); return d; }
+  function toISODate(date) { const d = new Date(date); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function dayDiff(date, base = new Date()) { return Math.round((startOfDay(date) - startOfDay(base)) / 86400000); }
+  function relativeDateLabel(diff) { if (diff === 0) return 'vandaag'; if (diff === -1) return 'gisteren'; if (diff === 1) return 'morgen'; return diff > 0 ? `+${diff} dagen` : `${Math.abs(diff)} dagen geleden`; }
+  function renderSelectedDate() {
+    document.getElementById('dateMain').textContent = `${days[selectedDate.getDay()]} ${selectedDate.getDate()} ${months[selectedDate.getMonth()]}`;
+    document.getElementById('dateSub').textContent = relativeDateLabel(dayDiff(selectedDate));
+  }
+  function shiftDate(daysToShift) {
+    selectedDate = startOfDay(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + daysToShift));
+    renderSelectedDate();
+    renderDayPlanning();
+  }
+  function resetToToday() {
+    selectedDate = startOfDay(new Date());
+    renderSelectedDate();
+    renderDayPlanning();
+  }
+  function loadWerkorders() {
+    try { const list = JSON.parse(localStorage.getItem('werkorders') || '[]'); return Array.isArray(list) ? list : []; } catch (e) { return []; }
+  }
+  function getClientName(order) { return order.filiaal || order.branch || order.branchName || order.klantNaam || order.klant || (order.client && (order.client.name || order.client.naam)) || 'Onbekende klant'; }
+  function getClientAddress(order) { return order.address || order.adres || (order.client && (order.client.address || order.client.adres)) || 'Geen adres ingevuld'; }
+  function getOrderDate(order) { return order.date || order.datum || order.plandatum || order.plannedDate || ''; }
+  function getOrderTime(order) { return order.time || order.tijd || order.startTime || order.starttijd || ''; }
+  function getOrderStatus(order) { return order.status || 'Concept'; }
+  function typeLabel(type) {
+    const map = { vloer:'Vloer', trap:'Trap', raamdecoratie:'Raamdecoratie', zonwering:'Zonwering' };
+    return map[type] || type || 'Werkorder';
+  }
+  function formatDate(value) {
+    const d = value ? new Date(value) : new Date();
+    if (Number.isNaN(d.getTime())) return value || '';
+    return d.toLocaleDateString('nl-NL', { day:'2-digit', month:'short', year:'numeric' });
+  }
+  function notificationEnabled() {
+    return localStorage.getItem('notifications_enabled') !== 'false';
+  }
+  function initNotifications() {
+    const toggle = document.getElementById('notificationToggle');
+    if (toggle) toggle.checked = notificationEnabled();
+    if (!notificationEnabled() || !('Notification' in window)) return;
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') checkUpcomingWorkorderNotifications();
+      });
+      return;
+    }
+    if (Notification.permission === 'granted') checkUpcomingWorkorderNotifications();
+  }
+  function toggleNotifications(enabled) {
+    localStorage.setItem('notifications_enabled', enabled ? 'true' : 'false');
+    if (!enabled) { showToast('Notificaties uitgeschakeld'); return; }
+    if (!('Notification' in window)) { showToast('Notificaties niet ondersteund'); return; }
+    Notification.requestPermission().then(permission => {
+      if (permission === 'granted') {
+        showToast('✓ Notificaties ingeschakeld');
+        checkUpcomingWorkorderNotifications();
+      } else {
+        localStorage.setItem('notifications_enabled', 'false');
+        document.getElementById('notificationToggle').checked = false;
+        showToast('Notificaties geweigerd');
+      }
+    });
+  }
+  function checkUpcomingWorkorderNotifications() {
+    const today = toISODate(new Date());
+    const tomorrow = toISODate(new Date(Date.now() + 86400000));
+    loadWerkorders()
+      .filter(order => [today, tomorrow].includes(getOrderDate(order)))
+      .forEach(order => {
+        const dayLabel = getOrderDate(order) === today ? 'vandaag' : 'morgen';
+        const key = `notified_${getOrderDate(order)}_${order.id || getClientName(order)}`;
+        if (localStorage.getItem(key)) return;
+        sendWorkorderNotification(order, dayLabel);
+        localStorage.setItem(key, '1');
+      });
+  }
+  function sendWorkorderNotification(order, dayLabel) {
+    const title = `📋 Werkorder ${dayLabel}: ${getClientName(order)} - ${typeLabel(order.type || order.vloertype)}`;
+    const options = {
+      body: getClientAddress(order),
+      icon: 'brouwer-logo.png',
+      badge: 'brouwer-logo.png',
+      tag: `werkorder-${getOrderDate(order)}-${order.id || getClientName(order)}`,
+      data: { url: order.id ? `werkorder.html?id=${order.id}` : 'brouwer-home.html' }
+    };
+    if (navigator.serviceWorker?.ready) {
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(title, options)).catch(() => new Notification(title, options));
+    } else {
+      new Notification(title, options);
+    }
+  }
+  function renderDayPlanning() {
+    const iso = toISODate(selectedDate);
+    const orders = loadWerkorders().filter(order => getOrderDate(order) === iso);
+    document.getElementById('orderCount').textContent = orders.length;
+    const wrap = document.getElementById('dayOrders');
+    if (!orders.length) {
+      wrap.innerHTML = '<div class="empty-day"><strong>Geen orders voor deze dag</strong><span>Gebruik de agenda of maak een nieuwe werkorder aan.</span></div>';
+      window._dayOrders = [];
+      return;
+    }
+    wrap.innerHTML = orders.map((order, index) => `
+      <button class="day-order" type="button" onclick="openDetail(${index})">
+        <div><div class="order-client">${getClientName(order)}</div><div class="order-address">${getClientAddress(order)}</div></div>
+        <div class="order-type">${typeLabel(order.type || order.vloertype)}</div>
+        <div class="order-time">${getOrderTime(order) || 'Geen tijdstip ingevuld'}</div>
+      </button>
+    `).join('');
+    window._dayOrders = orders;
+  }
+  function openDetail(index) {
+    const order = (window._dayOrders || [])[index];
+    if (!order) return;
+    document.getElementById('detailTitle').textContent = getClientName(order);
+    document.getElementById('detailAddress').textContent = getClientAddress(order);
+    document.getElementById('detailType').textContent = typeLabel(order.type || order.vloertype);
+    document.getElementById('detailTime').textContent = getOrderTime(order) || 'Geen tijdstip ingevuld';
+    document.getElementById('detailDescription').textContent = order.description || order.omschrijving || order.opmerkingen || 'Geen beschrijving ingevuld';
+    document.getElementById('detailModal').classList.add('open');
+  }
+  function closeDetail() { document.getElementById('detailModal').classList.remove('open'); }
+  function closeDetailOutside(e) { if (e.target === e.currentTarget) closeDetail(); }
+
+  function loadMeetbonnen() {
+    try { const list = JSON.parse(localStorage.getItem('meetbonnen') || '[]'); return Array.isArray(list) ? list : []; } catch (e) { return []; }
+  }
+  function loadKlanten() {
+    try { const list = JSON.parse(localStorage.getItem('klanten') || '[]'); return Array.isArray(list) ? list : []; } catch (e) { return []; }
+  }
+  function loadBonnetjes() {
+    try { const list = JSON.parse(localStorage.getItem('bonnetjes') || '[]'); return Array.isArray(list) ? list : []; } catch (e) { return []; }
+  }
+  function saveMeetbonnen(list) {
+    localStorage.setItem('meetbonnen', JSON.stringify(list));
+  }
+  function saveWerkorders(list) {
+    localStorage.setItem('werkorders', JSON.stringify(list));
+  }
+  function dimensionsText(m) {
+    const w = m.breedte_cm || m.breedte || m.w;
+    const h = m.hoogte_cm || m.hoogte || m.h;
+    return w && h ? `${w} × ${h} cm` : 'Geen afmetingen';
+  }
+  function renderRecentMeetbonnen() {
+    const list = loadMeetbonnen()
+      .filter(m => !(m.werkorderId || m.werkorder))
+      .sort((a,b) => new Date(b.datum || 0) - new Date(a.datum || 0))
+      .slice(0, 3);
+    document.getElementById('meetbonCount').textContent = list.length;
+    const wrap = document.getElementById('recentMeetbonnen');
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-day"><strong>Nog geen meetbonnen</strong><span>Maak een snelle meetbon aan om deze hier te zien.</span></div>';
+      window._recentMeetbonnen = [];
+      return;
+    }
+    wrap.innerHTML = list.map((m, i) => `
+      <button class="meetbon-card" type="button" onclick="openMeetbonDetail(${i})">
+        <div>
+          <div class="meetbon-title">${typeLabel(m.type)}${m.subtype ? ' · ' + m.subtype : ''}</div>
+          <div class="meetbon-meta">${dimensionsText(m)} · ${m.werkorderId || m.werkorder || 'Niet gekoppeld'}</div>
+        </div>
+        <div class="meetbon-date">${formatDate(m.datum)}</div>
+      </button>
+    `).join('');
+    window._recentMeetbonnen = list;
+  }
+  function loadAllWerkorderTasks() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('werkorder_tasks') || '{}');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (e) { return {}; }
+  }
+
+  function getTasksForOrder(order) {
+    if (!order) return [];
+    const map = loadAllWerkorderTasks();
+    if (order.id && Array.isArray(map[order.id]) && map[order.id].length) return map[order.id];
+    return Array.isArray(order.tasks) ? order.tasks : [];
+  }
+
+  function formatTaskDayLabel(iso) {
+    if (!iso) return 'Geen datum';
+    const d = new Date(iso + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return iso;
+    const diff = dayDiff(d);
+    if (diff === 0) return 'Vandaag';
+    if (diff === -1) return 'Gisteren';
+    if (diff === 1) return 'Morgen';
+    if (diff < -1 && diff >= -6) return `${Math.abs(diff)} dagen geleden`;
+    if (diff > 1 && diff <= 6) return `Over ${diff} dagen`;
+    return formatDate(iso);
+  }
+
+  function renderOpenTasks() {
+    const todayISO = toISODate(new Date());
+    const orders = loadWerkorders();
+    const open = [];
+
+    orders.forEach(order => {
+      const tasks = getTasksForOrder(order);
+      if (!tasks.length) return;
+      if (tasks.every(t => t.status === 'gereed')) return;
+      const orderISO = String(getOrderDate(order) || '').slice(0, 10);
+      tasks.forEach((task, idx) => {
+        if (task.status === 'gereed') return;
+        open.push({
+          order,
+          task,
+          idx,
+          orderISO,
+          isToday: !!orderISO && orderISO === todayISO,
+          isOverdue: !!orderISO && orderISO < todayISO
+        });
+      });
+    });
+
+    open.sort((a, b) => {
+      if (!a.orderISO && !b.orderISO) return 0;
+      if (!a.orderISO) return 1;
+      if (!b.orderISO) return -1;
+      return a.orderISO.localeCompare(b.orderISO);
+    });
+
+    document.getElementById('openTasksCount').textContent = open.length;
+    const wrap = document.getElementById('openTasksList');
+
+    if (!open.length) {
+      wrap.innerHTML = '<div class="empty-day"><strong>Geen openstaande taken</strong><span>Alle werkorders zijn afgerond — goed bezig!</span></div>';
+      return;
+    }
+
+    wrap.innerHTML = open.map(item => {
+      const status = item.task.status === 'in_uitvoering' ? 'in_uitvoering' : 'gepland';
+      const cls = [status, item.isToday ? 'today' : '', item.isOverdue ? 'overdue' : ''].filter(Boolean).join(' ');
+      const dateLabel = formatTaskDayLabel(item.orderISO);
+      const dateClass = item.isToday ? 'today' : (item.isOverdue ? 'overdue' : '');
+      const badgeLabel = status === 'in_uitvoering' ? 'In uitvoering' : 'Gepland';
+      const id = item.order.id || '';
+      const href = id ? `werkorder.html?id=${encodeURIComponent(id)}` : 'werkorder.html';
+      const tag = item.isToday
+        ? '<span class="task-today-tag">Vandaag</span>'
+        : (item.isOverdue ? '<span class="task-overdue-tag">⚠ Niet afgerond</span>' : '');
+      return `
+        <a class="open-task-row ${cls}" href="${href}">
+          <div>
+            <div class="task-client-line">
+              <span class="task-client">${escapeHtml(getClientName(item.order))}</span>
+              ${id ? `<span class="task-id-pill" title="${escapeHtml(id)}">${escapeHtml(id)}</span>` : ''}
+              ${tag}
+            </div>
+            <div class="task-name">${escapeHtml(item.task.label)}</div>
+          </div>
+          <div class="task-side">
+            <span class="task-status-badge">${badgeLabel}</span>
+            <span class="task-date-label ${dateClass}">${escapeHtml(dateLabel)}</span>
+          </div>
+        </a>
+      `;
+    }).join('');
+  }
+
+  function openMeetbonDetail(index) {
+    const m = (window._recentMeetbonnen || [])[index];
+    if (!m) return;
+    selectedMeetbonId = m.id;
+    selectedWerkorderId = null;
+    document.getElementById('linkMeetbonTitle').textContent = `${typeLabel(m.type)}${m.subtype ? ' · ' + m.subtype : ''}`;
+    document.getElementById('linkMeetbonMeta').innerHTML = `${dimensionsText(m)}<br>${formatDate(m.datum)}`;
+    document.getElementById('workorderSearch').value = '';
+    renderWorkorderChoices();
+    document.getElementById('meetbonLinkModal').classList.add('open');
+  }
+  function closeMeetbonLink() {
+    document.getElementById('meetbonLinkModal').classList.remove('open');
+    selectedMeetbonId = null;
+    selectedWerkorderId = null;
+  }
+  function closeMeetbonLinkOutside(e) { if (e.target === e.currentTarget) closeMeetbonLink(); }
+  function renderWorkorderChoices() {
+    const q = document.getElementById('workorderSearch').value.trim().toLowerCase();
+    let orders = loadWerkorders().slice().sort((a,b) => new Date(b.date || b.datum || b.createdAt || 0) - new Date(a.date || a.datum || a.createdAt || 0));
+    if (q) {
+      orders = orders.filter(o => [getClientName(o), getOrderDate(o), typeLabel(o.type || o.vloertype), getOrderStatus(o)]
+        .join(' ').toLowerCase().includes(q));
+    } else {
+      orders = orders.slice(0, 5);
+    }
+    const wrap = document.getElementById('workorderChoices');
+    if (!orders.length) {
+      wrap.innerHTML = '<div class="empty-day"><strong>Geen werkorders gevonden</strong><span>Probeer een andere zoekterm.</span></div>';
+      return;
+    }
+    wrap.innerHTML = orders.map(o => `
+      <button class="workorder-choice ${selectedWerkorderId === o.id ? 'selected' : ''}" type="button" onclick="selectWerkorderForMeetbon('${o.id}')">
+        <div>
+          <div class="choice-name">${getClientName(o)}</div>
+          <div class="choice-meta">${formatDate(getOrderDate(o))} · ${typeLabel(o.type || o.vloertype)}</div>
+        </div>
+        <div>
+          <span class="status-badge">${getOrderStatus(o)}</span>
+          <span class="choice-check">✓</span>
+        </div>
+      </button>
+    `).join('');
+  }
+  function selectWerkorderForMeetbon(id) {
+    selectedWerkorderId = id;
+    renderWorkorderChoices();
+  }
+  function koppelMeetbonAanWerkorder() {
+    if (!selectedMeetbonId) { showToast('Geen meetbon geselecteerd'); return; }
+    if (!selectedWerkorderId) { showToast('Kies eerst een werkorder'); return; }
+
+    const meetbonnen = loadMeetbonnen();
+    const meetbon = meetbonnen.find(m => m.id === selectedMeetbonId);
+    const werkorders = loadWerkorders();
+    const werkorder = werkorders.find(w => w.id === selectedWerkorderId);
+    if (!meetbon || !werkorder) { showToast('Koppelen mislukt'); return; }
+
+    meetbon.werkorderId = werkorder.id;
+    meetbon.werkorder = werkorder.id;
+    werkorder.meetbonnen = Array.isArray(werkorder.meetbonnen) ? werkorder.meetbonnen : [];
+    if (!werkorder.meetbonnen.includes(meetbon.id)) werkorder.meetbonnen.push(meetbon.id);
+    werkorder.updatedAt = new Date().toISOString();
+
+    saveMeetbonnen(meetbonnen);
+    saveWerkorders(werkorders);
+    const klantnaam = getClientName(werkorder);
+    closeMeetbonLink();
+    renderRecentMeetbonnen();
+    showToast(`✓ Meetbon gekoppeld aan ${klantnaam}`);
+  }
+
+  function matchesQuery(values, q) {
+    return values.filter(Boolean).join(' ').toLowerCase().includes(q);
+  }
+
+  function renderGlobalSearch() {
+    const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+    const box = document.getElementById('searchResults');
+    if (!q) {
+      box.classList.remove('show');
+      box.innerHTML = '';
+      return;
+    }
+
+    const werkorders = loadWerkorders()
+      .filter(w => matchesQuery([getClientName(w), getOrderDate(w), typeLabel(w.type || w.vloertype), w.status], q))
+      .slice(0, 5)
+      .map(w => ({
+        title: getClientName(w),
+        meta: `${formatDate(getOrderDate(w))} · ${typeLabel(w.type || w.vloertype)} · ${w.status || 'Concept'}`,
+        href: `werkorder.html?id=${encodeURIComponent(w.id || '')}`
+      }));
+
+    const klanten = loadKlanten()
+      .filter(k => matchesQuery([k.naam || k.name, k.adres || k.address, k.telefoon || k.phone], q))
+      .slice(0, 5)
+      .map(k => ({
+        title: k.naam || k.name || 'Onbekende klant',
+        meta: [k.adres || k.address, k.telefoon || k.phone].filter(Boolean).join(' · ') || 'Geen gegevens',
+        href: 'klanten.html'
+      }));
+
+    const bonnetjes = loadBonnetjes()
+      .filter(b => matchesQuery([b.opmerking, b.omschrijving, b.leverancier, b.categorie, b.bedrag], q))
+      .slice(0, 5)
+      .map(b => ({
+        title: b.leverancier || b.omschrijving || b.opmerking || 'Bonnetje',
+        meta: `${formatDate(b.datum)} · €${Number(b.bedrag || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+        href: 'bonnetjes.html'
+      }));
+
+    const groups = [
+      { icon: '📋', label: 'Werkorders', items: werkorders },
+      { icon: '👥', label: 'Klanten', items: klanten },
+      { icon: '🧾', label: 'Bonnetjes', items: bonnetjes }
+    ].filter(g => g.items.length);
+
+    box.innerHTML = groups.length ? groups.map(group => `
+      <div class="result-group">
+        <div class="result-heading"><span>${group.icon}</span>${group.label}</div>
+        ${group.items.map(item => `
+          <a class="result-card" href="${item.href}">
+            <div class="result-title">${escapeHtml(item.title)}</div>
+            <div class="result-meta">${escapeHtml(item.meta)}</div>
+          </a>
+        `).join('')}
+      </div>
+    `).join('') : '<div class="no-results">Geen resultaten gevonden</div>';
+    box.classList.add('show');
+  }
+
+  function escapeHtml(value) {
+    return String(value || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function backupDateStamp() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function exportBackup() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      data[key] = localStorage.getItem(key);
+    }
+    const backup = {
+      app: 'Brouwer WPI',
+      exportedAt: new Date().toISOString(),
+      version: 1,
+      data
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `brouwer-backup-${backupDateStamp()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('✓ Backup geëxporteerd');
+  }
+  function importBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Ongeldig backupbestand');
+        if (!confirm('Weet je zeker dat je alle lokale appgegevens wilt vervangen door deze backup?')) return;
+        localStorage.clear();
+        Object.entries(data).forEach(([key, value]) => {
+          localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+        });
+        renderDayPlanning();
+        renderRecentMeetbonnen();
+        renderOpenTasks();
+        closeMenu();
+        showToast('✓ Backup hersteld');
+      } catch (err) {
+        console.warn(err);
+        showToast('Import mislukt');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
   }
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -142,14 +813,95 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => el.style.display = 'none', 2500);
   }
+  function refreshLiveData() {
+    renderDayPlanning();
+    renderRecentMeetbonnen();
+    renderOpenTasks();
+  }
+  window.addEventListener('pageshow', refreshLiveData);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshLiveData(); });
+  window.addEventListener('storage', (e) => {
+    if (!e.key || ['werkorders', 'werkorder_tasks', 'meetbonnen'].includes(e.key)) refreshLiveData();
+  });
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('service-worker.js')
-        .then((reg) => console.log('[SW] registered:', reg.scope))
-        .catch((err) => console.warn('[SW] registration failed:', err));
+      navigator.serviceWorker.register('service-worker.js').then((reg) => console.log('[SW] registered:', reg.scope)).catch((err) => console.warn('[SW] registration failed:', err));
     });
   }
+</script>
+<script type="module">
+  import { login, logout, syncNaarCloud, herstelVanCloud, getSyncStatus } from './sync.js';
+
+  const syncOnlineDot = document.getElementById("syncOnlineDot");
+  const syncOnlineLabel = document.getElementById("syncOnlineLabel");
+  const syncUserLabel = document.getElementById("syncUserLabel");
+  const syncLoginBtn = document.getElementById("syncLoginBtn");
+  const syncUploadBtn = document.getElementById("syncUploadBtn");
+  const syncRestoreBtn = document.getElementById("syncRestoreBtn");
+  const syncLastLabel = document.getElementById("syncLastLabel");
+
+  function formatSyncTime(value) {
+    if (!value) return "Nog niet gesynchroniseerd";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Laatste sync: onbekend";
+    return `Laatste sync: ${date.toLocaleString("nl-NL", { dateStyle: "short", timeStyle: "short" })}`;
+  }
+
+  function updateSyncBalk() {
+    const isOnline = navigator.onLine;
+    const syncStatus = getSyncStatus();
+    const user = syncStatus.gebruiker;
+
+    syncOnlineDot.classList.toggle("online", isOnline);
+    syncOnlineLabel.textContent = isOnline ? "Online" : "Offline";
+    syncUserLabel.textContent = syncStatus.ingelogd ? (user.naam || user.email || "Ingelogd") : "Niet ingelogd";
+    syncUserLabel.classList.toggle("offline-user", !syncStatus.ingelogd);
+    syncLoginBtn.hidden = syncStatus.ingelogd;
+    syncUploadBtn.hidden = !syncStatus.ingelogd;
+    syncRestoreBtn.hidden = !syncStatus.ingelogd;
+    syncLastLabel.textContent = `${formatSyncTime(syncStatus.laatsteSync)}${syncStatus.heeftWijzigingen ? " · wijzigingen open" : ""}`;
+  }
+
+  syncLoginBtn.addEventListener("click", async () => {
+    try {
+      await login();
+    } catch (error) {
+      showToast("Inloggen mislukt");
+    }
+  });
+
+  syncUploadBtn.addEventListener("click", async () => {
+    try {
+      await syncNaarCloud();
+    } catch (error) {
+      showToast(error.message || "Sync mislukt");
+    }
+  });
+
+  syncRestoreBtn.addEventListener("click", async () => {
+    if (!confirm("Weet je zeker dat je lokale gegevens wilt herstellen vanuit de cloud?")) return;
+    try {
+      await herstelVanCloud();
+      refreshLiveData();
+    } catch (error) {
+      showToast(error.message || "Herstel mislukt");
+    }
+  });
+
+  window.login = login;
+  window.logout = logout;
+  window.syncNaarCloud = syncNaarCloud;
+  window.herstelVanCloud = herstelVanCloud;
+  window.getSyncStatus = getSyncStatus;
+  window.updateSyncBalk = updateSyncBalk;
+
+  window.addEventListener("online", updateSyncBalk);
+  window.addEventListener("offline", updateSyncBalk);
+  window.addEventListener("storage", updateSyncBalk);
+  window.addEventListener("brouwer:sync-status", updateSyncBalk);
+
+  updateSyncBalk();
 </script>
 </body>
 </html>

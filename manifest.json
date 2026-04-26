@@ -17,5 +17,49 @@
       "purpose": "any"
     }
   ],
+  "shortcuts": [
+    {
+      "name": "Nieuwe werkorder",
+      "short_name": "Werkorder",
+      "description": "Maak direct een nieuwe werkorder aan",
+      "url": "./werkorder.html?nieuw=true",
+      "icons": [
+        {
+          "src": "shortcut-werkorder.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Meetbon",
+      "short_name": "Meetbon",
+      "description": "Open direct de snelle meetbon",
+      "url": "./meetbon.html",
+      "icons": [
+        {
+          "src": "shortcut-meetbon.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Klanten",
+      "short_name": "Klanten",
+      "description": "Open het klantenbestand",
+      "url": "./klanten.html",
+      "icons": [
+        {
+          "src": "shortcut-klanten.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    }
+  ],
   "categories": ["business", "productivity"]
 }

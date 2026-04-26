@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Bonnetjes · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+
+  header { background: white; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 3px solid #1a2744; box-shadow: 0 2px 12px rgba(26,39,68,0.08); position: sticky; top: 0; z-index: 50; }
+  .back { width: 40px; height: 40px; border-radius: 10px; background: #f1f5f9; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1a2744; font-size: 22px; text-decoration: none; line-height: 1; flex-shrink: 0; }
+  .back:hover { background: #e2e8f0; }
+  .header-title { flex: 1; text-align: center; font-size: 15px; font-weight: 600; }
+  .header-title small { display: block; font-size: 11px; font-weight: 300; color: #94a3b8; margin-top: 2px; }
+  .header-spacer { width: 40px; flex-shrink: 0; }
+
+  main { flex: 1; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 18px 20px; }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .card-num { width: 28px; height: 28px; border-radius: 8px; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .card-head h2 { font-size: 15px; font-weight: 600; }
+  .card-head .sub { font-size: 11px; color: #94a3b8; font-weight: 300; }
+
+  .new-receipt { width: 100%; padding: 16px; background: #1a2744; color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s, box-shadow 0.2s; box-shadow: 0 4px 14px rgba(26,39,68,0.18); }
+  .new-receipt:hover { background: #0f1a30; box-shadow: 0 6px 20px rgba(26,39,68,0.22); }
+  .new-receipt:active { transform: scale(0.99); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 10px; min-width: 0; }
+  .stat .value { font-size: 18px; font-weight: 600; color: #1a2744; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat .label { font-size: 10px; color: #64748b; font-weight: 400; line-height: 1.25; margin-top: 6px; }
+
+  label { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-bottom: 6px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  input[type="text"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;
+    font-family: 'Outfit', sans-serif; font-size: 14px; color: #1a2744; background: white;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #1a2744; }
+  textarea { resize: vertical; min-height: 86px; line-height: 1.5; }
+  input::placeholder, textarea::placeholder { color: #cbd5e1; font-weight: 300; }
+  select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; cursor: pointer; }
+
+  .pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .filter-pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .pill { padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; font-family: inherit; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .filter-pills .pill { flex-shrink: 0; border-radius: 20px; padding: 9px 14px; }
+  .pill:hover { border-color: #1a2744; }
+  .pill.active { background: #1a2744; color: white; border-color: #1a2744; }
+
+  .photo-btn { width: 100%; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: white; font-family: inherit; font-size: 14px; font-weight: 500; color: #1a2744; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; }
+  .photo-btn:hover { border-color: #1a2744; background: #f8fafc; }
+  .photo-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .photo-preview { display: none; margin-top: 10px; position: relative; border-radius: 12px; overflow: hidden; background: #f8fafc; }
+  .photo-preview.show { display: block; }
+  .photo-preview img { display: block; width: 100%; max-height: 250px; object-fit: cover; }
+  .photo-remove { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(15,26,48,0.7); color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+
+  .receipts { display: flex; flex-direction: column; gap: 10px; }
+  .receipt-card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; transition: box-shadow 0.2s, border-color 0.2s; }
+  .receipt-card:hover { box-shadow: 0 4px 20px rgba(26,39,68,0.08); border-color: #cbd5e1; }
+  .thumb { width: 58px; height: 58px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; color: #94a3b8; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .receipt-body { flex: 1; min-width: 0; }
+  .receipt-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .receipt-date { font-size: 11px; color: #94a3b8; font-weight: 300; margin-top: 2px; }
+  .receipt-link { font-size: 11px; color: #64748b; font-weight: 300; margin-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .receipt-link.muted { color: #cbd5e1; }
+  .receipt-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+  .amount { font-size: 15px; font-weight: 600; color: #1a2744; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-flex; align-items: center; border-radius: 20px; padding: 4px 9px; font-size: 10px; font-weight: 600; white-space: nowrap; background: #f1f5f9; color: #1a2744; }
+
+  .empty { text-align: center; padding: 34px 16px 22px; color: #94a3b8; font-size: 13px; font-weight: 300; }
+  .empty-illu { width: 86px; height: 86px; border-radius: 26px; margin: 0 auto 14px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; color: #1a2744; }
+  .empty-illu svg { width: 42px; height: 42px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .empty strong { display: block; font-size: 14px; color: #1a2744; font-weight: 600; margin-bottom: 4px; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 560px; animation: slideUp 0.25s ease; max-height: 88vh; overflow-y: auto; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .modal .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; font-weight: 300; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-primary { background: #1a2744; color: white; }
+  .btn-secondary { background: #f1f5f9; color: #64748b; }
+
+  #toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 4px 20px rgba(26,39,68,0.2); }
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s ease; box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today.active { background: #2a3a5e; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; filter: none; background: transparent; border: none; box-shadow: none; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  .page-subtitle { display: none; }
+
+
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile"><div class="menu-avatar">PB</div><div><div class="menu-name">Patrick Brouwer</div><div class="menu-role">Beheerder</div></div></div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom"><button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button><button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button></div>
+</nav>
+<header class="app-header"><button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button><div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">BONNETJES</span></div><button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button></header>
+
+<main>
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">1</div>
+      <div>
+        <h2>Nieuw bonnetje</h2>
+        <div class="sub">Foto, bedrag en koppeling vastleggen</div>
+      </div>
+    </div>
+    <button type="button" class="new-receipt" onclick="openReceiptModal()">+ Bonnetje toevoegen</button>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">2</div>
+      <div>
+        <h2>Overzicht</h2>
+        <div class="sub">Totaalbedragen uit opgeslagen bonnetjes</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="value" id="statYear">€0,00</div>
+        <div class="label">Totaal dit jaar</div>
+      </div>
+      <div class="stat">
+        <div class="value" id="statMonth">€0,00</div>
+        <div class="label">Totaal deze maand</div>
+      </div>
+      <div class="stat">
+        <div class="value" id="statUnlinked">0</div>
+        <div class="label">Niet gekoppeld</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-num">3</div>
+      <div>
+        <h2>Lijst</h2>
+        <div class="sub" id="listSub">Alle bonnetjes</div>
+      </div>
+    </div>
+    <div class="filter-pills" id="filters">
+      <button type="button" class="pill active" data-filter="Alles">Alles</button>
+      <button type="button" class="pill" data-filter="Materiaal">Materiaal</button>
+      <button type="button" class="pill" data-filter="Transport">Transport</button>
+      <button type="button" class="pill" data-filter="Gereedschap">Gereedschap</button>
+      <button type="button" class="pill" data-filter="Overig">Overig</button>
+    </div>
+    <div class="receipts" id="receiptList"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="receiptModal" onclick="closeReceiptOutside(event)">
+  <div class="modal">
+    <h2>Bonnetje toevoegen</h2>
+    <div class="modal-sub">Maak een foto of upload een bestand</div>
+
+    <div class="field">
+      <label>Foto</label>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" onchange="onPhotoChosen(event)">
+      <button type="button" class="photo-btn" onclick="document.getElementById('photoInput').click()">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span id="photoBtnLabel">Foto maken / uploaden</span>
+      </button>
+      <div class="photo-preview" id="photoPreview">
+        <img id="photoImg" alt="Bonnetje">
+        <button type="button" class="photo-remove" onclick="removePhoto()" aria-label="Verwijderen">×</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="supplier">Winkel / leverancier</label>
+      <input type="text" id="supplier" placeholder="Bijv. Bouwmaat, Gamma, leverancier…">
+    </div>
+
+    <div class="field">
+      <label for="amount">Bedrag (€)</label>
+      <input type="number" id="amount" inputmode="decimal" min="0" step="0.01" placeholder="0,00">
+    </div>
+
+    <div class="field">
+      <label>Categorie</label>
+      <div class="pills" id="categoryPills">
+        <button type="button" class="pill" data-category="Materiaal">Materiaal</button>
+        <button type="button" class="pill" data-category="Transport">Transport</button>
+        <button type="button" class="pill" data-category="Gereedschap">Gereedschap</button>
+        <button type="button" class="pill" data-category="Overig">Overig</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="werkorderSel">Koppelen aan werkorder</label>
+      <select id="werkorderSel">
+        <option value="">Geen koppeling</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="receiptDate">Datum</label>
+      <input type="date" id="receiptDate">
+    </div>
+
+    <div class="field">
+      <label for="note">Opmerking</label>
+      <textarea id="note" placeholder="Optioneel, bijv. project, reden of details…"></textarea>
+    </div>
+
+    <div class="modal-btns">
+      <button type="button" class="btn-secondary" onclick="closeReceiptModal()">Annuleren</button>
+      <button type="button" class="btn-primary" onclick="saveReceipt()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  const CATEGORIES = ['Materiaal', 'Transport', 'Gereedschap', 'Overig'];
+  let selectedCategory = '';
+  let activeFilter = 'Alles';
+  let photoData = null;
+
+  function todayISO() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+
+  function loadReceipts() {
+    try {
+      const list = JSON.parse(localStorage.getItem('bonnetjes') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveReceipts(list) {
+    localStorage.setItem('bonnetjes', JSON.stringify(list));
+  }
+
+  function loadWerkorders() {
+    try {
+      const list = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function workorderLabel(order) {
+    const customer = order.filiaal || order.branch || order.branchName || order.klantNaam || order.klant || (order.client && (order.client.name || order.client.naam)) || 'Werkorder';
+    const date = order.date || order.datum || '';
+    return `${order.id || 'werkorder'} · ${customer}${date ? ' · ' + formatDate(date) : ''}`;
+  }
+
+  function fillWerkorders() {
+    const sel = document.getElementById('werkorderSel');
+    sel.innerHTML = '<option value="">Geen koppeling</option>';
+    loadWerkorders().forEach(order => {
+      const opt = document.createElement('option');
+      opt.value = order.id || '';
+      opt.textContent = workorderLabel(order);
+      sel.appendChild(opt);
+    });
+  }
+
+  function formatEuro(value) {
+    const n = Number(value) || 0;
+    return '€' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatDate(value) {
+    if (!value) return 'Geen datum';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function renderStats(receipts) {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const totalYear = receipts
+      .filter(r => new Date(r.datum || r.date).getFullYear() === year)
+      .reduce((sum, r) => sum + (Number(r.bedrag) || 0), 0);
+    const totalMonth = receipts
+      .filter(r => {
+        const d = new Date(r.datum || r.date);
+        return d.getFullYear() === year && d.getMonth() === month;
+      })
+      .reduce((sum, r) => sum + (Number(r.bedrag) || 0), 0);
+    const unlinked = receipts.filter(r => !r.werkorderId).length;
+    document.getElementById('statYear').textContent = formatEuro(totalYear);
+    document.getElementById('statMonth').textContent = formatEuro(totalMonth);
+    document.getElementById('statUnlinked').textContent = unlinked;
+  }
+
+  function render() {
+    const receipts = loadReceipts().sort((a, b) => new Date(b.datum || 0) - new Date(a.datum || 0));
+    renderStats(receipts);
+    const filtered = activeFilter === 'Alles' ? receipts : receipts.filter(r => r.categorie === activeFilter);
+    document.getElementById('listSub').textContent = filtered.length === 1 ? '1 bonnetje' : `${filtered.length} bonnetjes`;
+    const list = document.getElementById('receiptList');
+    if (!filtered.length) {
+      list.innerHTML = `
+        <div class="empty">
+          <div class="empty-illu">
+            <svg viewBox="0 0 24 24"><path d="M7 3h10l2 3v15l-3-2-3 2-3-2-3 2V6z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="14" y2="13"/></svg>
+          </div>
+          <strong>Nog geen bonnetjes</strong>
+          Voeg een bonnetje toe om inkoop en onkosten bij te houden.
+        </div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(r => `
+      <article class="receipt-card">
+        <div class="thumb">
+          ${r.foto ? `<img src="${r.foto}" alt="Bonnetje">` : '<svg viewBox="0 0 24 24"><path d="M7 3h10l2 3v15l-3-2-3 2-3-2-3 2V6z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="14" y2="13"/></svg>'}
+        </div>
+        <div class="receipt-body">
+          <div class="receipt-name">${r.leverancier || 'Onbekende leverancier'}</div>
+          <div class="receipt-date">${formatDate(r.datum)}</div>
+          <div class="receipt-link ${r.werkorderId ? '' : 'muted'}">${r.werkorderLabel || 'Niet gekoppeld'}</div>
+        </div>
+        <div class="receipt-side">
+          <div class="amount">${formatEuro(r.bedrag)}</div>
+          <span class="badge">${r.categorie || 'Overig'}</span>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function openReceiptModal() {
+    fillWerkorders();
+    document.getElementById('receiptDate').value = todayISO();
+    document.getElementById('receiptModal').classList.add('open');
+    setTimeout(() => document.getElementById('supplier').focus(), 50);
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receiptModal').classList.remove('open');
+    document.getElementById('supplier').value = '';
+    document.getElementById('amount').value = '';
+    document.getElementById('note').value = '';
+    document.getElementById('werkorderSel').value = '';
+    selectedCategory = '';
+    document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.remove('active'));
+    removePhoto();
+  }
+
+  function closeReceiptOutside(e) {
+    if (e.target === e.currentTarget) closeReceiptModal();
+  }
+
+  function onPhotoChosen(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      photoData = ev.target.result;
+      document.getElementById('photoImg').src = photoData;
+      document.getElementById('photoPreview').classList.add('show');
+      document.getElementById('photoBtnLabel').textContent = 'Andere foto kiezen';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePhoto() {
+    photoData = null;
+    document.getElementById('photoInput').value = '';
+    document.getElementById('photoPreview').classList.remove('show');
+    document.getElementById('photoImg').src = '';
+    document.getElementById('photoBtnLabel').textContent = 'Foto maken / uploaden';
+  }
+
+  document.querySelectorAll('#categoryPills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedCategory = btn.dataset.category;
+      document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.toggle('active', p === btn));
+    });
+  });
+
+  document.querySelectorAll('#filters .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('#filters .pill').forEach(p => p.classList.toggle('active', p === btn));
+      render();
+    });
+  });
+
+  function saveReceipt() {
+    const supplier = document.getElementById('supplier').value.trim();
+    const amountRaw = document.getElementById('amount').value.replace(',', '.');
+    const amount = parseFloat(amountRaw) || 0;
+    const date = document.getElementById('receiptDate').value || todayISO();
+    const werkorderSel = document.getElementById('werkorderSel');
+    const werkorderId = werkorderSel.value || null;
+    const werkorderLabelText = werkorderId ? werkorderSel.options[werkorderSel.selectedIndex].textContent : null;
+
+    if (!supplier) { showToast('Vul winkel of leverancier in'); return; }
+    if (!amount) { showToast('Vul een bedrag in'); return; }
+    if (!selectedCategory) { showToast('Kies een categorie'); return; }
+
+    const receipt = {
+      id: 'bon_' + Date.now(),
+      createdAt: new Date().toISOString(),
+      foto: photoData,
+      leverancier: supplier,
+      bedrag: amount,
+      categorie: selectedCategory,
+      werkorderId,
+      werkorderLabel: werkorderLabelText,
+      datum: date,
+      opmerking: document.getElementById('note').value.trim() || null
+    };
+
+    try {
+      const all = loadReceipts();
+      all.push(receipt);
+      saveReceipts(all);
+    } catch (e) {
+      showToast('Fout bij opslaan');
+      return;
+    }
+
+    closeReceiptModal();
+    render();
+    showToast('✓ Bonnetje opgeslagen');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Catalogus · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="IMG_0035_2.JPG">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+
+  header { background: white; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 3px solid #1a2744; box-shadow: 0 2px 12px rgba(26,39,68,0.08); position: sticky; top: 0; z-index: 50; }
+  .back { width: 40px; height: 40px; border-radius: 10px; background: #f1f5f9; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1a2744; font-size: 22px; text-decoration: none; line-height: 1; flex-shrink: 0; }
+  .back:hover { background: #e2e8f0; }
+  .header-title { flex: 1; text-align: center; font-size: 15px; font-weight: 600; }
+  .header-title small { display: block; font-size: 11px; font-weight: 300; color: #94a3b8; margin-top: 2px; }
+  .header-spacer { width: 40px; flex-shrink: 0; }
+
+  .toolbar { background: white; padding: 12px 16px 14px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 73px; z-index: 40; max-width: 100%; }
+  .toolbar-inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+
+  .search { position: relative; }
+  .search input { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px 14px 11px 40px; font-family: 'Outfit', sans-serif; font-size: 14px; color: #1a2744; background: #f8fafc; outline: none; transition: border-color 0.15s, background 0.15s; }
+  .search input:focus { border-color: #1a2744; background: white; }
+  .search input::placeholder { color: #cbd5e1; font-weight: 300; }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; stroke: #94a3b8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 18px; border-radius: 50%; display: none; align-items: center; justify-content: center; }
+  .search-clear.show { display: flex; }
+  .search-clear:hover { background: #f1f5f9; color: #1a2744; }
+
+  .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; margin: 0 -16px; padding: 2px 16px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 9px 16px; border: 1px solid #e2e8f0; border-radius: 20px; background: white; font-family: inherit; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.15s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .tab:hover { border-color: #1a2744; color: #1a2744; }
+  .tab.active { background: #1a2744; color: white; border-color: #1a2744; }
+  .tab .count { font-size: 10px; font-weight: 600; background: rgba(255,255,255,0.18); padding: 1px 6px; border-radius: 10px; }
+  .tab:not(.active) .count { background: #f1f5f9; color: #94a3b8; }
+
+  main { flex: 1; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .empty { text-align: center; padding: 48px 20px; color: #94a3b8; font-size: 13px; font-weight: 300; }
+  .empty strong { display: block; font-size: 14px; font-weight: 500; color: #64748b; margin-bottom: 4px; }
+
+  .product { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; display: flex; gap: 14px; transition: box-shadow 0.2s, border-color 0.2s; }
+  .product:hover { box-shadow: 0 4px 20px rgba(26,39,68,0.08); border-color: #cbd5e1; }
+
+  .product-photo { width: 92px; height: 92px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; background: linear-gradient(135deg, #e8edf5 0%, #d4dbe8 100%); }
+  .product-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .product-photo svg { width: 34px; height: 34px; stroke: #94a3b8; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+  .product-photo.vloeren { background: linear-gradient(135deg, #c9a876 0%, #8b6f47 100%); }
+  .product-photo.trappen { background: linear-gradient(135deg, #a8906a 0%, #6b563a 100%); }
+  .product-photo.raamdecoratie { background: linear-gradient(135deg, #d8dde6 0%, #a7b1c2 100%); }
+  .product-photo.gordijnen { background: linear-gradient(135deg, #b9a89e 0%, #8c7666 100%); }
+  .product-photo.horren { background: linear-gradient(135deg, #b3bec5 0%, #6f7d88 100%); }
+  .product-photo.zonwering { background: linear-gradient(135deg, #e8c9a0 0%, #c89c6f 100%); }
+  .product-photo.ondervloeren { background: linear-gradient(135deg, #d4c8b3 0%, #998c75 100%); }
+  .product-photo.plinten { background: linear-gradient(135deg, #d8d1c4 0%, #a89c87 100%); }
+  .product-photo.profielen { background: linear-gradient(135deg, #c2c5c8 0%, #7a8089 100%); }
+  .product-photo.has-bg svg { stroke: rgba(255,255,255,0.85); opacity: 1; }
+
+  .product-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .product-brand { font-size: 11px; font-weight: 600; color: #1a2744; letter-spacing: 0.5px; text-transform: uppercase; }
+  .product-name { font-size: 14px; font-weight: 500; line-height: 1.3; margin-top: 1px; word-break: break-word; }
+  .product-sku { font-size: 11px; color: #94a3b8; font-weight: 300; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+  .colors { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+  .color-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(26,39,68,0.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3); cursor: default; }
+  .color-more { font-size: 10px; color: #94a3b8; align-self: center; margin-left: 2px; font-weight: 300; }
+
+  .product-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eef2f7; }
+  .price { font-size: 15px; font-weight: 600; color: #1a2744; font-variant-numeric: tabular-nums; }
+  .price small { font-size: 11px; color: #94a3b8; font-weight: 400; margin-left: 2px; }
+
+  .product-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .meta-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; background: #f1f5f9; color: #64748b; font-size: 10px; font-weight: 600; letter-spacing: 0.2px; }
+  .meta-tag.success { background: #d1fae5; color: #047857; }
+  .meta-tag.warn { background: #fef3c7; color: #92400e; }
+  .meta-tag.info { background: #edf4ff; color: #2a4b87; }
+  .meta-tag.dim { background: #f1f5f9; color: #94a3b8; }
+
+  .qty-stepper { display: inline-flex; align-items: center; border: 1px solid #e2e8f0; border-radius: 99px; background: white; overflow: hidden; height: 30px; }
+  .qty-btn { width: 28px; height: 28px; border: none; background: transparent; color: #1a2744; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+  .qty-btn:hover { background: #f1f5f9; }
+  .qty-btn:active { transform: scale(0.92); }
+  .qty-input { width: 36px; border: none; outline: none; text-align: center; font-family: inherit; font-size: 13px; font-weight: 700; color: #1a2744; background: transparent; padding: 0; -moz-appearance: textfield; }
+  .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .add-btn { border: none; background: #f1f5f9; color: #64748b; font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s, transform 0.1s; white-space: nowrap; height: 30px; }
+  .add-btn:hover { background: #e2e8f0; color: #1a2744; }
+  .add-btn.selected { background: #1a2744; color: white; }
+  .add-btn:active { transform: scale(0.96); }
+  .add-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .product-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .product-foot.expanded { flex-direction: column; align-items: stretch; gap: 10px; }
+  .product-foot.expanded .price { align-self: flex-start; }
+  .product-foot.expanded .product-actions { justify-content: space-between; width: 100%; }
+
+  .filter-banner { display: none; max-width: 560px; margin: 14px auto 0; width: calc(100% - 32px); background: #edf4ff; color: #1a2744; border: 1px solid #c7d7f5; border-radius: 14px; padding: 11px 14px; font-size: 13px; font-weight: 600; gap: 8px; align-items: center; }
+  .filter-banner.show { display: flex; }
+  .filter-banner svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .filter-banner .clear { margin-left: auto; background: transparent; border: none; color: #2a4b87; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+  .extra-section { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .extra-section .extra-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .extra-section .extra-head h3 { font-size: 16px; font-weight: 700; color: #1a2744; letter-spacing: -0.2px; }
+  .extra-section .extra-head .extra-count { font-size: 11px; font-weight: 700; color: #94a3b8; background: #f1f5f9; border-radius: 99px; padding: 4px 10px; }
+  .extra-section .extra-sub { font-size: 12px; color: #94a3b8; font-weight: 300; margin-top: -4px; }
+  .extra-section .search { margin-bottom: 4px; }
+  .extra-section .search input { padding: 10px 14px 10px 40px; }
+  .extra-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .cart-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 80; box-shadow: 0 -6px 22px rgba(15,26,48,0.08); }
+  .cart-bar.show { display: block; }
+  .cart-bar-inner { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .cart-summary { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; background: none; border: none; font-family: inherit; padding: 4px; text-align: left; }
+  .cart-summary:active { transform: scale(0.98); }
+  .cart-icon { position: relative; width: 44px; height: 44px; border-radius: 12px; background: #1a2744; color: white; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cart-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .cart-icon .cart-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; border-radius: 50%; background: #E1251B; color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; border: 2px solid white; padding: 0 5px; }
+  .cart-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cart-text .count { font-size: 14px; font-weight: 700; color: #1a2744; line-height: 1.2; }
+  .cart-text .total { font-size: 11px; color: #64748b; font-weight: 400; line-height: 1.2; }
+  .cart-next { background: #1a2744; color: white; border: none; border-radius: 12px; padding: 14px 18px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; transition: background 0.15s, transform 0.1s; text-decoration: none; }
+  .cart-next:hover { background: #0f1a30; }
+  .cart-next:active { transform: scale(0.97); }
+  .cart-next .arrow { font-size: 16px; line-height: 1; }
+  body.has-cart-bar { padding-bottom: 100px; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 560px; animation: slideUp 0.25s ease; max-height: 88vh; overflow-y: auto; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; color: #1a2744; }
+  .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; font-weight: 300; }
+  .selected-list { display: flex; flex-direction: column; gap: 8px; }
+  .selected-product { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .selected-product .name { font-size: 13px; font-weight: 600; color: #1a2744; }
+  .selected-product .meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .selected-product button { border: none; background: transparent; color: #cbd5e1; font-size: 18px; cursor: pointer; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns a, .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-align: center; text-decoration: none; }
+  .btn-primary { background: #1a2744; color: white; }
+  .btn-secondary { background: #f1f5f9; color: #64748b; }
+
+  #toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 6px 24px rgba(26,39,68,0.25); }
+
+  @media (max-width: 380px) {
+    .product-photo { width: 78px; height: 78px; }
+    .add-btn { padding: 8px 10px; font-size: 11px; }
+  }
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s ease; box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today.active { background: #2a3a5e; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; filter: none; background: transparent; border: none; box-shadow: none; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  .page-subtitle { display: none; }
+
+
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+</style>
+</head>
+<body class="has-cart-bar">
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile"><div class="menu-avatar">PB</div><div><div class="menu-name">Patrick Brouwer</div><div class="menu-role">Beheerder</div></div></div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom"><button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button><button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button></div>
+</nav>
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">CATALOGUS</span></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
+</header>
+<span id="subCount" style="display:none;"></span>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="text" id="search" placeholder="Zoek op merk, naam of artikelnummer…" autocomplete="off">
+      <button class="search-clear" id="searchClear" aria-label="Wissen">×</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</div>
+
+<div class="filter-banner" id="filterBanner">
+  <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+  <span id="filterBannerText"></span>
+  <button type="button" class="clear" id="filterBannerClear" onclick="clearFilter()">Alles tonen</button>
+</div>
+
+<main>
+  <section id="mainList"></section>
+
+  <section class="extra-section" id="section-ondervloeren">
+    <div class="extra-head">
+      <h3>Ondervloeren</h3>
+      <span class="extra-count" id="count-ondervloeren">0</span>
+    </div>
+    <div class="extra-sub">Filteren op naam, dikte of vloerverwarming (typ "ja" of "nee")</div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="text" id="search-ondervloeren" placeholder="Bijv. 5mm, vloerverwarming ja…" autocomplete="off" data-extra-search="ondervloeren">
+    </div>
+    <div class="extra-list" id="list-ondervloeren"></div>
+  </section>
+
+  <section class="extra-section" id="section-plinten">
+    <div class="extra-head">
+      <h3>Plinten</h3>
+      <span class="extra-count" id="count-plinten">0</span>
+    </div>
+    <div class="extra-sub">Filteren op materiaal, hoogte of kleur</div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="text" id="search-plinten" placeholder="Bijv. eiken, 80mm, wit…" autocomplete="off" data-extra-search="plinten">
+    </div>
+    <div class="extra-list" id="list-plinten"></div>
+  </section>
+
+  <section class="extra-section" id="section-profielen">
+    <div class="extra-head">
+      <h3>Profielen / overgangen / afwerkingen</h3>
+      <span class="extra-count" id="count-profielen">0</span>
+    </div>
+    <div class="extra-sub">Filteren op type (T-profiel, eindprofiel, reductieprofiel…)</div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="text" id="search-profielen" placeholder="Bijv. T-profiel, dilatatie, trapneus…" autocomplete="off" data-extra-search="profielen">
+    </div>
+    <div class="extra-list" id="list-profielen"></div>
+  </section>
+</main>
+
+<div class="cart-bar" id="cartBar">
+  <div class="cart-bar-inner">
+    <button type="button" class="cart-summary" onclick="openSelectionSheet()" aria-label="Geselecteerde producten openen">
+      <span class="cart-icon">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h8.8a2 2 0 002-1.6L23 6H6"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </span>
+      <span class="cart-text">
+        <span class="count" id="cartCount">0 producten</span>
+        <span class="total" id="cartTotal">€0,00</span>
+      </span>
+    </button>
+    <button type="button" class="cart-next" onclick="goToMeetbon()">
+      Verder naar meetbon <span class="arrow">→</span>
+    </button>
+  </div>
+</div>
+
+<div class="modal-bg" id="selectionSheet" onclick="closeSelectionOutside(event)">
+  <div class="modal">
+    <h2>Geselecteerde producten</h2>
+    <div class="modal-sub" id="selectionSub">0 producten geselecteerd</div>
+    <div class="selected-list" id="selectedProductsList"></div>
+    <div class="modal-btns">
+      <button type="button" class="btn-secondary" onclick="closeSelectionSheet()">Verder kiezen</button>
+      <button type="button" class="btn-primary" onclick="goToMeetbon()">Verder naar meetbon →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  const CATALOGUS = [
+    {
+      id: 'qs-clc3460', categorie: 'vloeren', merk: 'Quick-Step', collectie: 'Classic Eik Natuur',
+      sku: 'QS-CLC3460', prijs: 42.95, eenheid: 'm²',
+      kleuren: [
+        { naam: 'Natuur eik', hex: '#c9a876' },
+        { naam: 'Grijs eik', hex: '#8a8780' },
+        { naam: 'Wit eik', hex: '#e4d9c5' },
+        { naam: 'Donker eik', hex: '#5a4530' }
+      ]
+    },
+    {
+      id: 'mod-54880', categorie: 'vloeren', merk: 'Moduleo', collectie: 'Impress Mountain Oak',
+      sku: 'MOD-54880', prijs: 54.50, eenheid: 'm²',
+      kleuren: [
+        { naam: 'Mountain oak', hex: '#a07c52' },
+        { naam: 'Country oak', hex: '#6b4f32' },
+        { naam: 'Sierra oak', hex: '#c49b6e' }
+      ]
+    },
+    {
+      id: 'frb-3048', categorie: 'vloeren', merk: 'Forbo', collectie: 'Marmoleum Walnut',
+      sku: 'FRB-3048', prijs: 68.00, eenheid: 'm²',
+      kleuren: [
+        { naam: 'Walnut', hex: '#6b4a2f' },
+        { naam: 'Shell', hex: '#e9dcc4' }
+      ]
+    },
+    {
+      id: 'mae-stp-01', categorie: 'trappen', merk: 'Maestro Steps', collectie: 'Traprenovatie Eiken Classic',
+      sku: 'MAE-STP-01', prijs: 285.00, eenheid: 'trede',
+      kleuren: [
+        { naam: 'Natuur eiken', hex: '#b8925d' },
+        { naam: 'Rustiek eiken', hex: '#8a6b3e' },
+        { naam: 'Donker gerookt', hex: '#3d2d1d' }
+      ]
+    },
+    {
+      id: 'ups-slt-12', categorie: 'trappen', merk: 'Upstairs', collectie: 'PVC Traprenovatie Slate',
+      sku: 'UPS-SLT-12', prijs: 245.00, eenheid: 'trede',
+      kleuren: [
+        { naam: 'Slate grey', hex: '#5d6470' },
+        { naam: 'Warm beige', hex: '#c2a987' },
+        { naam: 'Antraciet', hex: '#2e333b' }
+      ]
+    },
+    {
+      id: 'lux-alu25', categorie: 'raamdecoratie', merk: 'Luxaflex', collectie: 'Aluminium Jaloezie 25mm',
+      sku: 'LUX-ALU25', prijs: 89.00, eenheid: 'm²',
+      kleuren: [
+        { naam: 'Wit', hex: '#f5f5f0' },
+        { naam: 'Zilver', hex: '#c2c5c8' },
+        { naam: 'Zwart', hex: '#1d1d1d' },
+        { naam: 'Brons', hex: '#6e5638' }
+      ]
+    },
+    {
+      id: 'bec-rg-bo', categorie: 'raamdecoratie', merk: 'Bece', collectie: 'Rolgordijn Blackout',
+      sku: 'BEC-RG-BO', prijs: 65.00, eenheid: 'm²',
+      kleuren: [
+        { naam: 'Crème', hex: '#ede3cf' },
+        { naam: 'Taupe', hex: '#a08f7a' },
+        { naam: 'Grijs', hex: '#7a7e85' },
+        { naam: 'Zwart', hex: '#222325' }
+      ]
+    },
+    {
+      id: 'hel-cas-350', categorie: 'zonwering', merk: 'Hella', collectie: 'Uitvalscherm Cassette 350',
+      sku: 'HEL-CAS-350', prijs: 745.00, eenheid: 'stuk',
+      kleuren: [
+        { naam: 'Zandbeige', hex: '#d8c7a2' },
+        { naam: 'Grijs gestreept', hex: '#8c8a85' },
+        { naam: 'Antraciet', hex: '#3a3d42' }
+      ]
+    },
+    {
+      id: 'brs-b150', categorie: 'zonwering', merk: 'Brustor', collectie: 'Terrasscherm B-150',
+      sku: 'BRS-B150', prijs: 1895.00, eenheid: 'stuk',
+      kleuren: [
+        { naam: 'RAL 9016 Wit', hex: '#f1f1ed' },
+        { naam: 'RAL 7016 Antraciet', hex: '#373f43' },
+        { naam: 'RAL 9005 Zwart', hex: '#1a1a1a' },
+        { naam: 'RAL 8017 Bruin', hex: '#45322a' }
+      ]
+    },
+
+    // Gordijnen + railsystemen
+    { id: 'frs-lin42', categorie: 'gordijnen', merk: 'Forest', collectie: 'Linen Naturel Stof', sku: 'FRS-LIN42', prijs: 38.50, eenheid: 'm²',
+      kleuren: [{ naam: 'Naturel', hex: '#d8cfb8' }, { naam: 'Taupe', hex: '#a89a82' }, { naam: 'Antraciet', hex: '#3a3d42' }] },
+    { id: 'kvd-wave', categorie: 'gordijnen', merk: 'Kvadrat', collectie: 'Linen Wave Stof', sku: 'KVD-WAVE', prijs: 68.00, eenheid: 'm²',
+      kleuren: [{ naam: 'Cream', hex: '#e6dccb' }, { naam: 'Sand', hex: '#c2a987' }, { naam: 'Stone', hex: '#8a8474' }] },
+    { id: 'cot-vlv', categorie: 'gordijnen', merk: 'Cotonel', collectie: 'Velvet Verduisterend', sku: 'COT-VLV', prijs: 52.50, eenheid: 'm²',
+      kleuren: [{ naam: 'Oudgroen', hex: '#5b6e58' }, { naam: 'Terra', hex: '#a05c45' }, { naam: 'Donkerblauw', hex: '#293349' }] },
+    { id: 'gst-g4060', categorie: 'gordijnen', merk: 'Goelst', collectie: 'G-4060 Plafondrail', sku: 'GST-G4060', prijs: 18.50, eenheid: 'm',
+      kleuren: [{ naam: 'Wit', hex: '#f5f5f0' }, { naam: 'Zwart', hex: '#1d1d1d' }, { naam: 'Aluminium', hex: '#bfc4cb' }] },
+    { id: 'frs-f2200', categorie: 'gordijnen', merk: 'Forest', collectie: 'F-2200 Wandrail', sku: 'FRS-F2200', prijs: 12.95, eenheid: 'm',
+      kleuren: [{ naam: 'Wit', hex: '#f5f5f0' }, { naam: 'Aluminium', hex: '#bfc4cb' }] },
+
+    // Horren
+    { id: 'bzl-vivenda', categorie: 'horren', merk: 'Bruynzeel', collectie: 'Vivenda Hordeur', sku: 'BZL-VIVENDA', prijs: 295.00, eenheid: 'stuk',
+      kleuren: [{ naam: 'Wit', hex: '#f5f5f0' }, { naam: 'Antraciet', hex: '#3a3d42' }, { naam: 'Brons', hex: '#6e5638' }] },
+    { id: 'bzl-pliss', categorie: 'horren', merk: 'Bruynzeel', collectie: 'Plissé Hordeur', sku: 'BZL-PLISS', prijs: 245.00, eenheid: 'stuk',
+      kleuren: [{ naam: 'Wit', hex: '#f5f5f0' }, { naam: 'Antraciet', hex: '#3a3d42' }] },
+    { id: 'avz-inzet', categorie: 'horren', merk: 'AVZ', collectie: 'Inzethor Vast', sku: 'AVZ-INZET', prijs: 89.50, eenheid: 'stuk',
+      kleuren: [{ naam: 'Wit', hex: '#f5f5f0' }, { naam: 'Zilver', hex: '#c2c5c8' }, { naam: 'Zwart', hex: '#1d1d1d' }] },
+    { id: 'avz-rolhor', categorie: 'horren', merk: 'AVZ', collectie: 'Rolhor Verticaal', sku: 'AVZ-ROLHOR', prijs: 165.00, eenheid: 'stuk',
+      kleuren: [{ naam: 'Wit', hex: '#f5f5f0' }, { naam: 'Antraciet', hex: '#3a3d42' }] },
+
+    // Ondervloeren — extra metadata: dikte_mm, vloerverwarming
+    { id: 'qs-combi2', categorie: 'ondervloeren', merk: 'Quick-Step', collectie: 'Combiproof 2mm', sku: 'QS-COMBI2', prijs: 8.50, eenheid: 'm²',
+      dikte_mm: 2, vloerverwarming: true,
+      kleuren: [{ naam: 'Standaard', hex: '#e0d8c8' }] },
+    { id: 'frb-touch5', categorie: 'ondervloeren', merk: 'Forbo', collectie: 'Touch 5 Geluidsdemper', sku: 'FRB-TOUCH5', prijs: 14.95, eenheid: 'm²',
+      dikte_mm: 5, vloerverwarming: true,
+      kleuren: [{ naam: 'Standaard', hex: '#a89a82' }] },
+    { id: 'tsl-silent3', categorie: 'ondervloeren', merk: 'Tisa-Line', collectie: 'Silentpro 3mm', sku: 'TSL-SILENT3', prijs: 11.50, eenheid: 'm²',
+      dikte_mm: 3, vloerverwarming: false,
+      kleuren: [{ naam: 'Standaard', hex: '#d4c8b3' }] },
+    { id: 'qs-heat16', categorie: 'ondervloeren', merk: 'Quick-Step', collectie: 'Heat 1.6mm', sku: 'QS-HEAT16', prijs: 12.95, eenheid: 'm²',
+      dikte_mm: 1.6, vloerverwarming: true,
+      kleuren: [{ naam: 'Standaard', hex: '#c9c2af' }] },
+    { id: 'sien-gdpro5', categorie: 'ondervloeren', merk: 'Sienna', collectie: 'Geluidsdemper Pro 5mm', sku: 'SIEN-GDPRO5', prijs: 18.95, eenheid: 'm²',
+      dikte_mm: 5, vloerverwarming: false,
+      kleuren: [{ naam: 'Standaard', hex: '#5d6470' }] },
+
+    // Plinten — extra metadata: materiaal, hoogte_mm, kleur
+    { id: 'qs-plnt-mdf60', categorie: 'plinten', merk: 'Quick-Step', collectie: 'MDF Plint Wit 60mm', sku: 'QS-PLNT-MDF60', prijs: 4.95, eenheid: 'm',
+      materiaal: 'MDF', hoogte_mm: 60, kleur: 'Wit',
+      kleuren: [{ naam: 'Wit', hex: '#f5f5f0' }] },
+    { id: 'mae-plnt-eik80', categorie: 'plinten', merk: 'Maestro', collectie: 'Eiken Plint Recht 80mm', sku: 'MAE-PLNT-EIK80', prijs: 12.50, eenheid: 'm',
+      materiaal: 'Massief eiken', hoogte_mm: 80, kleur: 'Naturel eiken',
+      kleuren: [{ naam: 'Naturel', hex: '#b8925d' }, { naam: 'Donker', hex: '#3d2d1d' }] },
+    { id: 'frb-plnt-pvc50', categorie: 'plinten', merk: 'Forbo', collectie: 'PVC Plint Soepel 50mm', sku: 'FRB-PLNT-PVC50', prijs: 6.95, eenheid: 'm',
+      materiaal: 'PVC', hoogte_mm: 50, kleur: 'Zwart',
+      kleuren: [{ naam: 'Zwart', hex: '#1d1d1d' }, { naam: 'Grijs', hex: '#7a7e85' }] },
+    { id: 'sktg-hg100', categorie: 'plinten', merk: 'Skirting', collectie: 'Hoogglans Plint 100mm', sku: 'SKTG-HG100', prijs: 14.50, eenheid: 'm',
+      materiaal: 'MDF', hoogte_mm: 100, kleur: 'Hoogglans wit',
+      kleuren: [{ naam: 'Hoogglans wit', hex: '#fcfcfa' }] },
+    { id: 'mae-plnt-mdf80', categorie: 'plinten', merk: 'Maestro', collectie: 'MDF Plint Primer 80mm', sku: 'MAE-PLNT-MDF80', prijs: 5.95, eenheid: 'm',
+      materiaal: 'MDF', hoogte_mm: 80, kleur: 'Wit primer',
+      kleuren: [{ naam: 'Wit primer', hex: '#ebe8e0' }] },
+
+    // Profielen — extra metadata: type, materiaal
+    { id: 'qs-tprof-alu', categorie: 'profielen', merk: 'Quick-Step', collectie: 'T-profiel Aluminium', sku: 'QS-TPROF-ALU', prijs: 19.95, eenheid: 'stuk',
+      type: 'T-profiel', materiaal: 'Aluminium',
+      kleuren: [{ naam: 'Zilver', hex: '#c2c5c8' }, { naam: 'Brons', hex: '#6e5638' }] },
+    { id: 'qs-eindprof', categorie: 'profielen', merk: 'Quick-Step', collectie: 'Eindprofiel Aluminium', sku: 'QS-EINDPROF', prijs: 17.50, eenheid: 'stuk',
+      type: 'Eindprofiel', materiaal: 'Aluminium',
+      kleuren: [{ naam: 'Zilver', hex: '#c2c5c8' }] },
+    { id: 'qs-redprof', categorie: 'profielen', merk: 'Quick-Step', collectie: 'Reductieprofiel Aluminium', sku: 'QS-REDPROF', prijs: 22.95, eenheid: 'stuk',
+      type: 'Reductieprofiel', materiaal: 'Aluminium',
+      kleuren: [{ naam: 'Zilver', hex: '#c2c5c8' }] },
+    { id: 'mae-trapneus', categorie: 'profielen', merk: 'Maestro', collectie: 'Trapneus Eiken 2m', sku: 'MAE-TRAPNS-EIK', prijs: 34.50, eenheid: 'stuk',
+      type: 'Trapneus', materiaal: 'Massief eiken',
+      kleuren: [{ naam: 'Naturel eiken', hex: '#b8925d' }] },
+    { id: 'frb-hoekprof', categorie: 'profielen', merk: 'Forbo', collectie: 'Hoekprofiel Aluminium', sku: 'FRB-HOEKPROF', prijs: 12.50, eenheid: 'stuk',
+      type: 'Hoekprofiel', materiaal: 'Aluminium',
+      kleuren: [{ naam: 'Zilver', hex: '#c2c5c8' }] },
+    { id: 'qs-dilatprof', categorie: 'profielen', merk: 'Quick-Step', collectie: 'Dilatatieprofiel Aluminium', sku: 'QS-DILATPROF', prijs: 18.50, eenheid: 'stuk',
+      type: 'Dilatatieprofiel', materiaal: 'Aluminium',
+      kleuren: [{ naam: 'Zilver', hex: '#c2c5c8' }] }
+  ];
+
+  try { localStorage.setItem('catalogus', JSON.stringify(CATALOGUS)); } catch (e) { console.warn('localStorage fail', e); }
+
+  const TABS = [
+    { id: 'vloeren', label: 'Vloeren' },
+    { id: 'trappen', label: 'Trappen' },
+    { id: 'raamdecoratie', label: 'Raamdecoratie' },
+    { id: 'gordijnen', label: 'Gordijnen' },
+    { id: 'horren', label: 'Horren' },
+    { id: 'zonwering', label: 'Zonwering' }
+  ];
+
+  // Map both legacy types and new typeChoiceKey values to the right tab
+  const FILTER_TO_TAB = {
+    vloer: 'vloeren',
+    vloeren: 'vloeren',
+    trap: 'trappen',
+    trappen: 'trappen',
+    raamdecoratie: 'raamdecoratie',
+    jaloezie: 'raamdecoratie',
+    rolgordijn: 'raamdecoratie',
+    duette: 'raamdecoratie',
+    trufit: 'raamdecoratie',
+    gordijnen: 'gordijnen',
+    horren: 'horren',
+    zonwering: 'zonwering'
+  };
+  const FILTER_LABELS = {
+    vloer: 'Vloer',
+    trap: 'Trap',
+    raamdecoratie: 'Raamdecoratie',
+    jaloezie: 'Jaloezie',
+    rolgordijn: 'Rolgordijn',
+    duette: 'Duette',
+    trufit: 'TruFit montage',
+    gordijnen: 'Gordijnen',
+    horren: 'Horren',
+    zonwering: 'Zonwering'
+  };
+
+  const ICONS = {
+    vloeren: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="16" x2="21" y2="16"/><line x1="9" y1="4" x2="9" y2="10"/><line x1="15" y1="10" x2="15" y2="16"/><line x1="11" y1="16" x2="11" y2="20"/></svg>',
+    trappen: '<svg viewBox="0 0 24 24"><polyline points="3 20 8 20 8 15 13 15 13 10 18 10 18 5 21 5"/></svg>',
+    raamdecoratie: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+    gordijnen: '<svg viewBox="0 0 24 24"><line x1="4" y1="4" x2="20" y2="4"/><path d="M7 4v16M12 4v16M17 4v16"/><path d="M7 20c2-2 3-2 5 0 2-2 3-2 5 0"/></svg>',
+    horren: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>',
+    zonwering: '<svg viewBox="0 0 24 24"><path d="M3 10h18l-2 4H5z"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="3" y1="10" x2="3" y2="6"/><line x1="21" y1="10" x2="21" y2="6"/></svg>',
+    ondervloeren: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="4" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg>',
+    plinten: '<svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="3" y1="14" x2="21" y2="14"/></svg>',
+    profielen: '<svg viewBox="0 0 24 24"><polyline points="3 12 9 12 12 8 15 12 21 12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+  };
+
+  function getActiveWerkorderId() {
+    try {
+      const raw = localStorage.getItem('active_werkorder');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === 'string') return parsed;
+      return parsed?.id || null;
+    } catch (e) {
+      return localStorage.getItem('active_werkorder') || null;
+    }
+  }
+
+  function getActiveWerkorder() {
+    const id = getActiveWerkorderId();
+    if (!id) return null;
+    try {
+      const all = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(all) ? (all.find(w => String(w.id) === String(id)) || null) : null;
+    } catch (e) { return null; }
+  }
+
+  function deriveAutoFilter() {
+    const wo = getActiveWerkorder();
+    if (!wo) return null;
+    if (wo.typeChoiceKey && FILTER_TO_TAB[wo.typeChoiceKey]) return wo.typeChoiceKey;
+    if (wo.type && FILTER_TO_TAB[wo.type]) return wo.type;
+    return null;
+  }
+
+  const filterParam = new URLSearchParams(location.search).get('filter') || deriveAutoFilter();
+  let activeTab = FILTER_TO_TAB[filterParam] || 'vloeren';
+  let searchQ = '';
+  const extraSearchState = { ondervloeren: '', plinten: '', profielen: '' };
+
+  const tabsEl = document.getElementById('tabs');
+  const listEl = document.getElementById('mainList');
+  const searchEl = document.getElementById('search');
+  const searchClear = document.getElementById('searchClear');
+  const subCountEl = document.getElementById('subCount');
+  const filterBanner = document.getElementById('filterBanner');
+  const filterBannerText = document.getElementById('filterBannerText');
+  if (filterParam) {
+    const wo = getActiveWerkorder();
+    const ctx = wo ? ` · ${wo.client?.name || wo.client?.naam || 'werkorder'}` : '';
+    filterBannerText.textContent = `Filter: ${FILTER_LABELS[filterParam] || filterParam}${ctx}`;
+    filterBanner.classList.add('show');
+  }
+
+  function clearFilter() {
+    filterBanner.classList.remove('show');
+    activeTab = 'vloeren';
+    renderTabs();
+    renderList();
+  }
+
+  function counts() {
+    const c = {};
+    TABS.forEach(t => c[t.id] = 0);
+    CATALOGUS.forEach(p => { if (c[p.categorie] !== undefined) c[p.categorie]++; });
+    return c;
+  }
+
+  function renderTabs() {
+    const c = counts();
+    tabsEl.innerHTML = TABS.map(t => `
+      <button class="tab ${t.id === activeTab ? 'active' : ''}" data-tab="${t.id}">
+        ${t.label}<span class="count">${c[t.id]}</span>
+      </button>
+    `).join('');
+    tabsEl.querySelectorAll('.tab').forEach(b => {
+      b.addEventListener('click', () => { activeTab = b.dataset.tab; renderTabs(); renderList(); });
+    });
+  }
+
+  function fmtPrice(n, eenheid) {
+    const s = (Number(n) || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `<span>€${s}</span><small>/${eenheid}</small>`;
+  }
+
+  function fmtEuro(n) {
+    return '€' + (Number(n) || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderColors(p) {
+    const colors = (p.kleuren || []).slice(0, 5).map(k =>
+      `<span class="color-dot" style="background:${escapeHtml(k.hex)}" title="${escapeHtml(k.naam)}"></span>`
+    ).join('');
+    const more = (p.kleuren || []).length > 5 ? `<span class="color-more">+${p.kleuren.length - 5}</span>` : '';
+    return `${colors}${more}`;
+  }
+
+  function renderProductMeta(p) {
+    const tags = [];
+    if (p.categorie === 'ondervloeren') {
+      if (p.dikte_mm != null) tags.push(`<span class="meta-tag info">${p.dikte_mm} mm</span>`);
+      if (p.vloerverwarming === true) tags.push(`<span class="meta-tag success">✓ vloerverwarming</span>`);
+      else if (p.vloerverwarming === false) tags.push(`<span class="meta-tag dim">✗ vloerverwarming</span>`);
+    }
+    if (p.categorie === 'plinten') {
+      if (p.materiaal) tags.push(`<span class="meta-tag info">${escapeHtml(p.materiaal)}</span>`);
+      if (p.hoogte_mm != null) tags.push(`<span class="meta-tag">${p.hoogte_mm} mm</span>`);
+      if (p.kleur) tags.push(`<span class="meta-tag dim">${escapeHtml(p.kleur)}</span>`);
+    }
+    if (p.categorie === 'profielen') {
+      if (p.type) tags.push(`<span class="meta-tag info">${escapeHtml(p.type)}</span>`);
+      if (p.materiaal) tags.push(`<span class="meta-tag dim">${escapeHtml(p.materiaal)}</span>`);
+    }
+    return tags.length ? `<div class="product-meta">${tags.join('')}</div>` : '';
+  }
+
+  function renderProductCard(p) {
+    const cartItem = getCartItem(p.id);
+    const selected = !!cartItem;
+    const qty = cartItem?.quantity ?? 1;
+    const safeId = escapeHtml(p.id);
+    return `
+      <article class="product">
+        <div class="product-photo has-bg ${p.categorie}">${ICONS[p.categorie] || ''}</div>
+        <div class="product-body">
+          <div class="product-brand">${escapeHtml(p.merk)}</div>
+          <div class="product-name">${escapeHtml(p.collectie)}</div>
+          <div class="product-sku">${escapeHtml(p.sku)}</div>
+          <div class="colors">${renderColors(p)}</div>
+          ${renderProductMeta(p)}
+          <div class="product-foot">
+            <div class="price">${fmtPrice(p.prijs, p.eenheid)}</div>
+            <div class="product-actions">
+              <div class="qty-stepper" role="group" aria-label="Hoeveelheid">
+                <button type="button" class="qty-btn" onclick="adjustQuantity('${safeId}', -1)" aria-label="Verlagen">−</button>
+                <input type="number" class="qty-input" data-qty-id="${safeId}" value="${qty}" min="1" inputmode="numeric"
+                  onchange="setQuantity('${safeId}', this.value)" onclick="event.stopPropagation()">
+                <button type="button" class="qty-btn" onclick="adjustQuantity('${safeId}', 1)" aria-label="Verhogen">+</button>
+              </div>
+              <button type="button" class="add-btn ${selected ? 'selected' : ''}" onclick="toggleSelection('${safeId}')">
+                ${selected ? '✓ Toegevoegd' : '＋ Toevoegen'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderList() {
+    const q = searchQ.trim().toLowerCase();
+    const filtered = CATALOGUS.filter(p => {
+      if (p.categorie !== activeTab) return false;
+      if (!q) return true;
+      return [p.merk, p.collectie, p.sku, p.categorie].join(' ').toLowerCase().includes(q);
+    });
+
+    subCountEl.textContent = filtered.length === CATALOGUS.filter(x => x.categorie === activeTab).length
+      ? `${filtered.length} producten in ${activeTab}`
+      : `${filtered.length} resultaat${filtered.length === 1 ? '' : 'en'}`;
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="empty"><strong>Geen resultaten</strong>Probeer een andere zoekterm of tab.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(renderProductCard).join('');
+  }
+
+  function extraHaystack(p) {
+    const parts = [p.merk, p.collectie, p.sku, p.categorie];
+    if (p.categorie === 'ondervloeren') {
+      if (p.dikte_mm != null) parts.push(`${p.dikte_mm} mm`, `${p.dikte_mm}mm`);
+      parts.push(p.vloerverwarming ? 'vloerverwarming ja' : 'vloerverwarming nee');
+    }
+    if (p.categorie === 'plinten') {
+      parts.push(p.materiaal, `${p.hoogte_mm} mm`, `${p.hoogte_mm}mm`, p.kleur);
+    }
+    if (p.categorie === 'profielen') {
+      parts.push(p.type, p.materiaal);
+    }
+    return parts.filter(Boolean).join(' ').toLowerCase();
+  }
+
+  function renderExtraSection(category) {
+    const list = document.getElementById(`list-${category}`);
+    const countEl = document.getElementById(`count-${category}`);
+    if (!list || !countEl) return;
+    const q = (extraSearchState[category] || '').trim().toLowerCase();
+    const all = CATALOGUS.filter(p => p.categorie === category);
+    const filtered = q ? all.filter(p => extraHaystack(p).includes(q)) : all;
+    countEl.textContent = q ? `${filtered.length}/${all.length}` : `${all.length}`;
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty"><strong>Geen resultaten</strong>Probeer een andere zoekterm.</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(renderProductCard).join('');
+  }
+
+  function renderExtraSections() {
+    ['ondervloeren', 'plinten', 'profielen'].forEach(renderExtraSection);
+  }
+
+  function renderAll() {
+    renderList();
+    renderExtraSections();
+  }
+
+  // ---------- Cart storage (per werkorder) ----------
+  function getCartKey() {
+    return getActiveWerkorderId() || '_draft';
+  }
+
+  function loadCartMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('werkorder_cart') || '{}');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveCartMap(map) {
+    localStorage.setItem('werkorder_cart', JSON.stringify(map));
+  }
+
+  function syncLegacyBuffer(arr) {
+    localStorage.setItem('catalogus_selectie', JSON.stringify(arr));
+    localStorage.setItem('werkorder_draft_products', JSON.stringify(arr));
+  }
+
+  function getSelectedProducts() {
+    const key = getCartKey();
+    const map = loadCartMap();
+    if (Array.isArray(map[key])) return map[key];
+    // First time on this werkorder: seed cart from werkorder.products if available
+    const wo = getActiveWerkorder();
+    if (wo && Array.isArray(wo.products) && wo.products.length) {
+      map[key] = wo.products.map(p => ({ ...p, quantity: Number(p.quantity) || 1 }));
+      saveCartMap(map);
+      syncLegacyBuffer(map[key]);
+      return map[key];
+    }
+    // Fallback to legacy draft buffer (e.g. previous sessions)
+    try {
+      const legacy = JSON.parse(localStorage.getItem('catalogus_selectie') || localStorage.getItem('werkorder_draft_products') || '[]');
+      if (Array.isArray(legacy) && legacy.length) {
+        map[key] = legacy.map(p => ({ ...p, quantity: Number(p.quantity) || 1 }));
+        saveCartMap(map);
+        return map[key];
+      }
+    } catch (e) {}
+    map[key] = [];
+    return map[key];
+  }
+
+  function saveSelectedProducts(arr) {
+    const key = getCartKey();
+    const map = loadCartMap();
+    map[key] = arr;
+    saveCartMap(map);
+    syncLegacyBuffer(arr);
+  }
+
+  function getCartItem(id) {
+    return getSelectedProducts().find(p => p.id === id) || null;
+  }
+
+  function isSelected(id) {
+    return !!getCartItem(id);
+  }
+
+  function getQtyInputValue(id) {
+    const input = document.querySelector(`[data-qty-id="${CSS.escape(id)}"]`);
+    if (!input) return 1;
+    const v = parseFloat(String(input.value).replace(',', '.'));
+    return Math.max(1, Number.isFinite(v) ? v : 1);
+  }
+
+  function toggleSelection(id) {
+    const product = CATALOGUS.find(x => x.id === id);
+    if (!product) return;
+    let arr = getSelectedProducts();
+    if (arr.some(item => item.id === id)) {
+      arr = arr.filter(item => item.id !== id);
+      showToast('Verwijderd');
+    } else {
+      const qty = getQtyInputValue(id);
+      arr = [...arr, {
+        id: product.id,
+        sku: product.sku,
+        merk: product.merk,
+        collectie: product.collectie,
+        categorie: product.categorie,
+        prijs: product.prijs,
+        eenheid: product.eenheid,
+        quantity: qty,
+        toegevoegd: Date.now()
+      }];
+      showToast('✓ Toegevoegd');
+    }
+    saveSelectedProducts(arr);
+    renderAll();
+    updateSelectionUi();
+  }
+
+  function adjustQuantity(id, delta) {
+    const arr = getSelectedProducts();
+    const item = arr.find(p => p.id === id);
+    if (item) {
+      item.quantity = Math.max(1, (Number(item.quantity) || 1) + delta);
+      saveSelectedProducts(arr);
+      renderAll();
+      updateSelectionUi();
+    } else {
+      // Not yet in cart — adjust the visible input only
+      const input = document.querySelector(`[data-qty-id="${CSS.escape(id)}"]`);
+      if (input) {
+        const next = Math.max(1, (parseFloat(input.value) || 1) + delta);
+        input.value = next;
+      }
+    }
+  }
+
+  function setQuantity(id, value) {
+    const v = Math.max(1, parseFloat(String(value).replace(',', '.')) || 1);
+    const arr = getSelectedProducts();
+    const item = arr.find(p => p.id === id);
+    if (!item) return;
+    item.quantity = v;
+    saveSelectedProducts(arr);
+    updateSelectionUi();
+  }
+
+  function removeSelectedProduct(id) {
+    saveSelectedProducts(getSelectedProducts().filter(p => p.id !== id));
+    renderAll();
+    updateSelectionUi();
+  }
+
+  function cartTotal() {
+    return getSelectedProducts().reduce((sum, p) => sum + ((Number(p.quantity) || 0) * (Number(p.prijs) || 0)), 0);
+  }
+
+  function updateSelectionUi() {
+    const products = getSelectedProducts();
+    const totalUnits = products.reduce((s, p) => s + (Number(p.quantity) || 1), 0);
+    const totalAmount = cartTotal();
+    document.getElementById('cartBadge').textContent = products.length;
+    document.getElementById('cartCount').textContent = `${products.length} product${products.length === 1 ? '' : 'en'} · ${totalUnits.toLocaleString('nl-NL', { maximumFractionDigits: 2 })} stuks`;
+    document.getElementById('cartTotal').textContent = fmtEuro(totalAmount);
+    document.getElementById('cartBar').classList.toggle('show', products.length > 0);
+    document.body.classList.toggle('has-cart-bar', products.length > 0);
+    renderSelectedProductsList();
+  }
+
+  function renderSelectedProductsList() {
+    const products = getSelectedProducts();
+    document.getElementById('selectionSub').textContent = `${products.length} product${products.length === 1 ? '' : 'en'} geselecteerd · ${fmtEuro(cartTotal())} totaal`;
+    document.getElementById('selectedProductsList').innerHTML = products.length ? products.map(p => `
+      <div class="selected-product">
+        <div>
+          <div class="name">${escapeHtml(p.merk)} ${escapeHtml(p.collectie)}</div>
+          <div class="meta">${escapeHtml(p.sku)} · ${Number(p.quantity || 1).toLocaleString('nl-NL', { maximumFractionDigits: 2 })} ${escapeHtml(p.eenheid || 'stuk')} × ${fmtEuro(p.prijs)} = ${fmtEuro((Number(p.quantity) || 0) * (Number(p.prijs) || 0))}</div>
+        </div>
+        <button type="button" onclick="removeSelectedProduct('${escapeHtml(p.id)}')" aria-label="Verwijderen">×</button>
+      </div>
+    `).join('') : '<div class="empty"><strong>Niets geselecteerd</strong>Kies producten uit de catalogus.</div>';
+  }
+
+  function openSelectionSheet() {
+    renderSelectedProductsList();
+    document.getElementById('selectionSheet').classList.add('open');
+  }
+
+  function closeSelectionSheet() {
+    document.getElementById('selectionSheet').classList.remove('open');
+  }
+
+  function closeSelectionOutside(e) {
+    if (e.target === e.currentTarget) closeSelectionSheet();
+  }
+
+  function goToMeetbon() {
+    const id = getActiveWerkorderId();
+    const url = id ? `werkorder.html?id=${encodeURIComponent(id)}&focus=meetbon` : 'werkorder.html?focus=meetbon';
+    window.location.href = url;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  searchEl.addEventListener('input', e => {
+    searchQ = e.target.value;
+    searchClear.classList.toggle('show', !!searchQ);
+    renderList();
+  });
+  searchClear.addEventListener('click', () => {
+    searchEl.value = ''; searchQ = '';
+    searchClear.classList.remove('show');
+    searchEl.focus();
+    renderList();
+  });
+
+  document.querySelectorAll('[data-extra-search]').forEach(input => {
+    input.addEventListener('input', e => {
+      const cat = e.target.dataset.extraSearch;
+      extraSearchState[cat] = e.target.value;
+      renderExtraSection(cat);
+    });
+  });
+
+  renderTabs();
+  const initialSearch = new URLSearchParams(location.search).get('search');
+  if (initialSearch) {
+    searchEl.value = initialSearch;
+    searchQ = initialSearch;
+    searchClear.classList.add('show');
+  }
+  renderAll();
+  updateSelectionUi();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

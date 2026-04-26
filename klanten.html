@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Klanten · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; filter: none; background: transparent; border: none; box-shadow: none; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s ease; box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today.active { background: #2a3a5e; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+
+  main { flex: 1; padding: 18px 16px 100px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; width: 100%; }
+  .search { position: relative; }
+  .search input { width: 100%; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px 14px 42px; font-family: inherit; font-size: 14px; color: #1a2744; background: white; outline: none; box-shadow: 0 2px 10px rgba(26,39,68,0.04); }
+  .search input:focus { border-color: #1a2744; }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; stroke: #94a3b8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .customers { display: flex; flex-direction: column; gap: 10px; }
+  .customer-card { width: 100%; background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer; transition: box-shadow .2s, border-color .2s, transform .15s; }
+  .customer-card:hover { box-shadow: 0 4px 20px rgba(26,39,68,0.08); border-color: #1a2744; transform: translateY(-1px); }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; letter-spacing: .6px; flex-shrink: 0; }
+  .customer-body { flex: 1; min-width: 0; }
+  .customer-name { font-size: 15px; font-weight: 700; color: #1a2744; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .customer-meta { font-size: 12px; color: #64748b; font-weight: 300; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { background: #edf4ff; color: #2a4b87; border-radius: 20px; padding: 5px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .empty { text-align: center; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 36px 18px; color: #94a3b8; font-size: 13px; }
+  .empty-illu { width: 86px; height: 86px; border-radius: 28px; margin: 0 auto 14px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; color: #1a2744; }
+  .empty-illu svg { width: 42px; height: 42px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .empty strong { display: block; color: #1a2744; font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .empty button { margin-top: 16px; border: none; border-radius: 12px; background: #1a2744; color: white; padding: 13px 16px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .fab { position: fixed; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border: none; border-radius: 50%; background: #1a2744; color: white; font-size: 28px; font-weight: 500; cursor: pointer; box-shadow: 0 10px 28px rgba(26,39,68,0.28); z-index: 40; }
+
+  label { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-bottom: 6px; }
+  .field { margin-bottom: 14px; }
+  input[type="text"], input[type="tel"], input[type="email"] { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; font-family: inherit; font-size: 14px; color: #1a2744; background: white; outline: none; }
+  input:focus { border-color: #1a2744; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 560px; animation: slideUp .25s ease; max-height: 88vh; overflow-y: auto; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; font-weight: 300; }
+  .detail-row { font-size: 13px; color: #64748b; margin-top: 10px; line-height: 1.45; }
+  .detail-row strong { display: block; color: #1a2744; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 2px; }
+  .workorders { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .workorder-item { display: grid; grid-template-columns: 1fr auto; gap: 10px; text-decoration: none; color: inherit; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .workorder-item.selected { background: #f0f5ff; border-color: #1a2744; }
+  .workorder-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .workorder-date { font-size: 13px; font-weight: 600; color: #1a2744; }
+  .workorder-type { font-size: 12px; color: #64748b; margin-top: 3px; }
+  .status { border-radius: 20px; padding: 4px 8px; font-size: 10px; font-weight: 700; background: #edf4ff; color: #2a4b87; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+  .status.complete { background: #d1fae5; color: #047857; }
+  .status.in-progress { background: #fff4e0; color: #c46f06; }
+  .status.idle { background: #f1f5f9; color: #64748b; }
+  .wo-actions { display: flex; align-items: center; gap: 6px; }
+  .wo-icon { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #e2e8f0; background: white; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; }
+  .wo-check { display: none; color: #1a2744; font-size: 16px; font-weight: 700; }
+  .workorder-item.selected .wo-check { display: inline; }
+  .dashboard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0; }
+  .dash-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 13px; }
+  .dash-value { font-size: 20px; font-weight: 700; color: #1a2744; line-height: 1; }
+  .dash-label { font-size: 11px; color: #64748b; margin-top: 6px; }
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 90px; padding: 12px 8px 4px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; margin: 12px 0 18px; }
+  .bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+  .bar-fill { width: 100%; border-radius: 6px 6px 2px 2px; background: #1a2744; min-height: 4px; }
+  .bar-label { font-size: 9px; color: #94a3b8; }
+  .section-title { font-size: 12px; font-weight: 700; color: #1a2744; text-transform: uppercase; letter-spacing: .8px; margin: 18px 0 8px; }
+  .timeline { display: flex; flex-direction: column; gap: 8px; }
+  .timeline-item { position: relative; padding-left: 18px; }
+  .timeline-item::before { content: ''; position: absolute; left: 4px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #1a2744; }
+  .timeline-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; }
+  .meetbon-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; font-size: 12px; color: #64748b; }
+  .meetbon-item strong { display: block; color: #1a2744; font-size: 13px; margin-bottom: 3px; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns button, .modal-btns a { flex: 1; padding: 14px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-align: center; text-decoration: none; }
+  .btn-primary { background: #1a2744; color: white; }
+  .btn-secondary { background: #f1f5f9; color: #64748b; }
+  #toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 4px 20px rgba(26,39,68,0.2); }
+
+
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile"><div class="menu-avatar">PB</div><div><div class="menu-name">Patrick Brouwer</div><div class="menu-role">Beheerder</div></div></div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom">
+    <button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button>
+    <button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button>
+  </div>
+</nav>
+
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">KLANTEN</span></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
+</header>
+
+<main>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+    <input id="searchInput" type="text" placeholder="Zoek op naam, adres of telefoonnummer…" autocomplete="off" oninput="renderCustomers()">
+  </div>
+  <div class="customers" id="customersList"></div>
+</main>
+
+<button type="button" class="fab" onclick="openCustomerForm()" aria-label="Klant toevoegen">+</button>
+
+<div class="modal-bg" id="detailModal" onclick="closeDetailOutside(event)">
+  <div class="modal">
+    <h2 id="detailName">Klant</h2>
+    <div class="modal-sub" id="detailSummary"></div>
+    <div class="detail-row"><strong>Adres</strong><span id="detailAddress"></span></div>
+    <div class="detail-row"><strong>Telefoon</strong><span id="detailPhone"></span></div>
+    <div class="detail-row"><strong>E-mail</strong><span id="detailEmail"></span></div>
+    <div class="dashboard-grid">
+      <div class="dash-card"><div class="dash-value" id="dashRevenue">€0,00</div><div class="dash-label">Totale omzet</div></div>
+      <div class="dash-card"><div class="dash-value" id="dashLastContact">-</div><div class="dash-label">Laatste contactmoment</div></div>
+    </div>
+    <div class="section-title">Werkorders per maand</div>
+    <div class="chart" id="monthlyChart"></div>
+    <div class="section-title">Werkorder tijdlijn</div>
+    <div class="workorders" id="detailWorkorders"></div>
+    <div class="section-title">Meetbonnen</div>
+    <div id="detailMeetbonnen"></div>
+    <div class="modal-btns">
+      <a class="btn-primary" id="newWorkorderBtn" href="werkorder.html">+ Nieuwe werkorder voor deze klant</a>
+      <button class="btn-secondary" type="button" onclick="editSelectedCustomer()">Bewerken</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="formModal" onclick="closeFormOutside(event)">
+  <div class="modal">
+    <h2 id="formTitle">Nieuwe klant</h2>
+    <div class="modal-sub">Klantgegevens opslaan in het klantenbestand</div>
+    <div class="field"><label for="custName">Naam</label><input id="custName" type="text" placeholder="Voor- en achternaam"></div>
+    <div class="field"><label for="custAddress">Adres</label><input id="custAddress" type="text" placeholder="Straat, huisnummer, plaats"></div>
+    <div class="field"><label for="custPhone">Telefoon</label><input id="custPhone" type="tel" placeholder="06…"></div>
+    <div class="field"><label for="custEmail">E-mail</label><input id="custEmail" type="email" placeholder="naam@voorbeeld.nl"></div>
+    <div class="modal-btns">
+      <button class="btn-secondary" type="button" onclick="closeCustomerForm()">Annuleren</button>
+      <button class="btn-primary" type="button" onclick="saveCustomer()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let selectedCustomerId = null;
+  let selectedWorkorderId = null;
+  let editingCustomerId = null;
+
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  function loadCustomers() {
+    try {
+      const list = JSON.parse(localStorage.getItem('klanten') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function saveCustomers(list) {
+    localStorage.setItem('klanten', JSON.stringify(list));
+  }
+
+  function loadWorkorders() {
+    try {
+      const list = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function loadBonnetjes() {
+    try {
+      const list = JSON.parse(localStorage.getItem('bonnetjes') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function loadMeetbonnen() {
+    try {
+      const list = JSON.parse(localStorage.getItem('meetbonnen') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function initials(name) {
+    return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || '?';
+  }
+
+  function customerWorkorders(customer) {
+    const name = (customer.naam || customer.name || '').toLowerCase();
+    return loadWorkorders().filter(w => {
+      const fields = [
+        w.klantId, w.customerId,
+        w.client && w.client.id,
+        w.klant, w.klantNaam,
+        w.client && (w.client.name || w.client.naam)
+      ].filter(Boolean).join(' ').toLowerCase();
+      return fields.includes((customer.id || '').toLowerCase()) || (name && fields.includes(name));
+    });
+  }
+
+  function customerMeetbonnen(orders) {
+    const ids = new Set(orders.map(o => o.id));
+    return loadMeetbonnen().filter(m => ids.has(m.werkorderId || m.werkorder));
+  }
+
+  function orderRevenue(order) {
+    const products = Array.isArray(order.products)
+      ? order.products.reduce((sum, p) => sum + ((Number(p.quantity) || 1) * (Number(p.price) || 0)), 0)
+      : 0;
+    return Number(order.prijsTotaal || order.totaal || order.total || 0) || products;
+  }
+
+  function customerReceiptRevenue(orders) {
+    const ids = new Set(orders.map(o => o.id));
+    return loadBonnetjes()
+      .filter(b => ids.has(b.werkorderId))
+      .reduce((sum, b) => sum + (Number(b.bedrag) || 0), 0);
+  }
+
+  function formatEuro(value) {
+    return '€' + (Number(value) || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderCustomers() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const customers = loadCustomers().filter(c => {
+      const hay = [c.naam || c.name, c.adres || c.address, c.telefoon || c.phone].filter(Boolean).join(' ').toLowerCase();
+      return !q || hay.includes(q);
+    });
+    const el = document.getElementById('customersList');
+    if (!customers.length) {
+      el.innerHTML = `
+        <div class="empty">
+          <div class="empty-illu"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <strong>Nog geen klanten</strong>
+          Voeg je eerste klant toe om werkorders sneller te koppelen.
+          <button type="button" onclick="openCustomerForm()">+ Eerste klant toevoegen</button>
+        </div>`;
+      return;
+    }
+    el.innerHTML = customers.map(c => {
+      const name = c.naam || c.name || 'Onbekende klant';
+      const address = c.adres || c.address || 'Geen adres ingevuld';
+      const phone = c.telefoon || c.phone || 'Geen telefoon';
+      const count = customerWorkorders(c).length;
+      return `
+        <button class="customer-card" type="button" onclick="openCustomerDetail('${c.id}')">
+          <div class="avatar">${initials(name)}</div>
+          <div class="customer-body">
+            <div class="customer-name">${name}</div>
+            <div class="customer-meta">${address}</div>
+            <div class="customer-meta">${phone}</div>
+          </div>
+          <span class="badge">${count} WO</span>
+        </button>`;
+    }).join('');
+  }
+
+  function formatDate(value) {
+    if (!value) return 'Geen datum';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function typeLabel(type) {
+    const map = { vloer: 'Vloer', trap: 'Trap', raamdecoratie: 'Raamdecoratie', gordijnen: 'Gordijnen', horren: 'Horren', zonwering: 'Zonwering' };
+    return map[type] || type || 'Werkorder';
+  }
+
+  function getWerkorderTasks(order) {
+    try {
+      const map = JSON.parse(localStorage.getItem('werkorder_tasks') || '{}');
+      const stored = map && order && order.id ? map[order.id] : null;
+      if (Array.isArray(stored) && stored.length) return stored;
+    } catch (e) {}
+    return Array.isArray(order?.tasks) ? order.tasks : [];
+  }
+
+  function workorderStatusBadge(order) {
+    const tasks = getWerkorderTasks(order);
+    if (!tasks.length) {
+      const fallback = order.status || 'Concept';
+      return `<span class="status">${fallback}</span>`;
+    }
+    const total = tasks.length;
+    const done = tasks.filter(t => t.status === 'gereed').length;
+    if (done === total) {
+      return `<span class="status complete" title="Alle taken gereed">✓ Compleet</span>`;
+    }
+    if (done > 0 || tasks.some(t => t.status === 'in_uitvoering')) {
+      return `<span class="status in-progress" title="${done}/${total} taken gereed">${done}/${total} taken</span>`;
+    }
+    return `<span class="status idle" title="${total} taken gepland">${done}/${total} taken</span>`;
+  }
+
+  function dimensionsText(m) {
+    const w = m.breedte_cm || m.breedte || m.w;
+    const h = m.hoogte_cm || m.hoogte || m.h;
+    return w && h ? `${w} × ${h} cm` : 'Geen afmetingen';
+  }
+
+  function renderMonthlyChart(orders) {
+    const now = new Date();
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      months.push({ key, label: d.toLocaleDateString('nl-NL', { month: 'short' }), count: 0 });
+    }
+    orders.forEach(o => {
+      const d = new Date(o.date || o.datum || o.createdAt || 0);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const month = months.find(m => m.key === key);
+      if (month) month.count++;
+    });
+    const max = Math.max(1, ...months.map(m => m.count));
+    document.getElementById('monthlyChart').innerHTML = months.map(m => `
+      <div class="bar" title="${m.count} werkorders">
+        <div class="bar-fill" style="height:${Math.max(6, (m.count / max) * 70)}px"></div>
+        <div class="bar-label">${m.label}</div>
+      </div>
+    `).join('');
+  }
+
+  function openCustomerDetail(id) {
+    const customer = loadCustomers().find(c => c.id === id);
+    if (!customer) return;
+    selectedCustomerId = id;
+    selectedWorkorderId = null;
+    const name = customer.naam || customer.name || 'Onbekende klant';
+    const orders = customerWorkorders(customer).sort((a,b) => new Date(b.date || b.datum || b.createdAt || 0) - new Date(a.date || a.datum || a.createdAt || 0));
+    const meetbonnen = customerMeetbonnen(orders);
+    const revenue = orders.reduce((sum, o) => sum + orderRevenue(o), 0) + customerReceiptRevenue(orders);
+    const lastContact = orders[0]?.updatedAt || orders[0]?.date || orders[0]?.datum || orders[0]?.createdAt;
+    document.getElementById('detailName').textContent = name;
+    document.getElementById('detailSummary').textContent = `${orders.length} gekoppelde werkorder${orders.length === 1 ? '' : 's'}`;
+    document.getElementById('detailAddress').textContent = customer.adres || customer.address || 'Geen adres ingevuld';
+    document.getElementById('detailPhone').textContent = customer.telefoon || customer.phone || 'Geen telefoon ingevuld';
+    document.getElementById('detailEmail').textContent = customer.email || 'Geen e-mail ingevuld';
+    document.getElementById('dashRevenue').textContent = formatEuro(revenue);
+    document.getElementById('dashLastContact').textContent = lastContact ? formatDate(lastContact) : 'Nog geen contact';
+    renderMonthlyChart(orders);
+    updateDetailPrimaryButton(id);
+    document.getElementById('detailWorkorders').innerHTML = orders.length ? orders.map(w => `
+      <div class="timeline-item">
+        <div class="timeline-card workorder-item" id="wo_${w.id}" onclick="selectCustomerWorkorder('${w.id}')">
+          <div>
+            <div class="workorder-date">${formatDate(w.date || w.datum || w.createdAt)} · ${typeLabel(w.type || w.vloertype)}</div>
+            <div class="workorder-type">${w.subtype || 'Werkorder'} · ${formatEuro(orderRevenue(w))}</div>
+          </div>
+          <div class="wo-actions">
+            ${workorderStatusBadge(w)}
+            <a class="wo-icon" href="document.html?id=${encodeURIComponent(w.id)}&type=prijsopgave" onclick="event.stopPropagation()" title="Prijsopgave">📄</a>
+            <a class="wo-icon" href="document.html?id=${encodeURIComponent(w.id)}&type=factuur" onclick="event.stopPropagation()" title="Factuur">🧾</a>
+            <span class="wo-check">✓</span>
+          </div>
+        </div>
+      </div>
+    `).join('') : '<div class="workorder-item"><div class="workorder-type">Nog geen gekoppelde werkorders</div></div>';
+    document.getElementById('detailMeetbonnen').innerHTML = meetbonnen.length ? meetbonnen.map(m => `
+      <div class="meetbon-item">
+        <strong>${typeLabel(m.type)}${m.subtype ? ' · ' + m.subtype : ''}</strong>
+        ${dimensionsText(m)} · ${formatDate(m.datum)}
+      </div>
+    `).join('') : '<div class="meetbon-item"><strong>Geen meetbonnen</strong>Nog geen gekoppelde meetbonnen.</div>';
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function selectCustomerWorkorder(id) {
+    selectedWorkorderId = selectedWorkorderId === id ? null : id;
+    document.querySelectorAll('#detailWorkorders .workorder-item').forEach(el => el.classList.remove('selected'));
+    if (selectedWorkorderId) {
+      const el = document.getElementById('wo_' + selectedWorkorderId);
+      if (el) el.classList.add('selected');
+    }
+    updateDetailPrimaryButton(selectedCustomerId);
+  }
+
+  function updateDetailPrimaryButton(customerId) {
+    const btn = document.getElementById('newWorkorderBtn');
+    if (selectedWorkorderId) {
+      btn.textContent = '📂 Open werkorder';
+      btn.href = `werkorder.html?id=${encodeURIComponent(selectedWorkorderId)}`;
+    } else {
+      btn.textContent = '＋ Nieuwe werkorder voor deze klant';
+      btn.href = `werkorder.html?klant=${encodeURIComponent(customerId || '')}`;
+    }
+  }
+
+  function closeDetailOutside(e) { if (e.target === e.currentTarget) document.getElementById('detailModal').classList.remove('open'); }
+
+  function openCustomerForm(customer = null) {
+    editingCustomerId = customer ? customer.id : null;
+    document.getElementById('formTitle').textContent = customer ? 'Klant bewerken' : 'Nieuwe klant';
+    document.getElementById('custName').value = customer ? (customer.naam || customer.name || '') : '';
+    document.getElementById('custAddress').value = customer ? (customer.adres || customer.address || '') : '';
+    document.getElementById('custPhone').value = customer ? (customer.telefoon || customer.phone || '') : '';
+    document.getElementById('custEmail').value = customer ? (customer.email || '') : '';
+    document.getElementById('formModal').classList.add('open');
+    setTimeout(() => document.getElementById('custName').focus(), 50);
+  }
+
+  function editSelectedCustomer() {
+    const customer = loadCustomers().find(c => c.id === selectedCustomerId);
+    if (!customer) return;
+    document.getElementById('detailModal').classList.remove('open');
+    openCustomerForm(customer);
+  }
+
+  function closeCustomerForm() {
+    document.getElementById('formModal').classList.remove('open');
+  }
+
+  function closeFormOutside(e) { if (e.target === e.currentTarget) closeCustomerForm(); }
+
+  function saveCustomer() {
+    const name = document.getElementById('custName').value.trim();
+    if (!name) { showToast('Vul een naam in'); return; }
+    const customers = loadCustomers();
+    const data = {
+      id: editingCustomerId || 'klant_' + Date.now(),
+      naam: name,
+      adres: document.getElementById('custAddress').value.trim(),
+      telefoon: document.getElementById('custPhone').value.trim(),
+      email: document.getElementById('custEmail').value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    const idx = customers.findIndex(c => c.id === editingCustomerId);
+    if (idx >= 0) customers[idx] = { ...customers[idx], ...data };
+    else customers.push({ ...data, createdAt: new Date().toISOString() });
+    saveCustomers(customers);
+    closeCustomerForm();
+    renderCustomers();
+    showToast('✓ Klant opgeslagen');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  renderCustomers();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Werkorder overzicht · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+
+  main { flex: 1; padding: 20px 16px 130px; display: flex; flex-direction: column; gap: 14px; max-width: 620px; margin: 0 auto; width: 100%; }
+
+  /* ---------- Hero / summary ---------- */
+  .hero { background: linear-gradient(135deg, #1a2744 0%, #243559 60%, #2a4b87 100%); color: white; border-radius: 18px; padding: 20px 22px; box-shadow: 0 16px 40px -16px rgba(26,39,68,0.42); position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 100% 0%, rgba(255,255,255,0.14), transparent 50%); pointer-events: none; }
+  .hero .label { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.78; }
+  .hero .title { font-size: 22px; font-weight: 700; margin-top: 6px; line-height: 1.2; letter-spacing: -0.4px; word-break: break-word; position: relative; }
+  .hero .meta { font-size: 12px; font-weight: 400; opacity: 0.9; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 12px; position: relative; }
+  .hero .meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .hero .actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; position: relative; }
+  .hero .pill { padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: white; backdrop-filter: blur(4px); }
+
+  .empty-hero { background: #fffbf2; color: #92400e; border: 1px solid #fde68a; border-radius: 18px; padding: 20px; box-shadow: 0 4px 16px rgba(245,158,11,0.12); }
+  .empty-hero strong { display: block; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .empty-hero a { color: #b45309; font-weight: 600; }
+
+  /* ---------- Section card ---------- */
+  .overview-section { background: white; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 2px 10px rgba(26,39,68,0.04); overflow: hidden; transition: box-shadow 0.2s; }
+  .overview-section:hover { box-shadow: 0 6px 22px rgba(26,39,68,0.08); }
+  .section-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: white; }
+  .section-head .icon { width: 38px; height: 38px; border-radius: 10px; background: #eef3fb; color: #1a2744; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .section-head .title { flex: 1; min-width: 0; }
+  .section-head .title h2 { font-size: 15px; font-weight: 700; color: #1a2744; letter-spacing: -0.1px; }
+  .section-head .title .sub { font-size: 11px; color: #94a3b8; font-weight: 400; margin-top: 2px; line-height: 1.3; }
+  .section-head .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .section-edit { width: 36px; height: 36px; border-radius: 10px; background: #f1f5f9; color: #1a2744; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 13px; transition: background 0.15s, transform 0.1s; }
+  .section-edit:hover { background: #e2e8f0; }
+  .section-edit:active { transform: scale(0.94); }
+  .section-edit svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .section-toggle { width: 36px; height: 36px; border-radius: 10px; background: transparent; color: #64748b; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s, transform 0.2s ease; }
+  .section-toggle:hover { background: #f1f5f9; color: #1a2744; }
+  .section-toggle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s ease; }
+  .overview-section[data-collapsed="true"] .section-toggle svg { transform: rotate(-90deg); }
+  .section-body { padding: 0 18px 18px; max-height: 4000px; overflow: hidden; transition: max-height 0.35s cubic-bezier(.2,.8,.2,1), padding 0.25s ease, opacity 0.25s ease; }
+  .overview-section[data-collapsed="true"] .section-body { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0.4; }
+
+  /* ---------- Section colors ---------- */
+  .overview-section.s-klant .icon { background: #eef3fb; color: #1a2744; }
+  .overview-section.s-info .icon { background: #f0f5ff; color: #2a4b87; }
+  .overview-section.s-products .icon { background: #ecfdf5; color: #047857; }
+  .overview-section.s-meetbon .icon { background: #fff4e0; color: #d97706; }
+  .overview-section.s-photos .icon { background: #fef2f2; color: #b91c1c; }
+  .overview-section.s-tasks .icon { background: #f0e9ff; color: #5b21b6; }
+
+  /* ---------- Klant grid ---------- */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .info-row { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .info-row.full { grid-column: 1 / -1; }
+  .info-row .lbl { font-size: 10px; font-weight: 600; color: #94a3b8; letter-spacing: 0.5px; text-transform: uppercase; }
+  .info-row .val { font-size: 14px; font-weight: 600; color: #1a2744; word-break: break-word; line-height: 1.35; }
+  .info-row .val.muted { color: #cbd5e1; font-weight: 400; }
+
+  /* ---------- Werkorder info ---------- */
+  .info-list { display: flex; flex-direction: column; gap: 8px; }
+  .info-list-row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; padding: 10px 12px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 10px; }
+  .info-list-row .lbl { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .info-list-row .val { font-size: 14px; font-weight: 600; color: #1a2744; word-break: break-word; line-height: 1.4; }
+  .info-list-row .val.muted { color: #cbd5e1; font-weight: 400; }
+  .info-list-row .val pre { font-family: inherit; font-size: 13px; font-weight: 400; color: #1a2744; white-space: pre-wrap; line-height: 1.45; }
+
+  /* ---------- Producten ---------- */
+  .products-list { display: flex; flex-direction: column; gap: 8px; }
+  .product-line { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 11px 13px; border: 1px solid #e2e8f0; border-radius: 10px; }
+  .product-line .name { font-size: 13px; font-weight: 600; color: #1a2744; line-height: 1.3; }
+  .product-line .sku { font-size: 10px; color: #94a3b8; margin-top: 2px; letter-spacing: 0.3px; }
+  .product-line .qty { font-size: 11px; color: #64748b; font-weight: 500; text-align: right; white-space: nowrap; }
+  .product-line .price { font-size: 14px; font-weight: 700; color: #1a2744; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .products-totals { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e2e8f0; display: flex; flex-direction: column; gap: 5px; }
+  .totals-row { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; }
+  .totals-row .v { font-variant-numeric: tabular-nums; color: #1a2744; font-weight: 500; }
+  .totals-row.grand { padding-top: 8px; border-top: 1px dashed #e2e8f0; font-size: 15px; font-weight: 700; color: #1a2744; margin-top: 4px; }
+  .totals-row.grand .v { font-size: 16px; font-weight: 700; }
+
+  /* ---------- Meetbon ---------- */
+  .meetbon-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .meetbon-card:last-child { margin-bottom: 0; }
+  .meetbon-card .mb-head { display: flex; align-items: center; gap: 10px; }
+  .meetbon-card .mb-icon { width: 30px; height: 30px; border-radius: 8px; background: #1a2744; color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .meetbon-card .mb-title { font-size: 13px; font-weight: 700; color: #1a2744; line-height: 1.3; }
+  .meetbon-card .mb-sub { font-size: 11px; color: #94a3b8; font-weight: 400; line-height: 1.3; }
+  .meetbon-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .meetbon-field { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+  .meetbon-field .lbl { font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
+  .meetbon-field .val { font-size: 13px; font-weight: 600; color: #1a2744; margin-top: 2px; word-break: break-word; }
+  .meetbon-field.full { grid-column: 1 / -1; }
+  .meetbon-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .meetbon-tag { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 99px; background: #eef3fb; color: #1a2744; letter-spacing: 0.2px; }
+  .meetbon-tag.success { background: #d1fae5; color: #047857; }
+  .meetbon-tag.warn { background: #fff4e0; color: #b45309; }
+  .raam-summary { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+  .raam-summary .raam-title { font-size: 12px; font-weight: 700; color: #1a2744; margin-bottom: 6px; }
+
+  /* ---------- Foto's ---------- */
+  .photo-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .photo-thumb { position: relative; flex: 0 0 calc(33.333% - 7px); aspect-ratio: 1/1; border-radius: 12px; overflow: hidden; background: #1a2744; cursor: pointer; transition: transform 0.15s, box-shadow 0.2s; }
+  .photo-thumb:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(26,39,68,0.32); }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-thumb .photo-caption { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, transparent 0%, rgba(15,26,48,0.78) 100%); color: white; font-size: 10px; font-weight: 500; padding: 14px 8px 6px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo-thumb .photo-num { position: absolute; top: 6px; left: 6px; background: rgba(15,26,48,0.78); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  @media (max-width: 480px) {
+    .photo-thumb { flex: 0 0 calc(50% - 5px); }
+  }
+
+  /* ---------- Taken ---------- */
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+  .task-item { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; }
+  .task-item .num { width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #1a2744; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .task-item .label { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: #1a2744; }
+  .task-status { font-size: 10px; font-weight: 700; letter-spacing: 0.3px; padding: 4px 10px; border-radius: 99px; background: #f1f5f9; color: #64748b; white-space: nowrap; flex-shrink: 0; }
+  .task-status.gepland { background: #f1f5f9; color: #64748b; }
+  .task-status.in_uitvoering { background: #fff4e0; color: #d97706; }
+  .task-status.gereed { background: #d1fae5; color: #047857; }
+  .task-item.done .label { text-decoration: line-through; color: #94a3b8; }
+  .task-progress { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; }
+  .task-progress.complete { background: #ecfdf5; border-color: #a7f3d0; }
+  .task-progress .bar { flex: 1; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .task-progress .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #1a2744, #2a4b87); border-radius: 99px; transition: width 0.3s ease; }
+  .task-progress.complete .bar > span { background: linear-gradient(90deg, #10b981, #34d399); }
+  .task-progress .meta { font-size: 12px; font-weight: 700; color: #1a2744; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .task-progress.complete .meta { color: #047857; }
+
+  /* ---------- Empty / placeholders ---------- */
+  .empty-mini { padding: 14px 12px; text-align: center; color: #94a3b8; font-size: 12px; font-weight: 300; line-height: 1.5; border: 1px dashed #e2e8f0; border-radius: 10px; }
+  .empty-mini strong { display: block; color: #1a2744; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .empty-mini a { color: #1a2744; font-weight: 600; }
+
+  /* ---------- Facturatie call-to-action ---------- */
+  .facturatie-card { background: linear-gradient(160deg, #1a2744 0%, #243559 60%, #2a4b87 100%); color: white; border-radius: 18px; padding: 22px 22px 24px; box-shadow: 0 18px 44px -16px rgba(26,39,68,0.45); position: relative; overflow: hidden; }
+  .facturatie-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 100% 0%, rgba(255,255,255,0.16), transparent 55%); pointer-events: none; }
+  .facturatie-card .label { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.78; position: relative; }
+  .facturatie-card .title { font-size: 20px; font-weight: 700; margin-top: 6px; line-height: 1.2; letter-spacing: -0.3px; position: relative; }
+  .facturatie-card .desc { font-size: 13px; font-weight: 400; opacity: 0.85; margin-top: 8px; line-height: 1.5; position: relative; max-width: 480px; }
+  .facturatie-actions { margin-top: 18px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; position: relative; }
+  .facturatie-btn { padding: 18px 16px; border: none; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.12s, box-shadow 0.2s, background 0.15s; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; line-height: 1.3; min-height: 80px; }
+  .facturatie-btn:hover { transform: translateY(-2px); }
+  .facturatie-btn:active { transform: translateY(0) scale(0.98); }
+  .facturatie-btn .btn-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .facturatie-btn .btn-title svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .facturatie-btn .btn-sub { font-size: 11px; font-weight: 400; opacity: 0.85; line-height: 1.35; }
+  .facturatie-btn.link { background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.32); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .facturatie-btn.link:hover { background: rgba(255,255,255,0.22); }
+  .facturatie-btn.create { background: white; color: #1a2744; box-shadow: 0 8px 22px -8px rgba(0,0,0,0.32); }
+  .facturatie-btn.create:hover { background: #f8fafc; }
+  .invoiced-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.18); color: #a7f3d0; border: 1px solid rgba(16,185,129,0.4); padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; margin-top: 14px; position: relative; }
+  .invoiced-badge::before { content: '✓'; font-size: 13px; }
+  @media (max-width: 480px) {
+    .facturatie-actions { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Modal (factuur kiezen) ---------- */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 620px; animation: modalSlide 0.25s cubic-bezier(.2,.8,.2,1); max-height: 88vh; overflow-y: auto; }
+  @keyframes modalSlide { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: #1a2744; }
+  .modal .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; font-weight: 300; line-height: 1.45; }
+  .modal-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+  .modal-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; cursor: pointer; background: white; font-family: inherit; text-align: left; transition: border-color 0.15s, background 0.15s, transform 0.1s; }
+  .modal-item:hover { border-color: #1a2744; background: #f8fafc; }
+  .modal-item:active { transform: scale(0.98); }
+  .modal-item .body { min-width: 0; flex: 1; }
+  .modal-item .id { font-size: 14px; font-weight: 700; color: #1a2744; font-variant-numeric: tabular-nums; letter-spacing: 0.2px; }
+  .modal-item .meta { font-size: 11px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+  .modal-item .total { font-size: 14px; font-weight: 700; color: #1a2744; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+  .modal-item .status-pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: 0.3px; margin-top: 4px; }
+  .modal-item .status-concept { background: #f1f5f9; color: #64748b; }
+  .modal-item .status-verzonden { background: #fff4e0; color: #d97706; }
+  .modal-item .status-other { background: #eef3fb; color: #2a4b87; }
+  .modal-empty { text-align: center; padding: 26px 14px; color: #94a3b8; font-size: 13px; line-height: 1.5; }
+  .modal-empty strong { display: block; color: #1a2744; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns button { flex: 1; padding: 13px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .modal-btn-secondary { background: #f1f5f9; color: #64748b; }
+  .modal-btn-primary { background: #1a2744; color: white; }
+
+  /* ---------- Action bar ---------- */
+  .action-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 -4px 18px rgba(15,26,48,0.06); }
+  .action-bar-inner { max-width: 620px; margin: 0 auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { padding: 14px 16px; border: none; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.1s, box-shadow 0.2s; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+  .btn-primary { flex: 1; min-width: 200px; background: #1a2744; color: white; box-shadow: 0 4px 14px rgba(26,39,68,0.18); }
+  .btn-primary:hover { background: #0f1a30; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { padding: 14px 16px; background: #eef3fb; color: #1a2744; }
+  .btn-secondary:hover { background: #dde7f5; }
+  .btn-print { background: white; color: #1a2744; border: 1px solid #cbd5e1; }
+  .btn-print:hover { background: #f1f5f9; border-color: #1a2744; }
+
+  /* ---------- Gallery ---------- */
+  .gallery-modal { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.92); z-index: 99; align-items: center; justify-content: center; padding: 20px; }
+  .gallery-modal.open { display: flex; }
+  .gallery-modal img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 12px; }
+  .gallery-close { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,0.18); color: white; font-size: 22px; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .gallery-caption { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: white; font-size: 13px; font-weight: 500; max-width: 80%; text-align: center; background: rgba(15,26,48,0.6); padding: 8px 16px; border-radius: 99px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+  #toast { display: none; position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 11px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 10px 30px -6px rgba(26,39,68,0.35); }
+
+  /* ---------- Header / side menu (consistent) ---------- */
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s cubic-bezier(.2,.8,.2,1); box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); will-change: transform; }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+
+  .print-header { display: none; }
+  .print-footer { display: none; }
+
+  /* ---------- Animations ---------- */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .hero, .empty-hero, .overview-section { animation: itemSlideUp 220ms ease-out both; }
+  .overview-section:nth-of-type(1) { animation-delay: 30ms; }
+  .overview-section:nth-of-type(2) { animation-delay: 55ms; }
+  .overview-section:nth-of-type(3) { animation-delay: 80ms; }
+  .overview-section:nth-of-type(4) { animation-delay: 105ms; }
+  .overview-section:nth-of-type(5) { animation-delay: 130ms; }
+  .overview-section:nth-of-type(6) { animation-delay: 155ms; }
+  button, a { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* ---------- PRINT ---------- */
+  @media print {
+    @page { margin: 18mm 14mm 22mm; }
+    html, body { background: white !important; color: #000 !important; }
+    body { font-family: 'Outfit', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    header.app-header, .menu-overlay, .side-menu, .action-bar, .gallery-modal, #toast, .section-edit, .section-toggle, .modal-bg, .facturatie-card { display: none !important; }
+    main { padding: 0 !important; max-width: none !important; gap: 12px !important; }
+    .print-header { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 24px; margin: 0 0 18px; border-bottom: 1.5px solid #1a2744; padding-bottom: 12px; }
+    .print-header img { width: 170px; max-height: 60px; object-fit: contain; mix-blend-mode: multiply; }
+    .print-header .company { text-align: right; font-size: 11px; line-height: 1.45; color: #1a2744; }
+    .print-footer { display: block !important; position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #1a2744; padding-top: 6px; font-size: 10px; color: #1a2744; text-align: center; }
+    .print-footer::after { content: "Brouwer WPI · Pagina " counter(page) " · " attr(data-date); }
+    .hero { background: #1a2744 !important; color: white !important; box-shadow: none !important; border-radius: 12px !important; }
+    .empty-hero { background: white !important; color: #b45309 !important; border: 1px solid #b45309 !important; box-shadow: none !important; }
+    .overview-section { box-shadow: none !important; border: 1px solid #1a2744 !important; border-radius: 12px !important; break-inside: avoid; page-break-inside: avoid; }
+    .overview-section[data-collapsed="true"] .section-body { max-height: none !important; padding: 0 18px 18px !important; opacity: 1 !important; }
+    .overview-section[data-collapsed="true"] .section-toggle svg { transform: none !important; }
+    .section-head { padding: 12px 16px !important; background: #f8fafc !important; border-bottom: 1px solid #e2e8f0 !important; }
+    .section-head .icon { background: #1a2744 !important; color: white !important; }
+    .info-row, .info-list-row, .product-line, .meetbon-card, .meetbon-field, .raam-summary, .task-item, .task-progress { background: white !important; border: 1px solid #e2e8f0 !important; }
+    .meetbon-tag { background: #f1f5f9 !important; color: #1a2744 !important; border: 1px solid #cbd5e1; }
+    .task-status { background: #f1f5f9 !important; color: #1a2744 !important; border: 1px solid #cbd5e1; }
+    .photo-thumb { break-inside: avoid; box-shadow: none !important; }
+    .photo-thumb .photo-caption { background: rgba(15,26,48,0.75) !important; color: white !important; }
+    a, button { text-decoration: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile">
+    <div class="menu-avatar">PB</div>
+    <div>
+      <div class="menu-name">Patrick Brouwer</div>
+      <div class="menu-role">Beheerder</div>
+    </div>
+  </div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom">
+    <button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button>
+    <button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button>
+  </div>
+</nav>
+
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">OVERZICHT</span></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
+</header>
+
+<div class="print-header">
+  <img src="brouwer-logo.png" alt="Brouwer WPI">
+  <div class="company">
+    <strong>Brouwer WPI BV</strong><br>
+    Hessenweg 188, 3791 PN Achterveld<br>
+    Tel: 0342 452468 · KVK: 72002271
+  </div>
+</div>
+<div class="print-footer" id="printFooter"></div>
+
+<main id="overviewMain">
+  <div id="hero"></div>
+  <div id="sections"></div>
+  <div id="facturatieCard"></div>
+</main>
+
+<div class="modal-bg" id="linkModal" onclick="closeLinkOutside(event)">
+  <div class="modal">
+    <h2>Koppelen aan lopende factuur</h2>
+    <div class="modal-sub">Kies een open factuur. De producten, meetbon en klantgegevens van deze werkorder worden als nieuwe regel toegevoegd.</div>
+    <div class="modal-list" id="linkList"></div>
+    <div class="modal-btns">
+      <button type="button" class="modal-btn-secondary" onclick="closeLinkModal()">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div class="action-bar">
+  <div class="action-bar-inner">
+    <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Afdrukken</button>
+    <a class="btn btn-secondary" id="editFullLink" href="werkorder.html">Werkorder bewerken</a>
+    <a class="btn btn-primary" id="bonLink" href="bon.html">Naar bon →</a>
+  </div>
+</div>
+
+<div class="gallery-modal" id="galleryModal" onclick="closeGalleryOutside(event)">
+  <button type="button" class="gallery-close" onclick="closeGallery()" aria-label="Sluiten">✕</button>
+  <img id="galleryImage" alt="Foto vergroot">
+  <div class="gallery-caption" id="galleryCaption" style="display:none;"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const TYPE_CHOICES = [
+    { key: 'vloer',      type: 'vloer',         label: 'Vloer' },
+    { key: 'trap',       type: 'trap',          label: 'Trap' },
+    { key: 'jaloezie',   type: 'raamdecoratie', subtype: 'Jaloezie',   label: 'Jaloezie' },
+    { key: 'rolgordijn', type: 'raamdecoratie', subtype: 'Rolgordijn', label: 'Rolgordijn' },
+    { key: 'duette',     type: 'raamdecoratie', subtype: 'Duette',     label: 'Duette' },
+    { key: 'gordijnen',  type: 'gordijnen',     label: 'Gordijnen' },
+    { key: 'horren',     type: 'horren',        label: 'Horren' },
+    { key: 'zonwering',  type: 'zonwering',     label: 'Zonwering' },
+    { key: 'trufit',     type: 'raamdecoratie', montage: 'TruFit',     label: 'TruFit montage' }
+  ];
+
+  const TASK_TEMPLATES = {
+    vloer: ['Ondervloer leggen', 'Vloer leggen', 'Plint plaatsen', 'Profielen afwerken'],
+    trap: ['Trap opmeten', 'Trap leggen', 'Trap afwerken'],
+    raamdecoratie: ['Meten', 'Bestellen', 'Monteren'],
+    gordijnen: ['Meten', 'Stof bestellen', 'Rails monteren', 'Gordijnen ophangen'],
+    horren: ['Meten', 'Hor bestellen', 'Monteren'],
+    zonwering: ['Meten', 'Bestellen', 'Monteren']
+  };
+  const TASK_LABELS = { gepland: 'Gepland', in_uitvoering: 'In uitvoering', gereed: 'Gereed' };
+
+  const ICONS = {
+    klant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    products: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+    meetbon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="3 3 3 21 21 21"/><path d="M3 17l5-5 4 4 8-8"/></svg>',
+    photos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
+  };
+
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  // ---------- Storage helpers ----------
+  function loadWerkorders() {
+    try {
+      const list = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function getActiveWerkorderId() {
+    const fromUrl = new URLSearchParams(location.search).get('id');
+    if (fromUrl) return fromUrl;
+    try {
+      const raw = localStorage.getItem('active_werkorder');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === 'string') return parsed;
+      return parsed?.id || null;
+    } catch (e) {
+      return localStorage.getItem('active_werkorder') || null;
+    }
+  }
+
+  function loadMeetbonnen(werkorderId) {
+    try {
+      const list = JSON.parse(localStorage.getItem('meetbonnen') || '[]');
+      if (!Array.isArray(list)) return [];
+      return list.filter(m => String(m.werkorderId || m.werkorder || '') === String(werkorderId || ''));
+    } catch (e) { return []; }
+  }
+
+  function getTasksFor(werkorderId, fallbackOrder) {
+    try {
+      const map = JSON.parse(localStorage.getItem('werkorder_tasks') || '{}');
+      if (werkorderId && Array.isArray(map?.[werkorderId]) && map[werkorderId].length) return map[werkorderId];
+    } catch (e) {}
+    return Array.isArray(fallbackOrder?.tasks) ? fallbackOrder.tasks : [];
+  }
+
+  // ---------- Format helpers ----------
+  function euro(value) {
+    const n = Number(value) || 0;
+    return '€' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatNumber(value, max = 2) {
+    return Number(value || 0).toLocaleString('nl-NL', { minimumFractionDigits: 0, maximumFractionDigits: max });
+  }
+
+  function formatM2(v) {
+    return Number(v || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+  }
+
+  function formatDate(value) {
+    if (!value) return '—';
+    const d = (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+      ? new Date(value + 'T00:00:00') : new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleDateString('nl-NL', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  function deriveTypeChoiceKey(wo) {
+    if (!wo) return null;
+    if (wo.typeChoiceKey) return wo.typeChoiceKey;
+    if (wo.type === 'raamdecoratie') {
+      if (wo.windowTreatment?.montage === 'TruFit' && !wo.subtype) return 'trufit';
+      if (wo.subtype === 'Jaloezie') return 'jaloezie';
+      if (wo.subtype === 'Rolgordijn') return 'rolgordijn';
+      if (wo.subtype === 'Duette') return 'duette';
+      if (wo.windowTreatment?.montage === 'TruFit') return 'trufit';
+    }
+    return wo.type || null;
+  }
+
+  function typeLabel(key, fallbackType) {
+    const choice = TYPE_CHOICES.find(c => c.key === key);
+    if (choice) return choice.label;
+    if (fallbackType) return fallbackType[0].toUpperCase() + fallbackType.slice(1);
+    return 'Werkorder';
+  }
+
+  function parseAddressParts(address) {
+    if (!address) return { street: '', postcode: '', city: '' };
+    const lines = String(address).split(/\r?\n|,\s*/).map(l => l.trim()).filter(Boolean);
+    const re = /\b(\d{4})\s?([A-Z]{2})\b/i;
+    let street = '', postcode = '', city = '';
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(re);
+      if (m) {
+        postcode = `${m[1]} ${m[2].toUpperCase()}`;
+        const rest = lines[i].replace(re, '').replace(/[,\-]/g, ' ').trim();
+        if (rest) city = rest;
+        else if (lines[i + 1]) city = lines[i + 1];
+        street = lines.slice(0, i).join(', ').trim();
+        break;
+      }
+    }
+    if (!postcode) street = lines.join(', ');
+    return { street, postcode, city };
+  }
+
+  // ---------- Section building ----------
+  function sectionShell(opts) {
+    const id = opts.id;
+    const editHref = opts.editHref || '';
+    const editLabel = opts.editLabel || 'Bewerken';
+    const editIcon = ICONS.edit;
+    const sectionId = `section-${id}`;
+    return `
+      <section class="overview-section s-${id}" id="${sectionId}" data-collapsed="false">
+        <div class="section-head">
+          <span class="icon">${ICONS[id] || ''}</span>
+          <div class="title">
+            <h2>${escapeHtml(opts.title)}</h2>
+            <div class="sub">${escapeHtml(opts.sub || '')}</div>
+          </div>
+          <div class="actions">
+            ${editHref ? `<a class="section-edit" href="${editHref}" title="${escapeHtml(editLabel)}" aria-label="${escapeHtml(editLabel)}">${editIcon}</a>` : ''}
+            <button class="section-toggle" type="button" onclick="toggleSection('${sectionId}')" aria-label="Inklappen">${ICONS.chevron}</button>
+          </div>
+        </div>
+        <div class="section-body">${opts.body || ''}</div>
+      </section>
+    `;
+  }
+
+  function buildHero(wo) {
+    if (!wo) {
+      return `
+        <div class="empty-hero">
+          <strong>Geen actieve werkorder</strong>
+          Open een werkorder via <a href="klanten.html">Werkorders</a> of maak een <a href="werkorder.html">nieuwe</a> aan.
+        </div>`;
+    }
+    const klantNaam = clientName(wo);
+    const choiceKey = deriveTypeChoiceKey(wo);
+    const tLabel = typeLabel(choiceKey, wo.type);
+    const dateStr = formatDate(wo.date || wo.datum || wo.createdAt);
+    const tasks = getTasksFor(wo.id, wo);
+    const totalTasks = tasks.length;
+    const doneTasks = tasks.filter(t => t.status === 'gereed').length;
+    const taskBadge = totalTasks > 0
+      ? (doneTasks === totalTasks ? '✓ Compleet' : `${doneTasks}/${totalTasks} taken gereed`)
+      : 'Geen taken';
+    return `
+      <section class="hero">
+        <span class="label">Werkorder overzicht</span>
+        <div class="title">${escapeHtml(klantNaam)} · ${escapeHtml(tLabel)}</div>
+        <div class="meta">
+          <span>📅 ${escapeHtml(dateStr)}</span>
+          <span># ${escapeHtml(wo.id || '—')}</span>
+        </div>
+        <div class="actions">
+          <span class="pill">${escapeHtml(tLabel)}</span>
+          <span class="pill">${escapeHtml(taskBadge)}</span>
+        </div>
+      </section>
+    `;
+  }
+
+  function clientName(wo) {
+    const c = wo.client || {};
+    if (c.voornaam || c.achternaam) return [c.voornaam, c.achternaam].filter(Boolean).join(' ').trim();
+    return c.name || c.naam || 'Onbekende klant';
+  }
+
+  // ---------- Klantgegevens ----------
+  function buildKlantSection(wo) {
+    const c = wo.client || {};
+    const fullAddress = c.address || c.adres || [
+      [c.straat, c.huisnummer].filter(Boolean).join(' '),
+      [c.postcode, c.woonplaats].filter(Boolean).join(' ')
+    ].filter(Boolean).join(', ');
+    const parts = parseAddressParts(fullAddress);
+    const voornaam = c.voornaam || (c.name ? c.name.split(/\s+/).slice(0, -1).join(' ') : '');
+    const achternaam = c.achternaam || (c.name ? c.name.split(/\s+/).pop() : '');
+    const straat = c.straat || (c.huisnummer ? '' : parts.street) || parts.street;
+    const huisnummer = c.huisnummer || '';
+    const straatHuisnr = [straat, huisnummer].filter(Boolean).join(' ').trim() || parts.street || '—';
+    const postcode = (c.postcode || parts.postcode || '').trim() || '—';
+    const woonplaats = (c.woonplaats || parts.city || '').trim() || '—';
+    const tel = c.telefoon || c.phone || '';
+    const email = c.email || '';
+
+    const body = `
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="lbl">Voornaam</span>
+          <span class="val ${voornaam ? '' : 'muted'}">${escapeHtml(voornaam || '—')}</span>
+        </div>
+        <div class="info-row">
+          <span class="lbl">Achternaam</span>
+          <span class="val ${achternaam ? '' : 'muted'}">${escapeHtml(achternaam || '—')}</span>
+        </div>
+        <div class="info-row full">
+          <span class="lbl">Straat + huisnummer</span>
+          <span class="val ${straatHuisnr === '—' ? 'muted' : ''}">${escapeHtml(straatHuisnr)}</span>
+        </div>
+        <div class="info-row">
+          <span class="lbl">Postcode</span>
+          <span class="val ${postcode === '—' ? 'muted' : ''}">${escapeHtml(postcode)}</span>
+        </div>
+        <div class="info-row">
+          <span class="lbl">Woonplaats</span>
+          <span class="val ${woonplaats === '—' ? 'muted' : ''}">${escapeHtml(woonplaats)}</span>
+        </div>
+        <div class="info-row">
+          <span class="lbl">Telefoon</span>
+          <span class="val ${tel ? '' : 'muted'}">${escapeHtml(tel || '—')}</span>
+        </div>
+        <div class="info-row">
+          <span class="lbl">E-mail</span>
+          <span class="val ${email ? '' : 'muted'}">${escapeHtml(email || '—')}</span>
+        </div>
+      </div>
+    `;
+    return sectionShell({
+      id: 'klant',
+      title: 'Klantgegevens',
+      sub: clientName(wo),
+      editHref: `werkorder.html?id=${encodeURIComponent(wo.id || '')}&focus=klant`,
+      editLabel: 'Klant bewerken',
+      body
+    });
+  }
+
+  // ---------- Werkorder info ----------
+  function buildInfoSection(wo) {
+    const choiceKey = deriveTypeChoiceKey(wo);
+    const tLabel = typeLabel(choiceKey, wo.type);
+    const subDetail = [];
+    if (wo.subtype) subDetail.push(wo.subtype);
+    if (wo.windowTreatment?.montage) subDetail.push(`Montage: ${wo.windowTreatment.montage}`);
+    if (wo.montage) subDetail.push(`Montage: ${wo.montage}`);
+    const description = wo.description || wo.omschrijving || '';
+
+    const body = `
+      <div class="info-list">
+        <div class="info-list-row">
+          <span class="lbl">Werkorder ID</span>
+          <span class="val">${escapeHtml(wo.id || '—')}</span>
+        </div>
+        <div class="info-list-row">
+          <span class="lbl">Type</span>
+          <span class="val">${escapeHtml(tLabel)}${subDetail.length ? ` <span style="font-weight:400;color:#64748b;">· ${escapeHtml(subDetail.join(' · '))}</span>` : ''}</span>
+        </div>
+        <div class="info-list-row">
+          <span class="lbl">Datum</span>
+          <span class="val">${escapeHtml(formatDate(wo.date || wo.datum || wo.createdAt))}</span>
+        </div>
+        <div class="info-list-row">
+          <span class="lbl">Aangemaakt</span>
+          <span class="val">${escapeHtml(formatDate(wo.createdAt))}</span>
+        </div>
+        ${wo.updatedAt ? `
+          <div class="info-list-row">
+            <span class="lbl">Bijgewerkt</span>
+            <span class="val">${escapeHtml(formatDate(wo.updatedAt))}</span>
+          </div>` : ''}
+        <div class="info-list-row">
+          <span class="lbl">Opmerkingen</span>
+          <span class="val ${description ? '' : 'muted'}"><pre>${description ? escapeHtml(description) : '—'}</pre></span>
+        </div>
+      </div>
+    `;
+    return sectionShell({
+      id: 'info',
+      title: 'Werkorder info',
+      sub: 'ID, type, datum en opmerkingen',
+      editHref: `werkorder.html?id=${encodeURIComponent(wo.id || '')}`,
+      editLabel: 'Werkorder bewerken',
+      body
+    });
+  }
+
+  // ---------- Producten ----------
+  function buildProductsSection(wo) {
+    const products = Array.isArray(wo.products) ? wo.products : [];
+    if (!products.length) {
+      const body = `<div class="empty-mini"><strong>Geen producten</strong>Voeg producten toe via de <a href="catalogus.html">catalogus</a>.</div>`;
+      return sectionShell({
+        id: 'products',
+        title: 'Gekozen producten',
+        sub: 'Geen producten gekoppeld',
+        editHref: 'catalogus.html',
+        editLabel: 'Producten kiezen',
+        body
+      });
+    }
+    let subtotal = 0;
+    const lines = products.map(p => {
+      const name = p.name || `${p.merk || ''} ${p.collectie || ''}`.trim() || 'Product';
+      const sku = p.sku || '';
+      const qty = Number(p.quantity) || 1;
+      const price = Number(p.price ?? p.prijs) || 0;
+      const unit = p.unit || p.eenheid || 'stuk';
+      const lineTotal = qty * price;
+      subtotal += lineTotal;
+      return `
+        <div class="product-line">
+          <div>
+            <div class="name">${escapeHtml(name)}</div>
+            ${sku ? `<div class="sku">${escapeHtml(sku)}${p.categorie ? ' · ' + escapeHtml(p.categorie) : ''}</div>` : ''}
+          </div>
+          <div>
+            <div class="qty">${formatNumber(qty)} ${escapeHtml(unit)}${price ? ` × ${euro(price)}` : ''}</div>
+            ${price ? `<div class="price">${euro(lineTotal)}</div>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    const vat = subtotal * 0.21;
+    const grand = subtotal + vat;
+    const totals = subtotal > 0 ? `
+      <div class="products-totals">
+        <div class="totals-row"><span>Subtotaal</span><span class="v">${euro(subtotal)}</span></div>
+        <div class="totals-row"><span>BTW (21%)</span><span class="v">${euro(vat)}</span></div>
+        <div class="totals-row grand"><span>Totaal</span><span class="v">${euro(grand)}</span></div>
+      </div>
+    ` : '';
+
+    const body = `
+      <div class="products-list">${lines}</div>
+      ${totals}
+    `;
+
+    return sectionShell({
+      id: 'products',
+      title: 'Gekozen producten',
+      sub: `${products.length} product${products.length === 1 ? '' : 'en'} uit de catalogus`,
+      editHref: 'catalogus.html',
+      editLabel: 'Producten kiezen',
+      body
+    });
+  }
+
+  // ---------- Meetbon ----------
+  function buildMeetbonSection(wo) {
+    const meetbonnen = loadMeetbonnen(wo.id);
+    const orderRooms = Array.isArray(wo.rooms) ? wo.rooms : [];
+
+    if (!meetbonnen.length && !orderRooms.length) {
+      const body = `<div class="empty-mini"><strong>Geen metingen</strong>Maak een meetbon aan via de <a href="meetbon.html">meetbon-pagina</a>.</div>`;
+      return sectionShell({
+        id: 'meetbon',
+        title: 'Meetbon samenvatting',
+        sub: 'Nog geen metingen vastgelegd',
+        editHref: 'meetbon.html',
+        editLabel: 'Meetbon openen',
+        body
+      });
+    }
+
+    const cards = [];
+
+    // Type-specific meetbonnen
+    meetbonnen.forEach((m, i) => {
+      cards.push(renderMeetbonCard(m, i + 1));
+    });
+
+    // Legacy rooms (from werkorder.html "Ruimte toevoegen")
+    if (orderRooms.length) {
+      cards.push(renderLegacyRoomsCard(orderRooms));
+    }
+
+    return sectionShell({
+      id: 'meetbon',
+      title: 'Meetbon samenvatting',
+      sub: `${meetbonnen.length || orderRooms.length} meting${(meetbonnen.length || orderRooms.length) === 1 ? '' : 'en'} compact weergegeven`,
+      editHref: 'meetbon.html',
+      editLabel: 'Meetbon openen',
+      body: cards.join('')
+    });
+  }
+
+  function renderMeetbonCard(m, num) {
+    const choice = TYPE_CHOICES.find(c => c.key === m.typeChoiceKey);
+    const label = choice?.label || typeLabel(null, m.type);
+    const data = m.data || {};
+    let bodyHtml = '';
+
+    if (m.type === 'vloer') {
+      const v = data.vloer || {};
+      const fields = [];
+      if (v.kamernaam) fields.push(field('Kamernaam', v.kamernaam, true));
+      fields.push(field('Lengte', v.lengte_m != null ? v.lengte_m + ' m' : '—'));
+      fields.push(field('Breedte', v.breedte_m != null ? v.breedte_m + ' m' : '—'));
+      if (v.m2 != null) fields.push(field('Oppervlakte', formatM2(v.m2), true));
+      if (Array.isArray(v.bijzonderheden) && v.bijzonderheden.length) {
+        fields.push(`<div class="meetbon-field full"><div class="lbl">Bijzonderheden</div><div class="val"><div class="meetbon-tags">${v.bijzonderheden.map(b => `<span class="meetbon-tag">${escapeHtml(b)}</span>`).join('')}</div></div></div>`);
+      }
+      if (v.ondervloer && (v.ondervloer.dikte_mm != null || v.ondervloer.vloerverwarmingstype)) {
+        const tags = [];
+        if (v.ondervloer.dikte_mm != null) tags.push(`<span class="meetbon-tag">${escapeHtml(v.ondervloer.dikte_mm + ' mm')}</span>`);
+        if (v.ondervloer.vloerverwarmingstype) tags.push(`<span class="meetbon-tag success">${escapeHtml(v.ondervloer.vloerverwarmingstype)}</span>`);
+        fields.push(`<div class="meetbon-field full"><div class="lbl">Ondervloer</div><div class="val"><div class="meetbon-tags">${tags.join('')}</div></div></div>`);
+      }
+      bodyHtml = `<div class="meetbon-fields">${fields.join('')}</div>`;
+    }
+    else if (m.type === 'trap') {
+      const t = data.trap || {};
+      const fields = [
+        field('Aantal treden', t.aantal_treden != null ? t.aantal_treden : '—'),
+        field('Type trap', t.type_trap ? t.type_trap[0].toUpperCase() + t.type_trap.slice(1) : '—'),
+        field('Breedte trede', t.breedte_trede_cm != null ? t.breedte_trede_cm + ' cm' : '—'),
+        field('Diepte trede', t.diepte_trede_cm != null ? t.diepte_trede_cm + ' cm' : '—'),
+        field('Stootbord', t.hoogte_stootbord_cm != null ? t.hoogte_stootbord_cm + ' cm' : '—', true)
+      ];
+      bodyHtml = `<div class="meetbon-fields">${fields.join('')}</div>`;
+    }
+    else if (m.type === 'raamdecoratie') {
+      const ramen = data.raamdecoratie?.ramen || [];
+      if (!ramen.length) bodyHtml = `<div class="meetbon-field full"><div class="lbl">Ramen</div><div class="val">Nog geen ramen ingevuld</div></div>`;
+      else {
+        bodyHtml = ramen.map((r, i) => {
+          const tags = [];
+          if (r.montage) tags.push(`<span class="meetbon-tag">${escapeHtml(montageLabel(r.montage))}</span>`);
+          if (r.verduisterend) tags.push(`<span class="meetbon-tag success">Verduisterend</span>`);
+          if (r.trufit?.profielmaat_mm != null) tags.push(`<span class="meetbon-tag warn">TruFit ${escapeHtml(r.trufit.profielmaat_mm + 'mm')}</span>`);
+          if (r.trufit?.profielkleur) tags.push(`<span class="meetbon-tag">${escapeHtml(r.trufit.profielkleur)}</span>`);
+          if (r.trufit?.type_afdichting) tags.push(`<span class="meetbon-tag">${escapeHtml(r.trufit.type_afdichting)}</span>`);
+          const dim = (r.breedte_cm != null && r.hoogte_cm != null) ? `${r.breedte_cm} × ${r.hoogte_cm} cm` : '—';
+          return `
+            <div class="raam-summary">
+              <div class="raam-title">${escapeHtml(r.naam || `Raam ${i + 1}`)}</div>
+              <div class="meetbon-fields">
+                ${field('Afmeting', dim, true)}
+                ${tags.length ? `<div class="meetbon-field full"><div class="lbl">Eigenschappen</div><div class="val"><div class="meetbon-tags">${tags.join('')}</div></div></div>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+    else if (m.type === 'gordijnen') {
+      const g = data.gordijnen || {};
+      const fields = [
+        field('Raillengte', g.raillengte_cm != null ? g.raillengte_cm + ' cm' : '—'),
+        field('Aantal banen', g.aantal_banen != null ? g.aantal_banen : '—'),
+        field('Vallengte', g.vallengte_cm != null ? g.vallengte_cm + ' cm' : '—'),
+        field('Railtype', g.railtype ? g.railtype[0].toUpperCase() + g.railtype.slice(1) : '—')
+      ];
+      bodyHtml = `<div class="meetbon-fields">${fields.join('')}</div>`;
+    }
+    else if (m.type === 'horren') {
+      const h = data.horren || {};
+      const fields = [
+        field('Breedte', h.breedte_cm != null ? h.breedte_cm + ' cm' : '—'),
+        field('Hoogte', h.hoogte_cm != null ? h.hoogte_cm + ' cm' : '—'),
+        field('Montage', h.montage || '—', true)
+      ];
+      bodyHtml = `<div class="meetbon-fields">${fields.join('')}</div>`;
+    }
+    else if (m.type === 'zonwering') {
+      const z = data.zonwering || {};
+      const fields = [
+        field('Breedte', z.breedte_cm != null ? z.breedte_cm + ' cm' : '—'),
+        field('Uitval', z.uitval_cm != null ? z.uitval_cm + ' cm' : '—'),
+        field('Montage', z.montage || '—', true)
+      ];
+      bodyHtml = `<div class="meetbon-fields">${fields.join('')}</div>`;
+    }
+    else {
+      // Legacy meetbon with breedte_cm/hoogte_cm
+      const fields = [];
+      if (m.breedte_cm != null) fields.push(field('Breedte', m.breedte_cm + ' cm'));
+      if (m.hoogte_cm != null) fields.push(field('Hoogte', m.hoogte_cm + ' cm'));
+      if (m.m2 != null) fields.push(field('Oppervlakte', formatM2(m.m2)));
+      if (m.montage) fields.push(field('Montage', m.montage));
+      bodyHtml = fields.length ? `<div class="meetbon-fields">${fields.join('')}</div>` : '<div class="empty-mini">Geen detailgegevens</div>';
+    }
+
+    const sub = [m.subtype, m.id, formatDate(m.datum)].filter(Boolean).join(' · ');
+    return `
+      <div class="meetbon-card">
+        <div class="mb-head">
+          <span class="mb-icon">${num}</span>
+          <div>
+            <div class="mb-title">${escapeHtml(label)}</div>
+            <div class="mb-sub">${escapeHtml(sub)}</div>
+          </div>
+        </div>
+        ${bodyHtml}
+      </div>`;
+  }
+
+  function renderLegacyRoomsCard(rooms) {
+    const items = rooms.map((r, i) => {
+      const dims = r.lengthM
+        ? `${formatNumber(r.lengthM, 2)} m`
+        : (r.m2 ? formatM2(r.m2) : (r.w && r.h ? `${r.w}×${r.h} cm` : ''));
+      const summary = [r.position, r.subtype, r.montage].filter(Boolean).join(' · ');
+      return `
+        <div class="raam-summary">
+          <div class="raam-title">${escapeHtml(r.name || `Ruimte ${i + 1}`)}</div>
+          <div class="meetbon-fields">
+            ${field('Afmeting', dims || '—')}
+            ${summary ? `<div class="meetbon-field full"><div class="lbl">Details</div><div class="val">${escapeHtml(summary)}</div></div>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="meetbon-card">
+        <div class="mb-head">
+          <span class="mb-icon">R</span>
+          <div>
+            <div class="mb-title">Werkorder ruimtes</div>
+            <div class="mb-sub">${rooms.length} ruimte${rooms.length === 1 ? '' : 's'} · uit werkorder.html</div>
+          </div>
+        </div>
+        ${items}
+      </div>`;
+  }
+
+  function field(label, val, full) {
+    return `<div class="meetbon-field${full ? ' full' : ''}">
+      <div class="lbl">${escapeHtml(label)}</div>
+      <div class="val">${escapeHtml(val)}</div>
+    </div>`;
+  }
+
+  function montageLabel(value) {
+    const map = { IDD: 'In dag', ODD: 'Op dag', plafond: 'Plafond' };
+    return map[value] || value;
+  }
+
+  // ---------- Foto's ----------
+  function buildPhotosSection(wo) {
+    const photos = Array.isArray(wo.photos) ? wo.photos : [];
+    if (!photos.length) {
+      const body = `<div class="empty-mini"><strong>Geen foto's</strong>Voeg foto's toe via de <a href="foto.html?id=${encodeURIComponent(wo.id || '')}">foto-stap</a>.</div>`;
+      return sectionShell({
+        id: 'photos',
+        title: "Foto's",
+        sub: 'Nog geen foto\'s toegevoegd',
+        editHref: `foto.html?id=${encodeURIComponent(wo.id || '')}`,
+        editLabel: "Foto's bewerken",
+        body
+      });
+    }
+    const items = photos.map((p, i) => {
+      const src = p.src || p;
+      const opmerking = p.opmerking || '';
+      return `
+        <div class="photo-thumb" onclick="openGallery(${i})" title="${escapeHtml(opmerking)}">
+          <span class="photo-num">${i + 1}/${photos.length}</span>
+          <img src="${escapeHtml(src)}" alt="Foto ${i + 1}">
+          ${opmerking ? `<div class="photo-caption">${escapeHtml(opmerking)}</div>` : ''}
+        </div>`;
+    }).join('');
+    return sectionShell({
+      id: 'photos',
+      title: "Foto's",
+      sub: `${photos.length} foto${photos.length === 1 ? '' : "'s"} bij deze werkorder`,
+      editHref: `foto.html?id=${encodeURIComponent(wo.id || '')}`,
+      editLabel: "Foto's bewerken",
+      body: `<div class="photo-row">${items}</div>`
+    });
+  }
+
+  // ---------- Taken ----------
+  function buildTasksSection(wo) {
+    const stored = getTasksFor(wo.id, wo);
+    const choiceKey = deriveTypeChoiceKey(wo);
+    const baseType = TYPE_CHOICES.find(c => c.key === choiceKey)?.type || wo.type;
+    const template = (TASK_TEMPLATES[baseType] || []).map((label, i) => ({
+      id: 't_' + i,
+      label,
+      status: 'gepland'
+    }));
+
+    const tasks = stored.length ? stored : template;
+    const isFromTemplate = !stored.length && tasks.length > 0;
+
+    if (!tasks.length) {
+      const body = `<div class="empty-mini"><strong>Geen taken</strong>Stel eerst een type werk in op de werkorder-pagina.</div>`;
+      return sectionShell({
+        id: 'tasks',
+        title: 'Takenlijst',
+        sub: 'Geen taken voor dit type',
+        editHref: `werkorder.html?id=${encodeURIComponent(wo.id || '')}&focus=tasks`,
+        editLabel: 'Taken bewerken',
+        body
+      });
+    }
+
+    const total = tasks.length;
+    const done = tasks.filter(t => t.status === 'gereed').length;
+    const allDone = done === total;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    const progress = `
+      <div class="task-progress${allDone ? ' complete' : ''}">
+        <div class="bar"><span style="width:${pct}%"></span></div>
+        <span class="meta">${allDone ? `✓ Compleet (${done}/${total})` : `${done}/${total} gereed · ${pct}%`}</span>
+      </div>
+    `;
+
+    const items = tasks.map((task, i) => {
+      const status = ['gepland','in_uitvoering','gereed'].includes(task.status) ? task.status : 'gepland';
+      return `
+        <div class="task-item${status === 'gereed' ? ' done' : ''}">
+          <div class="num">${String(i + 1).padStart(2, '0')}</div>
+          <div class="label">${escapeHtml(task.label)}</div>
+          <span class="task-status ${status}">${TASK_LABELS[status]}</span>
+        </div>`;
+    }).join('');
+
+    const sub = isFromTemplate
+      ? `${total} automatisch gegenereerde taken (status: Gepland)`
+      : `${total} taken · ${done} gereed`;
+
+    return sectionShell({
+      id: 'tasks',
+      title: 'Takenlijst',
+      sub,
+      editHref: `werkorder.html?id=${encodeURIComponent(wo.id || '')}&focus=tasks`,
+      editLabel: 'Taken bewerken',
+      body: `${progress}<div class="task-list">${items}</div>`
+    });
+  }
+
+  // ---------- Toggle ----------
+  function toggleSection(id) {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    const collapsed = sec.dataset.collapsed === 'true';
+    sec.dataset.collapsed = collapsed ? 'false' : 'true';
+  }
+
+  // ---------- Facturatie ----------
+  const BTW_PCT = 21;
+
+  function loadFacturen() {
+    try {
+      const list = JSON.parse(localStorage.getItem('facturen') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function saveFacturen(list) {
+    localStorage.setItem('facturen', JSON.stringify(list));
+  }
+
+  function nextFactuurId() {
+    const year = new Date().getFullYear();
+    const list = loadFacturen();
+    const prefix = `F-${year}-`;
+    let max = 0;
+    list.forEach(f => {
+      const m = String(f.id || '').match(/^F-\d{4}-(\d+)$/);
+      if (m && String(f.id).startsWith(prefix)) {
+        const n = parseInt(m[1], 10);
+        if (Number.isFinite(n) && n > max) max = n;
+      }
+    });
+    return prefix + String(max + 1).padStart(4, '0');
+  }
+
+  function buildFactuurLines(wo) {
+    const lines = [];
+    const products = Array.isArray(wo.products) ? wo.products : [];
+    if (products.length) {
+      products.forEach(p => {
+        const naam = `${p.merk || ''} ${p.collectie || ''}`.trim() || p.name || 'Product';
+        const sku = p.sku ? ` · ${p.sku}` : '';
+        const cat = p.categorie ? ` (${p.categorie})` : '';
+        lines.push({
+          omschrijving: `${naam}${cat}${sku}`,
+          aantal: Number(p.quantity) || 1,
+          eenheid: p.unit || p.eenheid || 'stuk',
+          prijs: Number(p.price ?? p.prijs) || 0
+        });
+      });
+    }
+    const rooms = Array.isArray(wo.rooms) ? wo.rooms : [];
+    if (rooms.length && !products.length) {
+      rooms.forEach(r => {
+        lines.push({
+          omschrijving: `${typeLabel(deriveTypeChoiceKey(wo), wo.type)} – ${r.name || 'ruimte'}`,
+          aantal: r.m2 || r.lengthM || 1,
+          eenheid: r.lengthM ? 'm' : (r.m2 ? 'm²' : 'stuk'),
+          prijs: 0
+        });
+      });
+    }
+    if (!lines.length) {
+      lines.push({
+        omschrijving: typeLabel(deriveTypeChoiceKey(wo), wo.type),
+        aantal: wo.totalM2 || 1,
+        eenheid: wo.totalM2 ? 'm²' : 'stuk',
+        prijs: 0
+      });
+    }
+    return lines;
+  }
+
+  function buildFactuurRegel(wo) {
+    const lines = buildFactuurLines(wo);
+    const subtotaal = lines.reduce((s, l) => s + ((Number(l.aantal) || 0) * (Number(l.prijs) || 0)), 0);
+    const choiceKey = deriveTypeChoiceKey(wo);
+    return {
+      werkorderId: wo.id || null,
+      werkorderNummer: wo.id || null,
+      datum: wo.date || wo.datum || wo.createdAt || new Date().toISOString().slice(0, 10),
+      type: wo.type || null,
+      typeChoiceKey: choiceKey,
+      typeLabel: typeLabel(choiceKey, wo.type),
+      klantNaam: clientName(wo),
+      products: Array.isArray(wo.products) ? wo.products.slice() : [],
+      rooms: Array.isArray(wo.rooms) ? wo.rooms.slice() : [],
+      meetbonIds: Array.isArray(wo.meetbonnen) ? wo.meetbonnen.slice() : [],
+      photos: Array.isArray(wo.photos) ? wo.photos.length : 0,
+      lines,
+      subtotaal: +subtotaal.toFixed(2),
+      btw_pct: BTW_PCT,
+      btw: +(subtotaal * BTW_PCT / 100).toFixed(2),
+      totaal: +(subtotaal * (1 + BTW_PCT / 100)).toFixed(2),
+      addedAt: new Date().toISOString()
+    };
+  }
+
+  function recomputeFactuurTotals(factuur) {
+    const subtotaal = (factuur.regels || []).reduce((s, r) => s + (Number(r.subtotaal) || 0), 0);
+    factuur.subtotaal = +subtotaal.toFixed(2);
+    factuur.btw_pct = factuur.btw_pct || BTW_PCT;
+    factuur.btw = +(subtotaal * factuur.btw_pct / 100).toFixed(2);
+    factuur.totaal = +(subtotaal * (1 + factuur.btw_pct / 100)).toFixed(2);
+    return factuur;
+  }
+
+  function markWerkorderAsInvoiced(wo, factuurId) {
+    if (!wo) return;
+    try {
+      const all = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      if (!Array.isArray(all)) return;
+      const idx = all.findIndex(w => String(w.id) === String(wo.id));
+      if (idx < 0) return;
+      all[idx].status = 'Gefactureerd';
+      all[idx].factuurId = factuurId;
+      all[idx].factuurIds = Array.isArray(all[idx].factuurIds) ? all[idx].factuurIds : [];
+      if (!all[idx].factuurIds.includes(factuurId)) all[idx].factuurIds.push(factuurId);
+      all[idx].documentType = 'factuur';
+      all[idx].isFactuur = true;
+      all[idx].updatedAt = new Date().toISOString();
+      localStorage.setItem('werkorders', JSON.stringify(all));
+      window.__werkorder = all[idx];
+    } catch (e) { console.warn(e); }
+  }
+
+  function buildFacturatieCard(wo) {
+    if (!wo) {
+      document.getElementById('facturatieCard').innerHTML = '';
+      return;
+    }
+    const isInvoiced = wo.status === 'Gefactureerd';
+    const factuurIds = Array.isArray(wo.factuurIds) && wo.factuurIds.length ? wo.factuurIds : (wo.factuurId ? [wo.factuurId] : []);
+    const invoicedHtml = isInvoiced && factuurIds.length
+      ? `<div class="invoiced-badge">Gefactureerd · ${escapeHtml(factuurIds.join(', '))}</div>`
+      : '';
+    const html = `
+      <section class="facturatie-card">
+        <span class="label">Laatste stap · Facturatie</span>
+        <div class="title">Klaar voor facturatie</div>
+        <p class="desc">Voeg deze werkorder als regel toe aan een lopende factuur, of maak direct een nieuwe factuur aan met alle gegevens.</p>
+        <div class="facturatie-actions">
+          <button type="button" class="facturatie-btn link" onclick="openLinkModal()">
+            <span class="btn-title">
+              <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+              Koppelen aan lopende factuur
+            </span>
+            <span class="btn-sub">Voeg toe als nieuwe regel aan een bestaande open factuur</span>
+          </button>
+          <button type="button" class="facturatie-btn create" onclick="createNewInvoice()">
+            <span class="btn-title">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              Nieuwe factuur aanmaken
+            </span>
+            <span class="btn-sub">Genereer F-${new Date().getFullYear()}-… en open het document direct</span>
+          </button>
+        </div>
+        ${invoicedHtml}
+      </section>
+    `;
+    document.getElementById('facturatieCard').innerHTML = html;
+  }
+
+  // Action: Link to existing invoice
+  function openLinkModal() {
+    const wo = window.__werkorder;
+    if (!wo) return;
+    const list = document.getElementById('linkList');
+    const open = loadFacturen()
+      .filter(f => String(f.status || '').toLowerCase() !== 'betaald')
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+    if (!open.length) {
+      list.innerHTML = `
+        <div class="modal-empty">
+          <strong>Geen open facturen</strong>
+          Er zijn nog geen lopende facturen om aan te koppelen. Maak eerst een nieuwe factuur aan via de knop hiernaast.
+        </div>`;
+    } else {
+      list.innerHTML = open.map(f => {
+        const klant = f.client?.name || (f.client && (f.client.voornaam || f.client.achternaam) ? [f.client.voornaam, f.client.achternaam].filter(Boolean).join(' ') : '') || (Array.isArray(f.regels) && f.regels[0]?.klantNaam) || 'Onbekende klant';
+        const regelCount = Array.isArray(f.regels) ? f.regels.length : 0;
+        const status = String(f.status || 'Concept');
+        const statusLower = status.toLowerCase();
+        const statusClass = statusLower === 'concept' ? 'status-concept' : (statusLower === 'verzonden' ? 'status-verzonden' : 'status-other');
+        return `
+          <button type="button" class="modal-item" onclick="linkToInvoice('${escapeHtml(f.id)}')">
+            <div class="body">
+              <div class="id">${escapeHtml(f.id)}</div>
+              <div class="meta">${escapeHtml(klant)} · ${regelCount} regel${regelCount === 1 ? '' : 's'} · ${escapeHtml(formatDate(f.createdAt))}</div>
+              <span class="status-pill ${statusClass}">${escapeHtml(status)}</span>
+            </div>
+            <div class="total">${euro(f.totaal || 0)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+    document.getElementById('linkModal').classList.add('open');
+  }
+
+  function closeLinkModal() {
+    document.getElementById('linkModal').classList.remove('open');
+  }
+
+  function closeLinkOutside(e) {
+    if (e.target === e.currentTarget) closeLinkModal();
+  }
+
+  function linkToInvoice(factuurId) {
+    const wo = window.__werkorder;
+    if (!wo) return;
+    const list = loadFacturen();
+    const idx = list.findIndex(f => String(f.id) === String(factuurId));
+    if (idx < 0) { showToast('Factuur niet gevonden'); return; }
+
+    const factuur = list[idx];
+    factuur.regels = Array.isArray(factuur.regels) ? factuur.regels : [];
+    // Avoid double-linking: replace existing regel for this werkorder if present
+    const existingIdx = factuur.regels.findIndex(r => String(r.werkorderId) === String(wo.id));
+    const newRegel = buildFactuurRegel(wo);
+    if (existingIdx >= 0) factuur.regels[existingIdx] = newRegel;
+    else factuur.regels.push(newRegel);
+
+    factuur.linkedWerkorders = Array.isArray(factuur.linkedWerkorders) ? factuur.linkedWerkorders : [];
+    if (wo.id && !factuur.linkedWerkorders.includes(wo.id)) factuur.linkedWerkorders.push(wo.id);
+
+    factuur.updatedAt = new Date().toISOString();
+    recomputeFactuurTotals(factuur);
+    list[idx] = factuur;
+    saveFacturen(list);
+
+    markWerkorderAsInvoiced(wo, factuur.id);
+    closeLinkModal();
+    showToast(`✓ Werkorder toegevoegd aan factuur #${factuur.id}`);
+    setTimeout(() => {
+      window.location.href = `document.html?factuur=${encodeURIComponent(factuur.id)}`;
+    }, 1100);
+  }
+
+  function createNewInvoice() {
+    const wo = window.__werkorder;
+    if (!wo) return;
+    if (!confirm('Wil je een nieuwe factuur aanmaken op basis van deze werkorder?')) return;
+
+    const factuurId = nextFactuurId();
+    const regel = buildFactuurRegel(wo);
+    const factuur = {
+      id: factuurId,
+      status: 'Concept',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      client: wo.client || {},
+      regels: [regel],
+      linkedWerkorders: wo.id ? [wo.id] : [],
+      btw_pct: BTW_PCT
+    };
+    recomputeFactuurTotals(factuur);
+
+    const list = loadFacturen();
+    list.push(factuur);
+    saveFacturen(list);
+
+    markWerkorderAsInvoiced(wo, factuur.id);
+    showToast(`✓ Factuur ${factuur.id} aangemaakt`);
+    setTimeout(() => {
+      window.location.href = `document.html?factuur=${encodeURIComponent(factuur.id)}`;
+    }, 700);
+  }
+
+  // ---------- Gallery ----------
+  let currentPhotoIdx = 0;
+  function openGallery(idx) {
+    const wo = window.__werkorder;
+    const photos = Array.isArray(wo?.photos) ? wo.photos : [];
+    const photo = photos[idx];
+    if (!photo) return;
+    currentPhotoIdx = idx;
+    const src = photo.src || photo;
+    document.getElementById('galleryImage').src = src;
+    const cap = document.getElementById('galleryCaption');
+    if (photo.opmerking) {
+      cap.textContent = photo.opmerking;
+      cap.style.display = '';
+    } else {
+      cap.style.display = 'none';
+    }
+    document.getElementById('galleryModal').classList.add('open');
+  }
+  function closeGallery() {
+    document.getElementById('galleryModal').classList.remove('open');
+    document.getElementById('galleryImage').src = '';
+  }
+  function closeGalleryOutside(e) {
+    if (e.target === e.currentTarget) closeGallery();
+  }
+
+  // ---------- Render ----------
+  function render() {
+    const id = getActiveWerkorderId();
+    const wo = id ? loadWerkorders().find(w => String(w.id) === String(id)) : null;
+    window.__werkorder = wo;
+
+    document.getElementById('hero').innerHTML = buildHero(wo);
+
+    const sectionsEl = document.getElementById('sections');
+    if (!wo) {
+      sectionsEl.innerHTML = '';
+      document.getElementById('editFullLink').style.display = 'none';
+      document.getElementById('bonLink').style.display = 'none';
+      return;
+    }
+
+    sectionsEl.innerHTML = [
+      buildKlantSection(wo),
+      buildInfoSection(wo),
+      buildProductsSection(wo),
+      buildMeetbonSection(wo),
+      buildPhotosSection(wo),
+      buildTasksSection(wo)
+    ].join('');
+
+    buildFacturatieCard(wo);
+
+    document.getElementById('editFullLink').href = `werkorder.html?id=${encodeURIComponent(wo.id)}`;
+    document.getElementById('bonLink').href = `bon.html?id=${encodeURIComponent(wo.id)}`;
+  }
+
+  // Re-render on storage events / tab visibility
+  function refresh() { render(); }
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+  window.addEventListener('storage', (e) => {
+    if (!e.key || ['werkorders', 'werkorder_tasks', 'meetbonnen', 'facturen'].includes(e.key)) refresh();
+  });
+
+  document.getElementById('printFooter').setAttribute('data-date', new Date().toLocaleDateString('nl-NL'));
+
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

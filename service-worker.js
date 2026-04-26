@@ -1,18 +1,34 @@
 /**
  * Brouwer WPI – Service Worker
- * Cache-first strategie voor offline gebruik.
+ * Cachet app-shell, pagina's en assets voor offline gebruik.
  * Bump CACHE_VERSION bij elke release zodat oude caches opgeruimd worden.
  */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v114';
 const CACHE_NAME = `brouwer-wpi-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
   './',
   './brouwer-home.html',
   './werkorder.html',
+  './werkorder-overzicht.html',
+  './meetbon.html',
+  './catalogus.html',
+  './bonnetjes.html',
+  './bon.html',
+  './foto.html',
+  './hema.html',
+  './agenda.html',
+  './klanten.html',
+  './document.html',
+  './offline.html',
+  './firebase-config.js',
+  './sync.js',
   './manifest.json',
-  './IMG_0035_2.JPG',
-  'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap'
+  './brouwer-logo.png',
+  './shortcut-werkorder.png',
+  './shortcut-meetbon.png',
+  './shortcut-klanten.png',
+  'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap'
 ];
 
 self.addEventListener('install', (event) => {
@@ -46,6 +62,26 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (url.hostname === 'localhost') {
+    event.respondWith(fetch(req));
+    return;
+  }
+
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    event.respondWith(
+      fetch(req)
+        .then((response) => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          return response;
+        })
+        .catch(() =>
+          caches.match(req)
+            .then((cached) => cached || caches.match('./offline.html'))
+        )
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req).then((cached) => {
@@ -67,9 +103,6 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          if (req.destination === 'document' || req.mode === 'navigate') {
-            return caches.match('./brouwer-home.html');
-          }
           return new Response('', { status: 504, statusText: 'Offline' });
         });
     })
@@ -78,4 +111,16 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || './brouwer-home.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const existing = clients.find((client) => client.url.includes(targetUrl));
+      if (existing) return existing.focus();
+      return self.clients.openWindow(targetUrl);
+    })
+  );
 });

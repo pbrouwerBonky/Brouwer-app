@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Bon · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; color: #1a2744; }
+
+  main { flex: 1; padding: 20px 16px 130px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 18px 20px; }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .card-num { width: 28px; height: 28px; border-radius: 8px; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .card-head h2 { font-size: 15px; font-weight: 600; }
+  .card-head .sub { font-size: 11px; color: #94a3b8; font-weight: 300; }
+
+  .meta-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .meta-row { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 10px; }
+  .meta-row .lbl { font-size: 11px; font-weight: 500; color: #94a3b8; letter-spacing: .4px; text-transform: uppercase; }
+  .meta-row .val { font-size: 14px; font-weight: 600; color: #1a2744; word-break: break-word; }
+  .meta-row .val.muted { color: #94a3b8; font-weight: 400; }
+  .meta-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .order-banner { background: linear-gradient(135deg,#1a2744,#243559); color: white; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 8px 26px rgba(26,39,68,0.18); margin-bottom: -4px; }
+  .order-banner .label { font-size: 11px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; opacity: 0.78; }
+  .order-banner .title { font-size: 17px; font-weight: 700; line-height: 1.2; word-break: break-word; }
+  .order-banner .meta { font-size: 12px; font-weight: 300; opacity: 0.85; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .order-banner .meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .product-line { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .product-line:last-child { margin-bottom: 0; }
+  .product-line .body { flex: 1; min-width: 0; }
+  .product-line .name { font-size: 13px; font-weight: 600; color: #1a2744; line-height: 1.25; }
+  .product-line .meta { font-size: 11px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+  .product-line .price-wrap { text-align: right; flex-shrink: 0; }
+  .product-line .qty { font-size: 11px; color: #64748b; font-weight: 400; }
+  .product-line .price { font-size: 14px; font-weight: 700; color: #1a2744; white-space: nowrap; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .product-tag { display: inline-block; font-size: 10px; font-weight: 600; color: #1a2744; background: #eef3fb; border-radius: 6px; padding: 2px 6px; margin-bottom: 4px; letter-spacing: .4px; text-transform: uppercase; }
+
+  .totals { border-top: 1px solid #f1f5f9; margin-top: 12px; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .totals .row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #64748b; }
+  .totals .row .v { font-variant-numeric: tabular-nums; color: #1a2744; font-weight: 500; }
+  .totals .row.grand { margin-top: 6px; padding-top: 10px; border-top: 1px dashed #e2e8f0; font-size: 15px; font-weight: 700; color: #1a2744; }
+  .totals .row.grand .v { font-size: 16px; font-weight: 700; }
+
+  .room { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  .room:last-child { margin-bottom: 0; }
+  .room-icon { width: 40px; height: 40px; border-radius: 10px; background: #eef3fb; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #1a2744; font-weight: 700; font-size: 12px; letter-spacing: .4px; }
+  .room-body { flex: 1; min-width: 0; }
+  .room-name { font-size: 14px; font-weight: 600; color: #1a2744; }
+  .room-dims { font-size: 12px; color: #64748b; font-weight: 300; margin-top: 2px; line-height: 1.4; }
+  .room-m2 { font-size: 14px; font-weight: 700; color: #1a2744; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .photo-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .photo-row::-webkit-scrollbar { height: 6px; }
+  .photo-row::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+  .photo-thumb { position: relative; width: 92px; height: 92px; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; flex-shrink: 0; background: #f8fafc; cursor: pointer; }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-thumb .badge { position: absolute; top: 6px; left: 6px; background: rgba(15,26,48,0.72); color: white; font-size: 10px; font-weight: 600; border-radius: 6px; padding: 2px 6px; }
+
+  .empty { text-align: center; padding: 18px 8px 6px; color: #94a3b8; font-size: 12px; font-weight: 300; }
+  .empty.full { padding: 36px 16px 28px; font-size: 13px; }
+  .empty strong { display: block; font-size: 14px; color: #1a2744; font-weight: 600; margin-bottom: 4px; }
+  .empty-illu { width: 86px; height: 86px; border-radius: 26px; margin: 0 auto 14px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; color: #1a2744; }
+  .empty-illu svg { width: 42px; height: 42px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .action-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 -4px 18px rgba(15,26,48,0.06); }
+  .action-bar-inner { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+  .btn { flex: 1; padding: 14px 12px; border: none; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s, box-shadow 0.18s; line-height: 1.2; }
+  .btn-primary { background: #1a2744; color: white; box-shadow: 0 4px 14px rgba(26,39,68,0.18); }
+  .btn-primary:hover { background: #0f1a30; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { background: #eef3fb; color: #1a2744; }
+  .btn-secondary:hover { background: #dde7f5; }
+  .btn-secondary:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,26,48,0.6); backdrop-filter: blur(4px); z-index: 99; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 560px; animation: slideUp 0.25s ease; max-height: 88vh; overflow-y: auto; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .modal .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; font-weight: 300; }
+  .modal-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+  .modal-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; cursor: pointer; background: white; transition: border-color 0.15s, background 0.15s; }
+  .modal-item:hover { border-color: #1a2744; background: #f8fafc; }
+  .modal-item .body { min-width: 0; flex: 1; }
+  .modal-item .name { font-size: 14px; font-weight: 600; color: #1a2744; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal-item .meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .modal-item .arrow { color: #cbd5e1; font-size: 18px; flex-shrink: 0; }
+  .modal-empty { text-align: center; padding: 24px 8px; color: #94a3b8; font-size: 13px; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+
+  .gallery-modal { background: #0f1a30; padding: 18px; border-radius: 20px 20px 0 0; }
+  .gallery-modal img { width: 100%; max-height: 72vh; object-fit: contain; display: block; border-radius: 12px; background: #0f1a30; }
+  .gallery-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .gallery-actions button { flex: 1; padding: 13px; border-radius: 12px; border: none; font-family: inherit; font-weight: 700; cursor: pointer; }
+
+  #toast { display: none; position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 4px 20px rgba(26,39,68,0.2); }
+
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s cubic-bezier(.2,.8,.2,1); box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); will-change: transform; }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .order-banner, .product-line, .room, .photo-thumb, .modal-item { animation: itemSlideUp 220ms ease-out both; }
+  .card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4) { animation-delay: 95ms; }
+  button, a, .menu-item, .modal-item, .photo-thumb { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .menu-item:active, .modal-item:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile">
+    <div class="menu-avatar">PB</div>
+    <div>
+      <div class="menu-name">Patrick Brouwer</div>
+      <div class="menu-role">Beheerder</div>
+    </div>
+  </div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom">
+    <button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button>
+    <button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button>
+  </div>
+</nav>
+
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">BON</span></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
+</header>
+
+<main id="mainContent">
+  <div id="emptyState" class="card" style="display:none;">
+    <div class="empty full">
+      <div class="empty-illu">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <strong>Geen werkorder gevonden</strong>
+      Open een werkorder en kom hier opnieuw terecht via "Bon bekijken".
+      <div style="margin-top:18px;">
+        <a class="btn btn-primary" style="display:inline-block; text-decoration:none; padding:12px 22px;" href="klanten.html">Naar werkorders</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="bonContent" style="display:none; flex-direction:column; gap:14px;">
+    <div class="order-banner">
+      <span class="label">Bon</span>
+      <span class="title" id="bonTitle">Werkorder</span>
+      <div class="meta">
+        <span id="bonId">—</span>
+        <span id="bonDate">—</span>
+        <span id="bonType"></span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-num">1</div>
+        <div>
+          <h2>Klantgegevens</h2>
+          <div class="sub">Naam, adres en contact</div>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-row">
+          <span class="lbl">Naam</span>
+          <span class="val" id="clName">—</span>
+        </div>
+        <div class="meta-row">
+          <span class="lbl">Adres</span>
+          <span class="val" id="clAddress">—</span>
+        </div>
+        <div class="meta-cols">
+          <div class="meta-row">
+            <span class="lbl">Postcode</span>
+            <span class="val" id="clPostcode">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="lbl">Woonplaats</span>
+            <span class="val" id="clCity">—</span>
+          </div>
+        </div>
+        <div class="meta-cols" id="clContactRow" style="display:none;">
+          <div class="meta-row">
+            <span class="lbl">Telefoon</span>
+            <span class="val" id="clPhone">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="lbl">E-mail</span>
+            <span class="val" id="clEmail">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-num">2</div>
+        <div>
+          <h2>Producten</h2>
+          <div class="sub" id="productsSub">Geselecteerd uit de catalogus</div>
+        </div>
+      </div>
+      <div id="productsList"></div>
+      <div id="productsEmpty" class="empty" style="display:none;">Nog geen producten gekoppeld aan deze werkorder.</div>
+      <div id="productTotals" class="totals" style="display:none;">
+        <div class="row">
+          <span>Subtotaal</span>
+          <span class="v" id="subtotal">€0,00</span>
+        </div>
+        <div class="row">
+          <span>BTW (21%)</span>
+          <span class="v" id="vat">€0,00</span>
+        </div>
+        <div class="row grand">
+          <span>Totaal</span>
+          <span class="v" id="total">€0,00</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-num">3</div>
+        <div>
+          <h2>Meetbon</h2>
+          <div class="sub" id="meetbonSub">Opgemeten ruimtes en raamposities</div>
+        </div>
+      </div>
+      <div id="roomsList"></div>
+      <div id="roomsEmpty" class="empty" style="display:none;">Nog geen metingen vastgelegd voor deze werkorder.</div>
+      <div id="roomsTotal" class="totals" style="display:none;">
+        <div class="row grand">
+          <span>Totaal m²</span>
+          <span class="v" id="totalM2">0,00 m²</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="photosCard" style="display:none;">
+      <div class="card-head">
+        <div class="card-num">4</div>
+        <div>
+          <h2>Foto's</h2>
+          <div class="sub" id="photosSub">Vastgelegde beelden bij de werkorder</div>
+        </div>
+      </div>
+      <div class="photo-row" id="photoRow"></div>
+    </section>
+  </div>
+</main>
+
+<div class="action-bar" id="actionBar" style="display:none;">
+  <div class="action-bar-inner">
+    <button type="button" class="btn btn-secondary" onclick="openLinkModal()">Koppelen aan lopende factuur</button>
+    <button type="button" class="btn btn-primary" onclick="createNewInvoice()">Nieuwe factuur aanmaken</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="linkModal" onclick="closeLinkOutside(event)">
+  <div class="modal">
+    <h2>Koppelen aan lopende factuur</h2>
+    <div class="modal-sub">Kies een bestaande factuur. De producten en metingen van deze bon worden toegevoegd.</div>
+    <div class="modal-list" id="linkList"></div>
+    <div class="modal-btns">
+      <button type="button" class="btn-secondary" onclick="closeLinkModal()">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="galleryModal" onclick="closeGalleryOutside(event)">
+  <div class="modal gallery-modal">
+    <img id="galleryImage" alt="Werkorder foto">
+    <div class="gallery-actions">
+      <button type="button" class="btn-secondary" onclick="closeGallery()">Sluiten</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const TYPE_LABELS = {
+    vloer: 'Vloer',
+    trap: 'Trap',
+    raamdecoratie: 'Raamdecoratie',
+    gordijnen: 'Gordijnen',
+    horren: 'Horren',
+    zonwering: 'Zonwering'
+  };
+
+  let currentWerkorder = null;
+
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  function loadWerkorders() {
+    try {
+      const list = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function saveWerkorders(list) {
+    localStorage.setItem('werkorders', JSON.stringify(list));
+  }
+
+  function getActiveWerkorderId() {
+    try {
+      const raw = localStorage.getItem('active_werkorder');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === 'string') return parsed;
+      return parsed?.id || null;
+    } catch (e) {
+      return localStorage.getItem('active_werkorder') || null;
+    }
+  }
+
+  function getMeetbonnen() {
+    try {
+      const list = JSON.parse(localStorage.getItem('meetbonnen') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function euro(value) {
+    const n = Number(value) || 0;
+    return '€' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatNumber(value, max = 2) {
+    return Number(value || 0).toLocaleString('nl-NL', { minimumFractionDigits: 0, maximumFractionDigits: max });
+  }
+
+  function formatM2(value) {
+    return Number(value || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+  }
+
+  function formatDate(value) {
+    if (!value) return '—';
+    const d = (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+      ? new Date(value + 'T00:00:00')
+      : new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleDateString('nl-NL', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  function typeLabel(type) {
+    return TYPE_LABELS[type] || (type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Werkorder');
+  }
+
+  function parseAddressParts(address) {
+    if (!address) return { street: '', postcode: '', city: '' };
+    const lines = String(address).split(/\r?\n|,\s*/).map(l => l.trim()).filter(Boolean);
+    const postcodeRe = /\b(\d{4})\s?([A-Z]{2})\b/;
+    let street = '';
+    let postcode = '';
+    let city = '';
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(postcodeRe);
+      if (m) {
+        postcode = `${m[1]} ${m[2]}`;
+        const rest = lines[i].replace(postcodeRe, '').replace(/[,\-]/g, ' ').trim();
+        if (rest) {
+          city = rest;
+        } else if (lines[i + 1]) {
+          city = lines[i + 1];
+        }
+        const before = lines.slice(0, i).join(', ').trim();
+        street = before;
+        break;
+      }
+    }
+    if (!postcode) {
+      street = lines.join(', ');
+    }
+    return { street, postcode, city };
+  }
+
+  function measureSummary(r) {
+    if (!r) return '';
+    if (r.kind === 'trap') {
+      const parts = [];
+      if (r.steps) parts.push(`${r.steps} tredes`);
+      if (r.stairType) parts.push(r.stairType);
+      return parts.join(' · ');
+    }
+    if (r.kind === 'zonwering') {
+      const parts = [];
+      if (r.w && r.depth) parts.push(`${r.w} × ${r.depth} cm`);
+      if (r.montage) parts.push(r.montage);
+      return parts.join(' · ');
+    }
+    if (r.lengthM) {
+      return [r.room, r.w ? `${r.w} cm breed` : '', r.subtype].filter(Boolean).join(' · ');
+    }
+    const head = [r.room, r.position, r.subtype, r.montage].filter(Boolean).join(' · ');
+    const dim = (r.w && r.h) ? `${r.w} × ${r.h} cm` : '';
+    return [head, dim].filter(Boolean).join(' · ');
+  }
+
+  function loadCurrentWerkorder() {
+    const id = new URLSearchParams(location.search).get('id') || getActiveWerkorderId();
+    if (!id) return null;
+    return loadWerkorders().find(w => String(w.id) === String(id)) || null;
+  }
+
+  function getProductLines(order) {
+    if (!order) return [];
+    if (Array.isArray(order.products) && order.products.length) {
+      return order.products.map(p => ({
+        id: p.id,
+        name: [p.merk, p.collectie].filter(Boolean).join(' ').trim() || p.name || 'Product',
+        sku: p.sku || '',
+        unit: p.unit || p.eenheid || 'stuk',
+        category: p.categorie || p.category || '',
+        quantity: Number(p.quantity) || 0,
+        price: Number(p.price ?? p.prijs) || 0
+      }));
+    }
+    return [];
+  }
+
+  function renderClient(client) {
+    const c = client || {};
+    const name = c.name || c.naam || 'Onbekende klant';
+    const fullAddress = c.address || c.adres || '';
+    const phone = c.phone || c.telefoon || '';
+    const email = c.email || '';
+
+    document.getElementById('clName').textContent = name;
+    document.getElementById('clAddress').textContent = fullAddress || '—';
+    document.getElementById('clAddress').classList.toggle('muted', !fullAddress);
+
+    const parts = parseAddressParts(fullAddress);
+    document.getElementById('clPostcode').textContent = parts.postcode || '—';
+    document.getElementById('clPostcode').classList.toggle('muted', !parts.postcode);
+    document.getElementById('clCity').textContent = parts.city || '—';
+    document.getElementById('clCity').classList.toggle('muted', !parts.city);
+
+    if (phone || email) {
+      document.getElementById('clContactRow').style.display = '';
+      document.getElementById('clPhone').textContent = phone || '—';
+      document.getElementById('clPhone').classList.toggle('muted', !phone);
+      document.getElementById('clEmail').textContent = email || '—';
+      document.getElementById('clEmail').classList.toggle('muted', !email);
+    } else {
+      document.getElementById('clContactRow').style.display = 'none';
+    }
+  }
+
+  function renderProducts(order) {
+    const list = getProductLines(order);
+    const wrap = document.getElementById('productsList');
+    const empty = document.getElementById('productsEmpty');
+    const totals = document.getElementById('productTotals');
+    const sub = document.getElementById('productsSub');
+
+    if (!list.length) {
+      wrap.innerHTML = '';
+      empty.style.display = '';
+      totals.style.display = 'none';
+      sub.textContent = 'Nog geen producten geselecteerd';
+      return;
+    }
+
+    sub.textContent = `${list.length} product${list.length === 1 ? '' : 'en'} uit de catalogus`;
+    empty.style.display = 'none';
+    wrap.innerHTML = list.map(p => {
+      const lineTotal = (Number(p.quantity) || 0) * (Number(p.price) || 0);
+      const meta = [p.sku && `SKU ${p.sku}`, p.category].filter(Boolean).join(' · ');
+      return `
+        <div class="product-line">
+          <div class="body">
+            ${p.category ? `<span class="product-tag">${escapeHtml(p.category)}</span>` : ''}
+            <div class="name">${escapeHtml(p.name)}</div>
+            ${meta ? `<div class="meta">${escapeHtml(meta)}</div>` : ''}
+          </div>
+          <div class="price-wrap">
+            <div class="qty">${formatNumber(p.quantity)} ${escapeHtml(p.unit)} × ${euro(p.price)}</div>
+            <div class="price">${euro(lineTotal)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const subtotal = list.reduce((s, p) => s + ((Number(p.quantity) || 0) * (Number(p.price) || 0)), 0);
+    const vat = subtotal * 0.21;
+    const grand = subtotal + vat;
+    totals.style.display = '';
+    document.getElementById('subtotal').textContent = euro(subtotal);
+    document.getElementById('vat').textContent = euro(vat);
+    document.getElementById('total').textContent = euro(grand);
+  }
+
+  function renderRooms(order) {
+    const orderRooms = Array.isArray(order?.rooms) ? order.rooms : [];
+    const linkedMeetbonnen = getMeetbonnen().filter(m => String(m.werkorderId || m.werkorder || '') === String(order?.id || ''));
+    const meetbonAsRooms = linkedMeetbonnen.map(m => ({
+      kind: m.type,
+      name: m.product || typeLabel(m.type) || 'Meetbon',
+      code: 'MB',
+      w: m.breedte_cm,
+      h: m.hoogte_cm,
+      m2: m.m2 || 0,
+      subtype: m.subtype,
+      montage: m.montage
+    }));
+
+    const all = [...orderRooms, ...meetbonAsRooms];
+    const wrap = document.getElementById('roomsList');
+    const empty = document.getElementById('roomsEmpty');
+    const totalWrap = document.getElementById('roomsTotal');
+    const sub = document.getElementById('meetbonSub');
+
+    if (!all.length) {
+      wrap.innerHTML = '';
+      empty.style.display = '';
+      totalWrap.style.display = 'none';
+      sub.textContent = 'Nog geen metingen vastgelegd';
+      return;
+    }
+
+    sub.textContent = `${all.length} regel${all.length === 1 ? '' : 's'} opgemeten`;
+    empty.style.display = 'none';
+    wrap.innerHTML = all.map((r, i) => {
+      const summary = measureSummary(r);
+      const sizeLabel = r.lengthM
+        ? `${formatNumber(r.lengthM, 2)} m`
+        : (r.m2 ? formatM2(r.m2) : (r.w && r.h ? `${r.w}×${r.h} cm` : ''));
+      return `
+        <div class="room">
+          <div class="room-icon">${escapeHtml(r.code || String(i + 1).padStart(2, '0'))}</div>
+          <div class="room-body">
+            <div class="room-name">${escapeHtml(r.name || typeLabel(r.kind))}</div>
+            <div class="room-dims">${escapeHtml(summary || '—')}</div>
+          </div>
+          <div class="room-m2">${escapeHtml(sizeLabel)}</div>
+        </div>
+      `;
+    }).join('');
+
+    const totalM2 = all.reduce((s, r) => s + (Number(r.m2) || 0), 0);
+    if (totalM2 > 0) {
+      totalWrap.style.display = '';
+      document.getElementById('totalM2').textContent = formatM2(totalM2);
+    } else {
+      totalWrap.style.display = 'none';
+    }
+  }
+
+  function renderPhotos(order) {
+    const photos = Array.isArray(order?.photos) ? order.photos : [];
+    const card = document.getElementById('photosCard');
+    const row = document.getElementById('photoRow');
+    const sub = document.getElementById('photosSub');
+
+    if (!photos.length) {
+      card.style.display = 'none';
+      return;
+    }
+
+    card.style.display = '';
+    sub.textContent = `${photos.length} foto${photos.length === 1 ? '' : "'s"} bij deze werkorder`;
+    row.innerHTML = photos.map((photo, idx) => `
+      <div class="photo-thumb" onclick="openGallery(${idx})">
+        <img src="${escapeHtml(photo.src || photo)}" alt="Werkorder foto ${idx + 1}">
+        <span class="badge">${idx + 1}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderBon() {
+    const order = currentWerkorder;
+    if (!order) {
+      document.getElementById('emptyState').style.display = '';
+      document.getElementById('bonContent').style.display = 'none';
+      document.getElementById('actionBar').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('bonContent').style.display = 'flex';
+    document.getElementById('actionBar').style.display = '';
+
+    const clientName = order.client?.name || order.client?.naam || 'Onbekende klant';
+    document.getElementById('bonTitle').textContent = `${typeLabel(order.type)} · ${clientName}`;
+    document.getElementById('bonId').innerHTML = `<strong style="opacity:1; font-weight:600;">#</strong>&nbsp;${escapeHtml(order.id || '—')}`;
+    document.getElementById('bonDate').innerHTML = `📅&nbsp;${escapeHtml(formatDate(order.date || order.datum || order.createdAt))}`;
+    document.getElementById('bonType').textContent = typeLabel(order.type);
+
+    renderClient(order.client || {});
+    renderProducts(order);
+    renderRooms(order);
+    renderPhotos(order);
+  }
+
+  function openGallery(index) {
+    const photos = Array.isArray(currentWerkorder?.photos) ? currentWerkorder.photos : [];
+    const photo = photos[index];
+    if (!photo) return;
+    const src = photo.src || photo;
+    document.getElementById('galleryImage').src = src;
+    document.getElementById('galleryModal').classList.add('open');
+  }
+
+  function closeGallery() {
+    document.getElementById('galleryModal').classList.remove('open');
+    document.getElementById('galleryImage').src = '';
+  }
+
+  function closeGalleryOutside(e) {
+    if (e.target === e.currentTarget) closeGallery();
+  }
+
+  function isInvoiceLike(order) {
+    return order?.documentType === 'factuur' || order?.isFactuur === true;
+  }
+
+  function openLinkModal() {
+    if (!currentWerkorder) return;
+    const candidates = loadWerkorders().filter(w => isInvoiceLike(w) && String(w.id) !== String(currentWerkorder.id));
+    const list = document.getElementById('linkList');
+    if (!candidates.length) {
+      list.innerHTML = `<div class="modal-empty">Er staan nog geen lopende facturen open. Maak eerst een nieuwe factuur aan.</div>`;
+    } else {
+      list.innerHTML = candidates.map(w => {
+        const name = w.client?.name || w.client?.naam || 'Onbekende klant';
+        const date = formatDate(w.documentDate || w.date || w.createdAt);
+        const meta = `${typeLabel(w.type)} · ${date}`;
+        return `
+          <button type="button" class="modal-item" onclick="linkToInvoice('${escapeHtml(w.id)}')">
+            <div class="body">
+              <div class="name">${escapeHtml(w.id)} · ${escapeHtml(name)}</div>
+              <div class="meta">${escapeHtml(meta)}</div>
+            </div>
+            <div class="arrow">›</div>
+          </button>
+        `;
+      }).join('');
+    }
+    document.getElementById('linkModal').classList.add('open');
+  }
+
+  function closeLinkModal() {
+    document.getElementById('linkModal').classList.remove('open');
+  }
+
+  function closeLinkOutside(e) {
+    if (e.target === e.currentTarget) closeLinkModal();
+  }
+
+  function linkToInvoice(targetId) {
+    const all = loadWerkorders();
+    const targetIdx = all.findIndex(w => String(w.id) === String(targetId));
+    if (targetIdx < 0) { showToast('Factuur niet gevonden'); return; }
+    const target = all[targetIdx];
+
+    const myProducts = Array.isArray(currentWerkorder.products) ? currentWerkorder.products : [];
+    const existing = Array.isArray(target.products) ? target.products : [];
+    const existingIds = new Set(existing.map(p => p.id).filter(Boolean));
+    const merged = [...existing];
+    myProducts.forEach(p => {
+      if (p.id && existingIds.has(p.id)) {
+        const match = merged.find(m => m.id === p.id);
+        if (match) match.quantity = (Number(match.quantity) || 0) + (Number(p.quantity) || 0);
+      } else {
+        merged.push({ ...p });
+      }
+    });
+    target.products = merged;
+
+    const targetRooms = Array.isArray(target.rooms) ? target.rooms : [];
+    const myRooms = Array.isArray(currentWerkorder.rooms) ? currentWerkorder.rooms : [];
+    target.rooms = [...targetRooms, ...myRooms];
+
+    target.linkedFrom = Array.isArray(target.linkedFrom) ? target.linkedFrom : [];
+    if (!target.linkedFrom.includes(currentWerkorder.id)) {
+      target.linkedFrom.push(currentWerkorder.id);
+    }
+    target.updatedAt = new Date().toISOString();
+
+    all[targetIdx] = target;
+    saveWerkorders(all);
+    closeLinkModal();
+    showToast('✓ Gekoppeld aan factuur');
+    setTimeout(() => {
+      window.location.href = `document.html?id=${encodeURIComponent(target.id)}&type=factuur`;
+    }, 700);
+  }
+
+  function createNewInvoice() {
+    if (!currentWerkorder) return;
+    if (!confirm('Wil je een nieuwe factuur aanmaken op basis van deze werkorder?')) return;
+
+    const all = loadWerkorders();
+    const idx = all.findIndex(w => String(w.id) === String(currentWerkorder.id));
+    if (idx >= 0) {
+      all[idx].documentType = 'factuur';
+      all[idx].isFactuur = true;
+      all[idx].documentDate = all[idx].documentDate || new Date().toISOString();
+      all[idx].updatedAt = new Date().toISOString();
+      saveWerkorders(all);
+    }
+    showToast('✓ Factuur aangemaakt');
+    setTimeout(() => {
+      window.location.href = `document.html?id=${encodeURIComponent(currentWerkorder.id)}&type=factuur`;
+    }, 700);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2400);
+  }
+
+  function init() {
+    currentWerkorder = loadCurrentWerkorder();
+    renderBon();
+  }
+
+  init();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .then((reg) => console.log('[SW] registered:', reg.scope))
+        .catch((err) => console.warn('[SW] registration failed:', err));
+    });
+  }
+</script>
+</body>
+</html>

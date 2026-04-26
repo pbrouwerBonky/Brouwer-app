@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Document · Brouwer WPI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brouwer WPI">
+<link rel="apple-touch-icon" href="brouwer-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f2f7; font-family: 'Outfit', sans-serif; min-height: 100vh; color: #1a2744; }
+
+  header.app-header { background: white; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 6px 12px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(26,39,68,0.08); box-shadow: 0 2px 12px rgba(26,39,68,0.04); }
+  .header-action { width: 44px; height: 44px; border: none; border-radius: 12px; background: rgba(255,255,255,0.72); color: #1a2744; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 700; position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 16px rgba(26,39,68,0.08); }
+  .profile-btn { border-radius: 50%; background: #1a2744; color: white; font-size: 13px; letter-spacing: .6px; }
+  .logo-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: min(54vw,240px); pointer-events: none; background: transparent; border: none; box-shadow: none; }
+  .logo-wrap img { width: 100%; max-height: 44px; object-fit: contain; display: block; mix-blend-mode: multiply; filter: none; background: transparent; border: none; box-shadow: none; }
+  .header-page-title { display: block; margin-top: 1px; font-size: 11px; line-height: 1; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+
+  .menu-overlay { position: fixed; inset: 0; background: rgba(15,26,48,0.44); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-menu { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw,330px); background: white; z-index: 101; transform: translateX(-105%); transition: transform .24s ease; box-shadow: 18px 0 44px rgba(15,26,48,0.18); display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .side-menu.open { transform: translateX(0); }
+  .menu-profile { display: flex; align-items: center; gap: 12px; padding: 8px 4px 22px; border-bottom: 1px solid #eef2f7; margin-bottom: 12px; }
+  .menu-avatar { width: 52px; height: 52px; border-radius: 50%; background: #1a2744; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .8px; box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+  .menu-name { font-size: 15px; font-weight: 700; color: #1a2744; }
+  .menu-role { font-size: 12px; font-weight: 300; color: #7a8fb5; margin-top: 2px; }
+  .menu-list { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: none; background: none; width: 100%; border-radius: 13px; text-decoration: none; color: #1a2744; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, transform .12s; }
+  .menu-item:hover { background: #f1f5f9; transform: translateX(2px); }
+  .menu-item span { width: 22px; text-align: center; }
+  .menu-today { background: #1a2744; color: white; padding: 15px 14px; margin-bottom: 4px; align-items: flex-start; box-shadow: 0 8px 22px rgba(26,39,68,0.18); }
+  .menu-today:hover { background: #233763; color: white; }
+  .menu-today.active { background: #2a3a5e; }
+  .menu-today .menu-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .menu-today .menu-sub { display: block; font-size: 11px; font-weight: 300; opacity: 0.78; margin-top: 3px; }
+  .menu-separator { height: 1px; background: #eef2f7; margin: 10px 0; }
+
+  .menu-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; }
+
+  main { padding: 22px 16px 44px; }
+  .selector { max-width: 680px; margin: 0 auto 14px; background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; display: flex; gap: 10px; align-items: center; box-shadow: 0 2px 10px rgba(26,39,68,0.04); }
+  .selector label { font-size: 12px; color: #64748b; font-weight: 600; white-space: nowrap; }
+  .selector select { flex: 1; min-width: 0; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-family: inherit; color: #1a2744; }
+
+  .document-card { max-width: 680px; margin: 0 auto; background: white; padding: 40px; box-shadow: 0 18px 60px rgba(26,39,68,0.16); border-radius: 4px; color: #1a2744; }
+  .doc-top { display: grid; grid-template-columns: 1fr auto; gap: 28px; border-bottom: 2px solid #1a2744; padding-bottom: 24px; margin-bottom: 26px; }
+  .company h1 { font-size: 20px; letter-spacing: -0.2px; margin-bottom: 8px; }
+  .company p, .doc-meta p { font-size: 12px; color: #475569; line-height: 1.55; }
+  .doc-right { text-align: right; }
+  .doc-logo { width: 180px; max-height: 70px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: 14px; }
+  .doc-badge { display: inline-flex; background: #1a2744; color: white; border-radius: 8px; padding: 9px 14px; font-size: 17px; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; }
+  .doc-meta strong { color: #1a2744; }
+  .block-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: 700; margin-bottom: 8px; }
+  .customer-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 26px; }
+  .customer-block p { font-size: 13px; line-height: 1.55; color: #334155; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th { background: #f1f5f9; color: #1a2744; font-size: 12px; text-align: left; padding: 11px 10px; border: 1px solid #e2e8f0; }
+  td { font-size: 12px; color: #334155; padding: 11px 10px; border: 1px solid #e2e8f0; vertical-align: top; }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  .totals { margin-left: auto; width: min(100%, 300px); }
+  .total-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #334155; }
+  .total-row.grand { border-bottom: none; font-size: 17px; font-weight: 700; color: #1a2744; padding-top: 12px; }
+  .signature { margin-top: 34px; font-size: 13px; color: #334155; line-height: 1.6; }
+  .sign-line { width: 220px; border-bottom: 1px dashed #94a3b8; height: 44px; margin-top: 18px; }
+  .actions { max-width: 680px; margin: 18px auto 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .actions button, .actions a { border: none; border-radius: 12px; padding: 14px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; background: white; color: #1a2744; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(26,39,68,0.04); }
+  .actions .primary { background: #1a2744; color: white; border-color: #1a2744; }
+  .empty { max-width: 680px; margin: 40px auto; background: white; border-radius: 16px; padding: 30px; text-align: center; color: #64748b; }
+  .print-header, .print-footer { display: none; }
+  #toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a2744; color: white; border-radius: 40px; padding: 10px 22px; font-size: 13px; font-weight: 500; z-index: 200; white-space: nowrap; box-shadow: 0 4px 20px rgba(26,39,68,0.2); }
+
+  @media (max-width: 720px) {
+    .document-card { padding: 24px; }
+    .doc-top { grid-template-columns: 1fr; }
+    .doc-right { text-align: left; }
+    .actions { grid-template-columns: 1fr; }
+    .selector { flex-direction: column; align-items: stretch; }
+  }
+
+  @media print {
+    @page { margin: 18mm 14mm 20mm; @bottom-center { content: "Pagina " counter(page) " · " counter(pages) " · " date(); } }
+    body { background: white; color: #000; filter: grayscale(1); }
+    header, .menu-overlay, .side-menu, .selector, .actions, #toast { display: none !important; }
+    .print-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; border-bottom: 1px solid #000; padding-bottom: 12px; filter: none; }
+    .print-header img { width: 170px; max-height: 60px; object-fit: contain; mix-blend-mode: multiply; filter: none; }
+    .print-company { text-align: right; font-size: 11px; line-height: 1.45; color: #000; }
+    .print-footer { display: block; position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #000; padding-top: 6px; font-size: 10px; color: #000; text-align: center; }
+    .print-footer::after { content: "Pagina " counter(page) " · " attr(data-date); }
+    main { padding: 0; }
+    .document-card { max-width: none; width: 100%; margin: 0; padding: 0; box-shadow: none; border-radius: 0; color: #000; }
+    table { border-collapse: collapse; }
+    th { background: #eee !important; color: #000; border: 1px solid #000; }
+    td { color: #000; border: 1px solid #000; }
+  }
+
+
+  /* Smooth app motion */
+  @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes itemSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { animation: pageFadeIn 200ms ease-out both; }
+  .card, .btn, .action-card, .product, .order-card, .receipt-card, .customer-card, .day-order, .meetbon-card, .workorder-item, .agenda-order, .stat, .day-card, .document-card, .empty, .room, .product-line, .photo-thumb {
+    animation: itemSlideUp 220ms ease-out both;
+  }
+  .card:nth-of-type(1), .btn:nth-of-type(1), .action-card:nth-of-type(1) { animation-delay: 20ms; }
+  .card:nth-of-type(2), .btn:nth-of-type(2), .action-card:nth-of-type(2) { animation-delay: 45ms; }
+  .card:nth-of-type(3), .btn:nth-of-type(3), .action-card:nth-of-type(3) { animation-delay: 70ms; }
+  .card:nth-of-type(4), .btn:nth-of-type(4), .action-card:nth-of-type(4) { animation-delay: 95ms; }
+  .side-menu { transition: transform 240ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  button, a, .pill, .tab, .menu-item, .customer-card, .day-order, .meetbon-card, .workorder-choice, .add-btn, .photo-thumb img { transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease; }
+  button:active, a:active, .pill:active, .tab:active, .menu-item:active, .customer-card:active, .day-order:active, .meetbon-card:active, .workorder-choice:active, .add-btn:active, .photo-thumb img:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Hoofdmenu">
+  <div class="menu-profile"><div class="menu-avatar">PB</div><div><div class="menu-name">Patrick Brouwer</div><div class="menu-role">Beheerder</div></div></div>
+  <div class="menu-list">
+    <a class="menu-item menu-today" href="brouwer-home.html"><span>🏠</span><div><span class="menu-title">Today</span><span class="menu-sub">Jouw dag in één overzicht</span></div></a>
+    <a class="menu-item" href="klanten.html"><span>📋</span>Werkorders</a>
+    <a class="menu-item" href="agenda.html"><span>📅</span>Agenda</a>
+    <a class="menu-item" href="catalogus.html"><span>🏪</span>Catalogus</a>
+    <a class="menu-item" href="bonnetjes.html"><span>🧾</span>Bonnetjes</a>
+    <a class="menu-item" href="hema.html"><span>🏬</span>HEMA orders</a>
+    <a class="menu-item" href="document.html"><span>📄</span>Documenten</a>
+    <div class="menu-separator"></div>
+  </div>
+  <div class="menu-bottom">
+    <button class="menu-item" type="button" onclick="showToast('Instellingen — nog in ontwikkeling')"><span>⚙️</span>Instellingen</button>
+    <button class="menu-item" type="button" onclick="showToast('Uitloggen — nog in ontwikkeling')"><span>🚪</span>Uitloggen</button>
+  </div>
+</nav>
+
+<header class="app-header">
+  <button type="button" class="header-action" onclick="openMenu()" aria-label="Menu">☰</button>
+  <div class="logo-wrap"><img src="brouwer-logo.png" alt="Brouwer Woning/Projectinrichting Achterveld"><span class="header-page-title">DOCUMENT</span></div>
+  <button type="button" class="header-action profile-btn" aria-label="Profiel">PB</button>
+</header>
+
+<div class="print-header">
+  <img src="brouwer-logo.png" alt="Brouwer WPI">
+  <div class="print-company">
+    <strong>Brouwer WPI BV</strong><br>
+    Hessenweg 188, 3791 PN Achterveld<br>
+    Tel: 0342 452468<br>
+    KVK: 72002271
+  </div>
+</div>
+<div class="print-footer" id="printFooter"></div>
+
+<main>
+  <div id="emptyState" class="empty" style="display:none;">Geen werkorders gevonden in localStorage.</div>
+
+  <div class="selector" id="selectorWrap">
+    <label for="orderSelect">Werkorder</label>
+    <select id="orderSelect" onchange="selectOrder(this.value)"></select>
+  </div>
+
+  <section class="document-card" id="documentCard">
+    <div class="doc-top">
+      <div class="company">
+        <h1>Brouwer WPI BV</h1>
+        <p>Hessenweg 188, 3791 PN Achterveld</p>
+        <p>Tel: 0342 452468</p>
+        <p>KvK: 72002271</p>
+        <p>BTW: NL 8589.37.554.B01</p>
+        <p>IBAN: NL11 INGB 0670 7228 12</p>
+      </div>
+      <div class="doc-right">
+        <img class="doc-logo" src="brouwer-logo.png" alt="Brouwer WPI">
+        <div class="doc-badge" id="docType">PRIJSOPGAVE</div>
+        <div class="doc-meta">
+          <p><strong>Ordernummer:</strong> <span id="orderNo"></span></p>
+          <p><strong>Datum:</strong> <span id="docDate"></span></p>
+          <p id="dueRow"><strong>Vervaldatum:</strong> <span id="dueDate"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="customer-block">
+      <div class="block-title">Klantgegevens</div>
+      <p id="customerData"></p>
+    </div>
+
+    <div class="block-title">Werkzaamheden</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Omschrijving</th>
+          <th class="num">Aantal</th>
+          <th>Eenheid</th>
+          <th class="num">Prijs</th>
+          <th class="num">Totaal</th>
+        </tr>
+      </thead>
+      <tbody id="linesBody"></tbody>
+    </table>
+
+    <div class="totals">
+      <div class="total-row"><span>Subtotaal</span><span id="subtotal"></span></div>
+      <div class="total-row"><span>BTW 21%</span><span id="vat"></span></div>
+      <div class="total-row grand"><span>Totaal incl. BTW</span><span id="grandTotal"></span></div>
+    </div>
+
+    <div class="signature">
+      <p><strong>Betalingsvoorwaarden:</strong> Betaling binnen 14 dagen na factuurdatum</p>
+      <p>Met vriendelijke groet,<br>Brouwer WPI BV</p>
+      <div class="sign-line"></div>
+    </div>
+  </section>
+
+  <div class="actions" id="actions">
+    <a id="mailPdf" class="primary" href="#">📧 Verstuur als PDF</a>
+    <button type="button" onclick="window.print()">🖨️ Afdrukken</button>
+    <button type="button" onclick="markAsInvoice()">✓ Markeer als factuur</button>
+    <a id="reviewMail" href="#">⭐ Stuur recensieverzoek</a>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+  const REVIEW_URL = 'https://g.page/r/PLACEHOLDER/review';
+  let orders = [];
+  let currentOrder = null;
+  let forcedDocumentType = null;
+
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); document.getElementById('sideMenu').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); document.getElementById('sideMenu').classList.remove('open'); }
+
+  function loadOrders() {
+    try {
+      const list = JSON.parse(localStorage.getItem('werkorders') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function saveOrders() {
+    localStorage.setItem('werkorders', JSON.stringify(orders));
+  }
+
+  function loadFacturen() {
+    try {
+      const list = JSON.parse(localStorage.getItem('facturen') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function saveFacturen(list) {
+    localStorage.setItem('facturen', JSON.stringify(list || []));
+  }
+
+  function findFactuur(id) {
+    if (!id) return null;
+    return loadFacturen().find(f => String(f.id) === String(id)) || null;
+  }
+
+  // Convert a factuur into a synthetic order so the existing render flow works.
+  function factuurToOrder(factuur) {
+    if (!factuur) return null;
+    const regels = Array.isArray(factuur.regels) ? factuur.regels : [];
+    const lines = [];
+    regels.forEach(regel => {
+      const lbl = regel.typeLabel || (regel.type ? regel.type[0].toUpperCase() + regel.type.slice(1) : 'Werkzaamheden');
+      const wid = regel.werkorderNummer || regel.werkorderId || '';
+      const headerNote = `— ${lbl}${wid ? ' · ' + wid : ''}${regel.datum ? ' · ' + regel.datum : ''} —`;
+      lines.push({
+        omschrijving: headerNote,
+        aantal: 0,
+        eenheid: '',
+        prijs: 0,
+        totaal: 0,
+        isHeader: true
+      });
+      const regelLines = Array.isArray(regel.lines) ? regel.lines : [];
+      if (regelLines.length) {
+        regelLines.forEach(l => lines.push({
+          omschrijving: l.omschrijving || l.description || 'Regel',
+          aantal: Number(l.aantal || l.quantity) || 0,
+          eenheid: l.eenheid || l.unit || 'stuk',
+          prijs: Number(l.prijs || l.price) || 0
+        }));
+      } else {
+        lines.push({
+          omschrijving: lbl,
+          aantal: 1,
+          eenheid: 'stuk',
+          prijs: Number(regel.subtotaal) || 0
+        });
+      }
+    });
+    return {
+      id: factuur.id,
+      ordernummer: factuur.id,
+      isFactuur: true,
+      documentType: 'factuur',
+      documentDate: factuur.createdAt || new Date().toISOString(),
+      date: factuur.createdAt || new Date().toISOString(),
+      client: factuur.client || {},
+      regels: lines,
+      __isFactuurDoc: true,
+      __factuurStatus: factuur.status || 'Concept'
+    };
+  }
+
+  function euro(value) {
+    const n = Number(value) || 0;
+    return '€' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatDate(value) {
+    const d = value ? new Date(value) : new Date();
+    if (Number.isNaN(d.getTime())) return value || '';
+    return d.toLocaleDateString('nl-NL', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  function addDays(value, days) {
+    const d = value ? new Date(value) : new Date();
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function orderNumber(order) {
+    if (order.ordernummer || order.orderNo || order.nummer) return order.ordernummer || order.orderNo || order.nummer;
+    const date = (order.date || order.datum || order.createdAt || new Date()).slice(0, 10).replaceAll('-', '');
+    return 'WO-' + date;
+  }
+
+  function getClient(order) {
+    const c = order.client || {};
+    const nameFromParts = (c.voornaam || c.achternaam) ? [c.voornaam, c.achternaam].filter(Boolean).join(' ').trim() : '';
+    const addrFromParts = (c.straat || c.huisnummer || c.postcode || c.woonplaats)
+      ? [
+          [c.straat, c.huisnummer].filter(Boolean).join(' ').trim(),
+          [c.postcode, c.woonplaats].filter(Boolean).join(' ').trim()
+        ].filter(Boolean).join(', ')
+      : '';
+    return {
+      name: nameFromParts || order.klantNaam || order.klant || c.name || c.naam || order.filiaal || 'Onbekende klant',
+      address: addrFromParts || order.adres || c.address || c.adres || order.address || 'Geen adres ingevuld',
+      email: order.email || c.email || 'Geen e-mail ingevuld',
+      phone: order.telefoon || c.phone || c.telefoon || 'Geen telefoon ingevuld'
+    };
+  }
+
+  function typeLabel(type) {
+    const map = { vloer: 'Vloerwerkzaamheden', trap: 'Traprenovatie', raamdecoratie: 'Raamdecoratie', zonwering: 'Zonwering' };
+    return map[type] || type || 'Werkzaamheden';
+  }
+
+  function buildLines(order) {
+    if (Array.isArray(order.regels) && order.regels.length) return order.regels;
+    if (Array.isArray(order.lines) && order.lines.length) return order.lines;
+    if (Array.isArray(order.rooms) && order.rooms.length) {
+      return order.rooms.map(r => ({
+        omschrijving: `${typeLabel(order.type)} ${r.name || r.naam || 'ruimte'}`,
+        aantal: r.m2 || 1,
+        eenheid: r.m2 ? 'm²' : 'stuk',
+        prijs: order.prijsPerM2 || order.basisPrijsM2 || 0
+      }));
+    }
+    return [{
+      omschrijving: order.description || order.omschrijving || typeLabel(order.type || order.vloertype),
+      aantal: order.oppervlakteM2 || order.totalM2 || order.m2 || 1,
+      eenheid: (order.oppervlakteM2 || order.totalM2 || order.m2) ? 'm²' : 'stuk',
+      prijs: order.prijsPerM2 || order.basisPrijsM2 || order.prijs || 0
+    }];
+  }
+
+  function lineTotal(line) {
+    const explicit = line.totaal ?? line.total;
+    if (explicit !== undefined) return Number(explicit) || 0;
+    return (Number(line.aantal || line.quantity) || 0) * (Number(line.prijs || line.price) || 0);
+  }
+
+  function selectOrder(id) {
+    currentOrder = orders.find(o => String(o.id) === String(id)) || orders[0];
+    renderDocument();
+  }
+
+  function renderDocument() {
+    if (!currentOrder) return;
+    const isFactuurDoc = !!currentOrder.__isFactuurDoc;
+    const invoice = isFactuurDoc || forcedDocumentType === 'factuur' || (!forcedDocumentType && (currentOrder.documentType === 'factuur' || currentOrder.isFactuur));
+    const type = invoice ? 'FACTUUR' : 'PRIJSOPGAVE';
+    const date = currentOrder.documentDate || currentOrder.date || currentOrder.datum || new Date().toISOString();
+    const number = orderNumber(currentOrder);
+    const client = getClient(currentOrder);
+    const lines = buildLines(currentOrder);
+    const subtotal = lines.reduce((sum, line) => sum + lineTotal(line), 0);
+    const vat = subtotal * 0.21;
+    const total = subtotal + vat;
+
+    document.getElementById('docType').textContent = type;
+    document.getElementById('orderNo').textContent = number;
+    document.getElementById('docDate').textContent = formatDate(date);
+    document.getElementById('dueRow').style.display = invoice ? 'block' : 'none';
+    document.getElementById('dueDate').textContent = formatDate(addDays(date, 14));
+    document.getElementById('customerData').innerHTML = `${client.name}<br>${client.address}<br>${client.email}<br>${client.phone}`;
+    document.getElementById('linesBody').innerHTML = lines.map(line => {
+      if (line.isHeader) {
+        return `<tr><td colspan="5" style="background:#f8fafc; font-weight:700; color:#1a2744; font-size:11px; letter-spacing:0.4px; text-transform:uppercase;">${escapeHtml(line.omschrijving || '')}</td></tr>`;
+      }
+      return `
+        <tr>
+          <td>${escapeHtml(line.omschrijving || line.description || 'Werkzaamheden')}</td>
+          <td class="num">${Number(line.aantal || line.quantity || 0).toLocaleString('nl-NL', { maximumFractionDigits: 2 })}</td>
+          <td>${escapeHtml(line.eenheid || line.unit || 'stuk')}</td>
+          <td class="num">${euro(line.prijs || line.price)}</td>
+          <td class="num">${euro(lineTotal(line))}</td>
+        </tr>`;
+    }).join('');
+    document.getElementById('subtotal').textContent = euro(subtotal);
+    document.getElementById('vat').textContent = euro(vat);
+    document.getElementById('grandTotal').textContent = euro(total);
+
+    // Hide "Markeer als factuur" button when already in factuur mode (or factuur doc)
+    const markBtn = document.querySelector('#actions button[onclick="markAsInvoice()"]');
+    if (markBtn) markBtn.style.display = (invoice || isFactuurDoc) ? 'none' : '';
+
+    const subject = `${type[0] + type.slice(1).toLowerCase()} Brouwer WPI ${number}`;
+    const body = `Beste ${client.name},%0D%0A%0D%0AHierbij ontvangt u de ${type.toLowerCase()} van Brouwer WPI.%0D%0A%0D%0AMet vriendelijke groet,%0D%0ABrouwer WPI BV`;
+    document.getElementById('mailPdf').href = `mailto:${encodeURIComponent(client.email)}?subject=${encodeURIComponent(subject)}&body=${body}`;
+    const reviewBody = `Beste ${client.name},%0D%0A%0D%0ABedankt voor uw vertrouwen in Brouwer WPI. Wilt u een korte review achterlaten?%0D%0A${encodeURIComponent(REVIEW_URL)}%0D%0A%0D%0AMet vriendelijke groet,%0D%0ABrouwer WPI BV`;
+    document.getElementById('reviewMail').href = `mailto:${encodeURIComponent(client.email)}?subject=${encodeURIComponent('Uw ervaring met Brouwer WPI')}&body=${reviewBody}`;
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function markAsInvoice() {
+    if (!currentOrder) return;
+    currentOrder.documentType = 'factuur';
+    currentOrder.isFactuur = true;
+    currentOrder.documentDate = currentOrder.documentDate || new Date().toISOString();
+    saveOrders();
+    renderDocument();
+    showToast('✓ Gemarkeerd als factuur');
+  }
+
+  function loadFactuurMode(factuurId) {
+    const factuur = findFactuur(factuurId);
+    if (!factuur) {
+      document.getElementById('emptyState').style.display = 'block';
+      document.getElementById('emptyState').textContent = `Factuur ${factuurId} niet gevonden in localStorage.`;
+      document.getElementById('selectorWrap').style.display = 'none';
+      document.getElementById('documentCard').style.display = 'none';
+      document.getElementById('actions').style.display = 'none';
+      return false;
+    }
+    forcedDocumentType = 'factuur';
+    currentOrder = factuurToOrder(factuur);
+    // Selector toont alleen deze factuur
+    const select = document.getElementById('orderSelect');
+    select.innerHTML = `<option value="${escapeHtml(factuur.id)}">${escapeHtml(factuur.id)} · ${escapeHtml(currentOrder.client?.name || (currentOrder.client && (currentOrder.client.voornaam || currentOrder.client.achternaam) ? [currentOrder.client.voornaam, currentOrder.client.achternaam].filter(Boolean).join(' ') : '') || 'Onbekende klant')} · ${escapeHtml(factuur.status || 'Concept')}</option>`;
+    select.disabled = true;
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('selectorWrap').style.display = '';
+    document.getElementById('documentCard').style.display = '';
+    document.getElementById('actions').style.display = '';
+    renderDocument();
+    return true;
+  }
+
+  function init() {
+    const factuurParam = new URLSearchParams(location.search).get('factuur');
+    if (factuurParam) {
+      // Factuur-modus: laad uit `facturen` localStorage
+      if (loadFactuurMode(factuurParam)) return;
+      // Anders fall-through naar normale modus
+    }
+
+    orders = loadOrders();
+    if (!orders.length) {
+      document.getElementById('emptyState').style.display = 'block';
+      document.getElementById('selectorWrap').style.display = 'none';
+      document.getElementById('documentCard').style.display = 'none';
+      document.getElementById('actions').style.display = 'none';
+      return;
+    }
+    const select = document.getElementById('orderSelect');
+    select.disabled = false;
+    select.innerHTML = orders.map(o => `<option value="${o.id || ''}">${orderNumber(o)} · ${getClient(o).name}</option>`).join('');
+    const id = new URLSearchParams(location.search).get('id');
+    forcedDocumentType = new URLSearchParams(location.search).get('type');
+    if (forcedDocumentType === 'prijsopgave') forcedDocumentType = 'prijsopgave';
+    else if (forcedDocumentType === 'factuur') forcedDocumentType = 'factuur';
+    else forcedDocumentType = null;
+    const selected = id && orders.find(o => String(o.id) === String(id)) ? id : (orders[orders.length - 1].id || orders[0].id);
+    select.value = selected;
+    selectOrder(selected);
+  }
+
+  document.getElementById('printFooter').setAttribute('data-date', new Date().toLocaleDateString('nl-NL'));
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  init();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
